@@ -1,12 +1,13 @@
 /**
  * Ciudad Telaraña: punto de entrada del sistema.
- * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42); ajustes de mundo (CT-23); generador (CT-24) y su acceso por socket (CT-25); desglose de los mensajes de tirada (CT-32); token enlazado de los PJ (CT-34).
+ * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21), la de PNJ (CT-41) y las de ítem (CT-42); ajustes de mundo (CT-23); generador (CT-24) y su acceso por socket (CT-25); desglose de los mensajes de tirada (CT-32); token enlazado de los PJ (CT-34).
  */
 import { CT } from "./config.mjs";
 import { PjData, PnjData, CrisalidaData } from "./data/actores.mjs";
 import { HabilidadData, VirtudData, ArmaData, EquipoData, PoderData, RitualData, NudoData } from "./data/items.mjs";
 import { CTItem } from "./documents/item.mjs";
 import { PjSheet } from "./sheets/pj-sheet.mjs";
+import { PnjSheet } from "./sheets/pnj-sheet.mjs";
 import { CTItemSheet, TIPOS_ITEM_CT } from "./sheets/item-sheet.mjs";
 import { GeneradorPj } from "./generador/generador.mjs";
 import { activarSocketGenerador, puedeUsarGenerador, registrarAjustesGenerador } from "./generador/acceso.mjs";
@@ -37,6 +38,9 @@ Hooks.once("init", () => {
     choices: { horrorTira: "CT.Ajustes.ModoHorror.horrorTira", pjTira: "CT.Ajustes.ModoHorror.pjTira" }
   });
   registrarAjustesGenerador();
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PnjSheet, {
+    types: ["pnj"], makeDefault: true, label: "CT.HojaPnj.EtiquetaHoja"
+  });
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PjSheet, {
     types: ["pj"], makeDefault: true, label: "CT.Hoja.Pj"
   });

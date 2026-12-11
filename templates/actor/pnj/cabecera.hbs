@@ -1,0 +1,10 @@
+<header class="ct-cabecera ct-pnj-cabecera">
+  <img class="ct-retrato" src="{{actor.img}}" alt="{{actor.name}}"
+    {{#if editable}}data-action="editImage" data-edit="img" tabindex="0" role="button"
+    aria-label="{{localize "CT.HojaPnj.CambiarImagen"}}" data-tooltip="{{localize "CT.HojaPnj.CambiarImagen"}}"{{/if}}>
+  <div class="ct-identidad">
+    <span class="ct-pnj-tipo">{{localize "TYPES.Actor.pnj"}}</span>
+    <input class="ct-nombre" type="text" name="name" value="{{actor.name}}" aria-label="{{localize "CT.Hoja.Nombre"}}"
+      {{#unless editable}}readonly{{/unless}}>
+  </div>
+</header>

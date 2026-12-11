@@ -203,6 +203,127 @@
   flex: 0 0 auto;
 }
 
+/* CT-41: hoja de PNJ. */
+.ct-hoja-pnj .ct-pnj-cabecera {
+  align-items: center;
+}
+
+.ct-hoja-pnj .ct-retrato:not([data-action]) {
+  cursor: default;
+}
+
+.ct-hoja-pnj .ct-pnj-tipo,
+.ct-hoja-pnj .ct-pnj-ayuda,
+.ct-hoja-pnj .ct-pnj-tipo-item {
+  color: var(--ct-texto-suave);
+}
+
+.ct-hoja-pnj .ct-pnj-ayuda {
+  margin: 0;
+}
+
+.ct-hoja-pnj .ct-pnj-panel.active {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ct-hoja-pnj .ct-pnj-cuadricula,
+.ct-hoja-pnj .ct-pnj-par {
+  display: grid;
+  gap: 10px;
+}
+
+.ct-hoja-pnj .ct-pnj-cuadricula {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.ct-hoja-pnj .ct-pnj-par {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ct-hoja-pnj .ct-pnj-recurso,
+.ct-hoja-pnj .ct-pnj-ciencias {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--ct-borde);
+  border-radius: 3px;
+  padding: 8px;
+}
+
+.ct-hoja-pnj .ct-pnj-habilidad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 8rem) auto;
+  gap: 8px;
+  align-items: end;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ct-filete);
+}
+
+.ct-hoja-pnj .ct-pnj-habilidad-clave {
+  grid-area: 1 / 1;
+}
+
+.ct-hoja-pnj .ct-pnj-habilidad-personalizada {
+  grid-area: 2 / 1 / 3 / -1;
+}
+
+.ct-hoja-pnj .ct-pnj-habilidad-puntuacion {
+  grid-area: 1 / 2;
+}
+
+.ct-hoja-pnj .ct-pnj-habilidad .ct-pnj-icono {
+  grid-area: 1 / 3;
+}
+
+.ct-hoja-pnj .ct-pnj-anadir {
+  align-self: start;
+}
+
+.ct-hoja-pnj .ct-pnj-casilla {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ct-hoja-pnj .ct-pnj-items {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ct-hoja-pnj .ct-pnj-item {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 9rem) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--ct-filete);
+}
+
+.ct-hoja-pnj .ct-pnj-item img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: cover;
+  background: var(--ct-musgo);
+}
+
+.ct-hoja-pnj .ct-pnj-abrir-item {
+  justify-content: start;
+  overflow: hidden;
+  text-align: left;
+  color: var(--ct-acento);
+}
+
+.ct-hoja-pnj .ct-pnj-tipo-item {
+  font-size: 0.85em;
+}
+
+.ct-hoja-pnj .ct-pnj-icono {
+  width: 2rem;
+}
+
 /* CT-42: hojas de ítem. */
 .ct-hoja-item .ct-item-cabecera {
   align-items: center;

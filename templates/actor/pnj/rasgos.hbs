@@ -1,0 +1,33 @@
+<section class="tab ct-pestana ct-pnj-panel {{tab.cssClass}}" data-group="primary" data-tab="rasgos">
+  <div class="ct-pnj-cuadricula">
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaPnj.Horror"}}</span>
+      <input type="number" step="1" name="system.horror.valor" value="{{system.horror.valor}}">
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaPnj.ImpactoHorror"}}</span>
+      <input type="text" spellcheck="false" name="system.horror.impacto" value="{{system.horror.impacto}}">
+    </label>
+  </div>
+  <label class="ct-campo">
+    <span>{{localize "CT.HojaPnj.ImpactoAtaque"}}</span>
+    <input type="text" spellcheck="false" name="system.impactoAtaque" value="{{system.impactoAtaque}}"
+      {{#if usaProgresion}}placeholder="{{localize "CT.HojaPnj.PorProgresion"}}"{{/if}}>
+  </label>
+  <div class="ct-pnj-editor">
+    <h3 class="ct-titulo">{{localize "CT.HojaPnj.AtaqueEspecial"}}</h3>
+    <prose-mirror class="ct-editor" name="system.ataqueEspecial" value="{{system.ataqueEspecial}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.ataqueEspecial}}}</prose-mirror>
+  </div>
+  <fieldset class="ct-pnj-ciencias">
+    <legend>{{localize "CT.HojaPnj.CienciaOscura"}}</legend>
+    <div class="ct-pnj-cuadricula">
+      {{#each formas as |forma|}}
+      <label class="ct-pnj-casilla">
+        <input type="checkbox" name="system.formasCienciaOscura" value="{{forma.clave}}" {{checked forma.activa}}>
+        <span>{{localize forma.etiqueta}}</span>
+      </label>
+      {{/each}}
+    </div>
+  </fieldset>
+</section>

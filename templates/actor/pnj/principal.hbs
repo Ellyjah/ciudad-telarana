@@ -1,0 +1,52 @@
+<section class="tab ct-pestana ct-pnj-panel {{tab.cssClass}}" data-group="primary" data-tab="principal">
+  <div class="ct-pnj-cuadricula">
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaPnj.Categoria"}}</span>
+      <select name="system.categoria">{{selectOptions categorias selected=system.categoria localize=true}}</select>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaPnj.TipoRival"}}</span>
+      <select name="system.tipoRival">
+        <option value="">{{rivalPorCategoria}}</option>
+        {{selectOptions tiposRival selected=system.tipoRival localize=true}}
+      </select>
+    </label>
+  </div>
+  <div class="ct-pnj-cuadricula">
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaPnj.DefensaFisica"}}</span>
+      <input type="number" step="1" name="system.defensaFisica" value="{{system.defensaFisica}}">
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaPnj.DefensaMental"}}</span>
+      <input type="number" step="1" name="system.defensaMental" value="{{system.defensaMental}}">
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaPnj.Iniciativa"}}</span>
+      <input type="number" step="1" name="system.iniciativa" value="{{system.iniciativa}}">
+    </label>
+  </div>
+
+  <div class="ct-pnj-cuadricula ct-pnj-recursos">
+    {{#each recursos as |recurso|}}
+    <fieldset class="ct-pnj-recurso">
+      <legend>{{localize recurso.etiqueta}}</legend>
+      <div class="ct-pnj-par">
+        <label class="ct-campo">
+          <span>{{localize "CT.Hoja.Actual"}}</span>
+          <input type="number" step="1" name="system.{{recurso.clave}}.valor" value="{{recurso.valor}}"
+            placeholder="{{localize "CT.HojaPnj.NoAplica"}}">
+        </label>
+        <label class="ct-campo">
+          <span>{{localize "CT.HojaPnj.Maximo"}}</span>
+          <input type="number" step="1" name="system.{{recurso.clave}}.max" value="{{recurso.max}}"
+            placeholder="{{localize "CT.HojaPnj.NoAplica"}}">
+        </label>
+      </div>
+      {{#if (eq recurso.clave "vida")}}
+      {{#if @root.inhabilitado}}<span class="ct-pnj-ayuda">{{localize "CT.HojaPnj.Inhabilitado"}}</span>{{/if}}
+      {{/if}}
+    </fieldset>
+    {{/each}}
+  </div>
+</section>

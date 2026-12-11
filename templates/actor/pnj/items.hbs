@@ -1,0 +1,23 @@
+<section class="tab ct-pestana ct-pnj-panel {{tab.cssClass}}" data-group="primary" data-tab="items">
+  {{#if editable}}<p class="ct-pnj-ayuda">{{localize "CT.HojaPnj.ArrastrarItems"}}</p>{{/if}}
+  {{#if items.length}}
+  <ul class="ct-pnj-items">
+    {{#each items as |item|}}
+    <li class="ct-pnj-item{{#if @root.editable}} draggable{{/if}}" data-item-id="{{item.id}}">
+      <img src="{{item.imagen}}" alt="">
+      <button type="button" class="ct-pnj-abrir-item" data-action="abrirItem">{{item.nombre}}</button>
+      <span class="ct-pnj-tipo-item">{{localize item.tipo}}</span>
+      {{#if @root.editable}}
+      <button type="button" class="ct-pnj-icono" data-action="borrarItem"
+        aria-label="{{localize "CT.HojaPnj.BorrarItem" nombre=item.nombre}}"
+        data-tooltip="{{localize "CT.HojaPnj.BorrarItem" nombre=item.nombre}}">
+        <i class="fa-solid fa-trash" aria-hidden="true"></i>
+      </button>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="ct-pnj-ayuda">{{localize "CT.HojaPnj.SinItems"}}</p>
+  {{/if}}
+</section>
