@@ -202,3 +202,82 @@
   width: 12em;
   flex: 0 0 auto;
 }
+
+/* CT-42: hojas de ítem. */
+.ct-hoja-item .ct-item-cabecera {
+  align-items: center;
+}
+
+.ct-hoja-item .ct-retrato {
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+}
+
+.ct-hoja-item .ct-retrato:not([data-action]) {
+  cursor: default;
+}
+
+.ct-hoja-item .ct-item-tipo {
+  color: var(--ct-texto-suave);
+}
+
+.ct-hoja-item .ct-item-cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px;
+}
+
+.ct-hoja-item .ct-item-cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+}
+
+.ct-hoja-item .ct-item-casilla {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ct-hoja-item .ct-item-casilla-final {
+  align-self: end;
+}
+
+.ct-hoja-item .ct-item-numero {
+  width: 6em;
+}
+
+.ct-hoja-item .ct-item-editor .ct-editor {
+  min-height: 115px;
+}
+
+.ct-hoja-item .ct-item-especialidades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ct-hoja-item .ct-item-especialidades input {
+  flex: 1;
+  min-width: 10em;
+}
+
+.ct-hoja-item .ct-item-quitar {
+  padding: 0 4px;
+  min-height: 0;
+  line-height: inherit;
+  background: none;
+  border: none;
+  color: inherit;
+}
+
+.ct-hoja-item .ct-item-enlace {
+  align-self: start;
+  margin-top: 4px;
+}

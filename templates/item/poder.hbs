@@ -1,0 +1,37 @@
+<section class="ct-item-cuerpo">
+  <div class="ct-item-cuadricula">
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.Poder"}}</span>
+      <select name="system.poder">{{selectOptions poderes selected=system.poder localize=true}}</select>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.Gasto"}}</span>
+      <input type="number" name="system.gasto" value="{{system.gasto}}" min="0" step="1">
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.TipoDificultad"}}</span>
+      <select name="system.dificultad.tipo">{{selectOptions dificultades selected=system.dificultad.tipo localize=true}}</select>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.Recupera"}}</span>
+      <select name="system.recupera">{{selectOptions recuperaciones selected=system.recupera localize=true}}</select>
+    </label>
+    {{#if dificultadNumerica}}
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.ValorDificultad"}}</span>
+      <input type="number" name="system.dificultad.valor" value="{{system.dificultad.valor}}" step="1">
+    </label>
+    {{/if}}
+    {{#if tieneReflejoAjeno}}
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.ValorAjeno"}}</span>
+      <input type="number" name="system.dificultad.valorAjeno" value="{{system.dificultad.valorAjeno}}" step="1">
+    </label>
+    {{/if}}
+  </div>
+  <div class="ct-item-editor">
+    <h3 class="ct-titulo">{{localize "CT.HojaItem.Efecto"}}</h3>
+    <prose-mirror class="ct-editor" name="system.efecto" value="{{system.efecto}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.efecto}}}</prose-mirror>
+  </div>
+</section>

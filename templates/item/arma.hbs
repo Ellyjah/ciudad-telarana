@@ -1,0 +1,27 @@
+<section class="ct-item-cuerpo">
+  <div class="ct-item-cuadricula">
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.Categoria"}}</span>
+      <select name="system.categoria">{{selectOptions categorias selected=system.categoria localize=true}}</select>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.Formula"}}</span>
+      <input type="text" name="system.formula" value="{{system.formula}}" placeholder="{{formulaCategoria}}"
+        aria-describedby="{{partId}}-formula" spellcheck="false">
+      <small id="{{partId}}-formula">{{localize "CT.HojaItem.FormulaCategoria" formula=formulaCategoria}}</small>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.Hoja.Habilidad"}}</span>
+      <select name="system.habilidad">{{selectOptions habilidades selected=system.habilidad localize=true}}</select>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.Especialidad"}}</span>
+      <input type="text" name="system.especialidad" value="{{system.especialidad}}">
+    </label>
+  </div>
+  <div class="ct-item-editor">
+    <h3 class="ct-titulo">{{localize "CT.Hoja.Pestana.descripcion"}}</h3>
+    <prose-mirror class="ct-editor" name="system.descripcion" value="{{system.descripcion}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.descripcion}}}</prose-mirror>
+  </div>
+</section>

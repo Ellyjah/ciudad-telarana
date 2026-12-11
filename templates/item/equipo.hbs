@@ -1,0 +1,11 @@
+<section class="ct-item-cuerpo">
+  <label class="ct-campo">
+    <span>{{localize "CT.HojaItem.Cantidad"}}</span>
+    <input class="ct-item-numero" type="number" name="system.cantidad" value="{{system.cantidad}}" min="0" step="1">
+  </label>
+  <div class="ct-item-editor">
+    <h3 class="ct-titulo">{{localize "CT.Hoja.Pestana.descripcion"}}</h3>
+    <prose-mirror class="ct-editor" name="system.descripcion" value="{{system.descripcion}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.descripcion}}}</prose-mirror>
+  </div>
+</section>

@@ -1,0 +1,16 @@
+<section class="ct-item-cuerpo">
+  <label class="ct-campo">
+    <span>{{localize "CT.HojaItem.Forma"}}</span>
+    <select name="system.forma">{{selectOptions formas selected=system.forma localize=true}}</select>
+  </label>
+  <div class="ct-item-editor">
+    <h3 class="ct-titulo">{{localize "CT.HojaItem.Ritual"}}</h3>
+    <prose-mirror class="ct-editor" name="system.ritual" value="{{system.ritual}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.ritual}}}</prose-mirror>
+  </div>
+  <div class="ct-item-editor">
+    <h3 class="ct-titulo">{{localize "CT.HojaItem.Efecto"}}</h3>
+    <prose-mirror class="ct-editor" name="system.efecto" value="{{system.efecto}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.efecto}}}</prose-mirror>
+  </div>
+</section>

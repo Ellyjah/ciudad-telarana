@@ -1,0 +1,47 @@
+<section class="ct-item-cuerpo">
+  <div class="ct-item-cuadricula">
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.EstadoNudo"}}</span>
+      <select name="system.estado">{{selectOptions estados selected=system.estado localize=true}}</select>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.ClaseNudo"}}</span>
+      <select name="system.tipo">{{selectOptions tiposNudo selected=system.tipo localize=true}}</select>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.Ubicacion"}}</span>
+      <input type="text" name="system.ubicacion" value="{{system.ubicacion}}">
+    </label>
+    <label class="ct-item-casilla ct-item-casilla-final">
+      <input type="checkbox" name="system.pendiente" {{checked system.pendiente}}>
+      <span>{{localize "CT.HojaItem.Pendiente"}}</span>
+    </label>
+  </div>
+  <div class="ct-campo">
+    <span id="{{partId}}-creador">{{localize "CT.HojaItem.CreadoPor"}}</span>
+    {{#if editable}}
+    <document-tags name="system.creadoPor" type="Actor" value="{{system.creadoPor}}" single
+      aria-labelledby="{{partId}}-creador"></document-tags>
+    {{/if}}
+    {{#if creador}}
+    <a class="content-link ct-item-enlace" href="#" data-link data-uuid="{{creador.uuid}}">{{creador.nombre}}</a>
+    {{/if}}
+  </div>
+  {{#if peligro}}
+  <div class="ct-campo">
+    <span id="{{partId}}-peligro">{{localize "CT.HojaItem.DiarioPeligro"}}</span>
+    {{#if editable}}
+    <document-tags name="system.peligroUuid" type="JournalEntry" value="{{peligro.uuid}}" single
+      aria-labelledby="{{partId}}-peligro"></document-tags>
+    {{/if}}
+    {{#if peligro.enlace}}
+    <a class="content-link ct-item-enlace" href="#" data-link data-uuid="{{peligro.enlace.uuid}}">{{peligro.enlace.nombre}}</a>
+    {{/if}}
+  </div>
+  {{/if}}
+  <div class="ct-item-editor">
+    <h3 class="ct-titulo">{{localize "CT.Hoja.Pestana.descripcion"}}</h3>
+    <prose-mirror class="ct-editor" name="system.descripcion" value="{{system.descripcion}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.descripcion}}}</prose-mirror>
+  </div>
+</section>

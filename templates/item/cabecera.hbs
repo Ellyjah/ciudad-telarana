@@ -1,0 +1,10 @@
+<header class="ct-cabecera ct-item-cabecera">
+  <img class="ct-retrato" src="{{imagen}}" alt="{{nombre}}"
+    {{#if editable}}data-action="editImage" data-edit="img" tabindex="0" role="button"
+    aria-label="{{localize "CT.HojaItem.CambiarImagen"}}" data-tooltip="{{localize "CT.HojaItem.CambiarImagen"}}"{{/if}}>
+  <div class="ct-identidad">
+    <span class="ct-item-tipo">{{localize tipoEtiqueta}}</span>
+    <input class="ct-nombre" type="text" name="name" value="{{nombre}}" aria-label="{{localize "CT.Hoja.Nombre"}}"
+      {{#unless editable}}readonly{{/unless}}>
+  </div>
+</header>

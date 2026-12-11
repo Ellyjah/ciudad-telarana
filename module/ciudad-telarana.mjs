@@ -1,12 +1,13 @@
 /**
  * Ciudad Telaraña: punto de entrada del sistema.
- * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) y la hoja del PJ (CT-21).
+ * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42).
  */
 import { CT } from "./config.mjs";
 import { PjData, PnjData, CrisalidaData } from "./data/actores.mjs";
 import { HabilidadData, VirtudData, ArmaData, EquipoData, PoderData, RitualData, NudoData } from "./data/items.mjs";
 import { CTItem } from "./documents/item.mjs";
 import { PjSheet } from "./sheets/pj-sheet.mjs";
+import { CTItemSheet, TIPOS_ITEM_CT } from "./sheets/item-sheet.mjs";
 
 Hooks.once("init", () => {
   CONFIG.CT = CT;
@@ -18,6 +19,9 @@ Hooks.once("init", () => {
   CONFIG.Item.documentClass = CTItem;
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PjSheet, {
     types: ["pj"], makeDefault: true, label: "CT.Hoja.Pj"
+  });
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Item, "ciudad-telarana", CTItemSheet, {
+    types: TIPOS_ITEM_CT, makeDefault: true, label: "CT.HojaItem.EtiquetaHoja"
   });
   console.log("Ciudad Telaraña | Iniciando el sistema");
 });

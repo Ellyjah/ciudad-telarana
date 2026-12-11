@@ -291,6 +291,57 @@
       "NuevaEspecialidad": "Añadir especialidad",
       "NuevoPoder": "Añadir poder",
       "Quitar": "Quitar"
+    },
+    "HojaItem": {
+      "EtiquetaHoja": "Ciudad Telaraña · Hoja de ítem",
+      "CambiarImagen": "Cambiar imagen",
+      "ConEspecialidades": "Admite especialidades",
+      "QuitarEspecialidad": "Quitar la especialidad «{especialidad}»",
+      "Trastorno": "Trastorno",
+      "UsadaSesion": "Usada en esta sesión",
+      "SinSeleccion": "Sin seleccionar",
+      "HabilidadElegida": "Habilidad elegida",
+      "Categoria": "Categoría",
+      "Formula": "Fórmula de impacto",
+      "FormulaCategoria": "Si se deja en blanco, se usa {formula}.",
+      "Especialidad": "Especialidad",
+      "Cantidad": "Cantidad",
+      "Poder": "Poder",
+      "Gasto": "Gasto de Voluntad",
+      "TipoDificultad": "Tipo de dificultad",
+      "ValorDificultad": "Dificultad",
+      "ValorAjeno": "Dificultad en un Reflejo ajeno",
+      "Recupera": "Recuperación de Voluntad",
+      "Efecto": "Efecto",
+      "Forma": "Forma",
+      "Ritual": "Ritual",
+      "EstadoNudo": "Estado",
+      "ClaseNudo": "Tipo de Nudo",
+      "Ubicacion": "Ubicación",
+      "Pendiente": "Disponible en la próxima sesión",
+      "CreadoPor": "Creado por",
+      "DiarioPeligro": "Diario de la DJ para el peligro",
+      "Dificultad": {
+        "numero": "Número",
+        "defensaMental": "Defensa mental",
+        "horror": "Horror del blanco",
+        "mayorDefensaHorror": "La mayor de Defensa mental y Horror",
+        "horrorElegido": "Horror elegido"
+      },
+      "Recuperacion": {
+        "inicioSesion": "Al empezar la siguiente sesión",
+        "inicioSesionSiInactivo": "Al empezar la siguiente sesión si el efecto ya terminó",
+        "nocheDescanso": "Después de una noche de descanso",
+        "alDespertar": "Al despertar",
+        "alIrseBlanco": "Cuando el blanco deja de estar presente",
+        "alAgotarObjeto": "Al agotar o destruir el objeto",
+        "alBorrarTrazo": "Al borrar o destruir el Trazo"
+      },
+      "TipoNudo": {
+        "personal": "Personal",
+        "comun": "Común",
+        "reflejo": "Reflejo"
+      }
     }
   }
 }

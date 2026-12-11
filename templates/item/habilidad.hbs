@@ -1,0 +1,40 @@
+<section class="ct-item-cuerpo">
+  <div class="ct-item-cuadricula">
+    <label class="ct-campo">
+      <span>{{localize "CT.Hoja.Atributo"}}</span>
+      <select name="system.atributo">{{selectOptions atributos selected=system.atributo localize=true}}</select>
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.Hoja.Nivel"}}</span>
+      <input type="number" name="system.nivel" value="{{system.nivel}}" min="0" max="10" step="1">
+    </label>
+  </div>
+  <label class="ct-item-casilla">
+    <input type="checkbox" name="system.conEspecialidades" {{checked system.conEspecialidades}}>
+    <span>{{localize "CT.HojaItem.ConEspecialidades"}}</span>
+  </label>
+  {{#if system.conEspecialidades}}
+  <div class="ct-item-especialidades">
+    {{#each system.especialidades}}
+    <span class="ct-especialidad">
+      {{this}}
+      {{#if @root.editable}}
+      <button type="button" class="ct-item-quitar" data-action="quitarEspecialidad" data-especialidad="{{this}}"
+        aria-label="{{localize "CT.HojaItem.QuitarEspecialidad" especialidad=this}}">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      {{/if}}
+    </span>
+    {{/each}}
+    {{#if editable}}
+    <input type="text" data-nueva-especialidad aria-label="{{localize "CT.Hoja.NuevaEspecialidad"}}"
+      placeholder="{{localize "CT.Hoja.NuevaEspecialidad"}}">
+    {{/if}}
+  </div>
+  {{/if}}
+  <div class="ct-item-editor">
+    <h3 class="ct-titulo">{{localize "CT.Hoja.Pestana.descripcion"}}</h3>
+    <prose-mirror class="ct-editor" name="system.descripcion" value="{{system.descripcion}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.descripcion}}}</prose-mirror>
+  </div>
+</section>

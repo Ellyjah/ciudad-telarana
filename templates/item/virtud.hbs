@@ -1,0 +1,31 @@
+<section class="ct-item-cuerpo">
+  <div class="ct-item-cuadricula">
+    <label class="ct-item-casilla">
+      <input type="checkbox" name="system.negativa" {{checked system.negativa}}>
+      <span>{{localize "CT.HojaItem.Trastorno"}}</span>
+    </label>
+    <label class="ct-item-casilla">
+      <input type="checkbox" name="system.usadaSesion" {{checked system.usadaSesion}}>
+      <span>{{localize "CT.HojaItem.UsadaSesion"}}</span>
+    </label>
+  </div>
+  {{#unless system.negativa}}
+  <div class="ct-item-cuadricula">
+    <label class="ct-campo">
+      <span>{{localize "TYPES.Item.virtud"}}</span>
+      <select name="system.clave">{{selectOptions virtudes selected=system.clave blank="CT.HojaItem.SinSeleccion" localize=true}}</select>
+    </label>
+    {{#if esVirtuoso}}
+    <label class="ct-campo">
+      <span>{{localize "CT.HojaItem.HabilidadElegida"}}</span>
+      <select name="system.habilidadElegida">{{selectOptions habilidades selected=system.habilidadElegida blank="CT.HojaItem.SinSeleccion" localize=true}}</select>
+    </label>
+    {{/if}}
+  </div>
+  {{/unless}}
+  <div class="ct-item-editor">
+    <h3 class="ct-titulo">{{localize "CT.Hoja.Pestana.descripcion"}}</h3>
+    <prose-mirror class="ct-editor" name="system.descripcion" value="{{system.descripcion}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{enriquecido.descripcion}}}</prose-mirror>
+  </div>
+</section>
