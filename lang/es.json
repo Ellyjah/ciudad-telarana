@@ -17,6 +17,8 @@
   },
   "CT": {
     "Sistema": "Ciudad Telaraña",
+    "Si": "Sí",
+    "No": "No",
     "HojaPnj": {
       "EtiquetaHoja": "Ciudad Telaraña · Hoja de PNJ",
       "CambiarImagen": "Cambiar imagen",
@@ -391,6 +393,7 @@
       "Ninguno": "— Ninguno —",
       "EtiquetaHoja": "Ciudad Telaraña · Hoja de ítem",
       "CambiarImagen": "Cambiar imagen",
+      "ErrorGuardarEspecialidades": "No se pudieron guardar las especialidades. Vuelve a intentarlo.",
       "ConEspecialidades": "Admite especialidades",
       "QuitarEspecialidad": "Quitar la especialidad «{especialidad}»",
       "Trastorno": "Trastorno",
@@ -619,9 +622,11 @@
       "Progresion": "Progresión: puntuación de la tirada (p. 88)",
       "Libre": "Otra fórmula (la DJ)",
       "FormulaLibre": "Fórmula",
+      "EjemploFormula": "1d6+2",
       "Proteccion": "Protección: cobertura o armadura, una fila menos (p. 86)",
       "Extra": "+1d6 por el crítico o la pifia (a juicio de la DJ, p. 87)",
-      "ExtraNota": "+1d6 por el crítico o la pifia (p. 87).",
+      "DadosExtra": "+{dados}d6",
+      "ExtraNota": "Dados adicionales de impacto ({dados}).",
       "Mensaje": "Impacto",
       "Protegida": "Protección: {base} baja a {formula} (p. 86).",
       "Bono": "bono +{bono}, una sola vez",
@@ -713,12 +718,12 @@
       "Peligro": "Peligro",
       "UsarVagabundo": "Usar Vagabundo",
       "ElegirVagabundo": "PJ que usa Vagabundo",
-      "MejorarConXP": "Mejorar · {coste} XP",
-      "CrearConXP": "Crear Nudo · {coste} XP",
+      "MejorarConXP": "Mejorar · {coste} PX",
+      "CrearConXP": "Crear Nudo · {coste} PX",
       "ExperienciaComun": "Experiencia común",
       "MejorarNombre": "Mejorar el Nudo «{nudo}».",
       "IndicarReparto": "Reparte {coste} puntos de experiencia entre al menos dos PJ.",
-      "XPDisponible": "{cantidad} XP disponibles",
+      "XPDisponible": "{cantidad} PX disponibles",
       "Confirmar": "Confirmar",
       "ConfirmarSesion": "Iniciar la sesión {numero} y restablecer las marcas de uso de virtudes y trastornos.",
       "NudosPendientes": "Nudos pendientes de activar",
@@ -738,7 +743,8 @@
         "FaltaNombre": "Escribe un nombre para el Nudo.",
         "NoCreado": "No se pudo crear el documento.",
         "DatosCambiaron": "Los datos cambiaron antes de guardar. Revisa la ficha y vuelve a intentarlo.",
-        "Reversion": "La operación falló y no pudo deshacerse por completo. Revisa los valores guardados."
+        "Reversion": "La operación falló y no pudo deshacerse por completo. Revisa los valores guardados.",
+        "Operacion": "No se pudo completar la operación en la Crisálida. Revisa la ficha antes de volver a intentarlo."
       }
     },
     "Conflicto": {
@@ -795,14 +801,39 @@
       "AyudaCurioseoAccion": "Cada PJ intenta sacar información del Nudo contra su dificultad. Apoyar no se tira: el aliado tirará con dado alto. El impacto se tira solo si la acción tiene éxito.",
       "CurioseoCabecera": "Curioseo en {nudo} ({estado}, dificultad {dificultad})",
       "CurioseoFin": "Fin del curioseo",
-      "PeligroDerrotado": "¿Han eliminado o expulsado las PJ el peligro de {nudo}? Si es así, pasa a entornado; si no, a quemado.",
+      "PeligroDerrotado": "¿Ha eliminado o expulsado el grupo el peligro de {nudo}? Si es así, el Nudo pasa a entornado. En caso contrario, pasa a quemado.",
       "NudoCambia": "Fin del curioseo: {nudo} pasa de {antes} a {despues}.",
+      "Motivo": {
+        "Inesperado": "Revisa el estado del conflicto y vuelve a intentarlo.",
+        "TipoRival": "Revisa el tipo de rival de los PNJ.",
+        "Bandos": "Elige al menos dos bandos y asigna cada participante una sola vez.",
+        "BandosCurioseo": "Elige un grupo de PJ y el Nudo que quieren curiosear.",
+        "RondasImpares": "Indica un número impar de rondas para el conflicto entre PJ.",
+        "SinBandoPJ": "Asigna al menos un participante al bando de los PJ.",
+        "Terminado": "El conflicto ya ha terminado.",
+        "Iniciativa": "Comprueba que haya participantes en pie y que la ronda siga abierta.",
+        "Participante": "Revisa la iniciativa y quién participa en la ronda.",
+        "FueraDeTurno": "Revisa a quién le toca actuar.",
+        "Objetivo": "Elige un objetivo que siga en el conflicto.",
+        "Apoyo": "Elige a un aliado que aún no haya actuado.",
+        "Entorpecer": "Elige a un rival para entorpecerlo.",
+        "ImpactoAccion": "Revisa el resultado de impacto de la acción.",
+        "BandoInactivo": "Elige un bando que siga en el conflicto.",
+        "TurnosPendientes": "Completa los turnos pendientes antes de cerrar la ronda.",
+        "ImpactoNudo": "Revisa el impacto del Nudo para esta ronda.",
+        "Sacrificio": "Elige a un PJ que pueda realizar un sacrificio en esta ronda.",
+        "SinPermiso": "Comprueba que puedas actuar con ese personaje y que el conflicto siga abierto.",
+        "RondaCambiada": "La ronda ha cambiado. Abre de nuevo el diálogo de turno.",
+        "TiradaNoValida": "Usa la tirada de la acción de este turno.",
+        "ImpactoNoValido": "Usa el impacto que corresponde a la tirada de esta acción."
+      },
       "Error": {
         "SinNudo": "No se encuentra el Nudo del curioseo: cambia su estado a mano.",
         "SinTokens": "No hay tokens de PJ o PNJ en la escena.",
-        "Crear": "No se puede crear el conflicto: {error}",
-        "Regla": "El conflicto no admite esa acción: {error}",
-        "SinObjetivo": "Elige el rival o el aliado de la acción."
+        "Crear": "No se puede crear el conflicto. {error}",
+        "Regla": "No se puede completar la acción. {error}",
+        "SinObjetivo": "Elige el rival o el aliado de la acción.",
+        "SinDJ": "La DJ no está conectada. La acción no se puede registrar."
       }
     }
   }

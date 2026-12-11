@@ -222,7 +222,7 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const coste = costeSubida(nivel);
     if (this.actor.system.experiencia < coste) return;
     const confirmado = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "CT.Hoja.SubirHabilidad" },
+      window: { title: "CT.Hoja.SubirHabilidad" }, yes: { label: "CT.Si" }, no: { label: "CT.No" },
       content: `<p>${game.i18n.format("CT.Hoja.ConfirmarSubida", {
         habilidad: game.i18n.localize(CONFIG.CT.habilidades[clave].etiqueta), nivel: nivel + 1, coste })}</p>`
     });

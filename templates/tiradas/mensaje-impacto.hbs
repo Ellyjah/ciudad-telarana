@@ -1,7 +1,7 @@
 <div class="ct ct-mensaje-tirada ct-mensaje-impacto">
-  <header class="ct-mensaje-titulo">{{localize "CT.Impacto.Mensaje"}} · {{resultado.formula}}{{#if resultado.extra}} +{{resultado.extra}}d6{{/if}}</header>
+  <header class="ct-mensaje-titulo">{{localize "CT.Impacto.Mensaje"}} · {{resultado.formula}}{{#if resultado.extra}} {{localize "CT.Impacto.DadosExtra" dados=resultado.extra}}{{/if}}</header>
   {{#if resultado.protegida}}<p class="ct-mensaje-nota">{{localize "CT.Impacto.Protegida" base=resultado.base formula=resultado.formula}}</p>{{/if}}
-  {{#if resultado.extra}}<p class="ct-mensaje-nota">{{localize "CT.Impacto.ExtraNota"}}</p>{{/if}}
+  {{#if resultado.extra}}<p class="ct-mensaje-nota">{{localize "CT.Impacto.ExtraNota" dados=resultado.extra}}</p>{{/if}}
   <div class="ct-cadenas">
     {{#each resultado.tiradas as |cadena|}}<ol class="ct-dados">{{#each cadena as |valor|}}<li class="ct-dado ct-dado-objetivo">{{valor}}</li>{{/each}}</ol>{{/each}}
   </div>

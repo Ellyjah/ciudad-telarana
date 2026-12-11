@@ -18,6 +18,15 @@ const RUTA = "systems/ciudad-telarana/templates/conflicto";
 const ACCIONES_SOCKET = ["conflictoRegistrar", "conflictoError"];
 const render = (plantilla, datos) => foundry.applications.handlebars.renderTemplate(`${RUTA}/${plantilla}`, datos);
 const aviso = (clave, datos) => ui.notifications.warn(game.i18n.format(clave, datos ?? {}));
+const detalleRegla = (clave) => game.i18n.localize(
+  typeof clave === "string" && clave.startsWith("CT.Conflicto.Motivo.") && game.i18n.has(clave)
+    ? clave : "CT.Conflicto.Motivo.Inesperado"
+);
+const claveDeError = (error) => {
+  if (!error?.clave) console.error(error);
+  return error?.clave ?? "CT.Conflicto.Motivo.Inesperado";
+};
+const avisoDeError = (error, clave = "CT.Conflicto.Error.Regla") => aviso(clave, { error: detalleRegla(claveDeError(error)) });
 
 export const estadoDe = (combat) => combat?.flags?.[SISTEMA]?.conflicto ?? null;
 /** Los UUID llevan puntos: en las flags se guardan como lista de pares, no como claves. */
@@ -91,7 +100,7 @@ export async function dialogoCrear() {
     estado = reglas.crear({ tipoRival: pnj.length ? pnj : nudo ? undefined : "pj", bandos, objetivos: { principal: datos.principal, secundario: datos.secundario },
       rondas: Number(datos.rondas) || undefined, curioseo: nudo ? { nudoUuid: nudo.uuid, estadoInicial: nudo.system.estado } : null });
   } catch (error) {
-    return aviso("CT.Conflicto.Error.Crear", { error: error.message }), null;
+    return avisoDeError(error, "CT.Conflicto.Error.Crear"), null;
   }
   const nombres = elegidos.map((x) => [x.t.actor.uuid, x.t.name]);
   const combat = await Combat.create({ scene: canvas.scene.id, active: true, flags: { [SISTEMA]: { conflicto: estado, nombres } } });
@@ -125,7 +134,12 @@ export async function tirarIniciativa(combat) {
       lista.push({ actorUuid: uuid, total });
     }
   }
-  const siguiente = reglas.iniciarRonda(estado, lista);
+  let siguiente;
+  try {
+    siguiente = reglas.iniciarRonda(estado, lista);
+  } catch (error) {
+    return avisoDeError(error), null;
+  }
   await guardar(combat, siguiente);
   const nombres = nombresDe(combat);
   const orden = siguiente.rondas.at(-1).iniciativa.map((e) => ({ nombre: nombres[e.actorUuid], total: e.total }));
@@ -167,7 +181,7 @@ export async function cerrarRonda(combat) {
       siguiente = reglas.cerrarRonda(estado, opciones);
       break;
     } catch (error) {
-      if (!error.candidatos) return aviso("CT.Conflicto.Error.Regla", { error: error.message }), null;
+      if (!error.candidatos) return avisoDeError(error), null;
       const id = await elegir(game.i18n.localize(error.clave), error.candidatos, bandos);
       if (!id) return null;
       opciones[error.clave === "CT.Avisos.EmpateEliminacion" ? "eliminarEmpatado" : "ganadorPrincipal"] = id;
@@ -188,7 +202,7 @@ async function cambiarNudo(combat, estado) {
   if (!nudo) return aviso("CT.Conflicto.Error.SinNudo");
   const antes = estado.curioseo.estadoInicial;
   const derrotado = antes === "cerrado" && await DialogV2.confirm({
-    window: { title: "CT.Conflicto.CurioseoFin" }, content: `<p>${game.i18n.format("CT.Conflicto.PeligroDerrotado", { nudo: foundry.utils.escapeHTML(nudo.name) })}</p>`, rejectClose: false
+    window: { title: "CT.Conflicto.CurioseoFin" }, yes: { label: "CT.Si" }, no: { label: "CT.No" }, content: `<p>${game.i18n.format("CT.Conflicto.PeligroDerrotado", { nudo: foundry.utils.escapeHTML(nudo.name) })}</p>`, rejectClose: false
   });
   const despues = trasCurioseo(estado, !!derrotado);
   if (despues !== nudo.system.estado) await nudo.update({ "system.estado": despues });
@@ -246,7 +260,7 @@ export async function registrarSacrificio(combat) {
   try {
     await guardar(combat, reglas.sacrificio(estado, bandoDe(estado, uuid).id, uuid));
   } catch (error) {
-    return aviso("CT.Conflicto.Error.Regla", { error: error.message }), null;
+    return avisoDeError(error), null;
   }
 }
 
@@ -318,7 +332,7 @@ export async function actuar(combat) {
 
 function solicitar(datos) {
   const dj = game.users.activeGM;
-  if (!dj) return aviso("CT.Danio.SinDJ"), null;
+  if (!dj) return aviso("CT.Conflicto.Error.SinDJ"), null;
   if (dj.isSelf) return registrar(datos, game.user.id);
   game.socket.emit(EVENTO, { accion: "conflictoRegistrar", datos }, { recipients: [dj.id] });
   return null;
@@ -326,7 +340,7 @@ function solicitar(datos) {
 
 export function alRecibirConflicto(mensaje, remitenteId) {
   if (!ACCIONES_SOCKET.includes(mensaje?.accion)) return false;
-  if (mensaje.accion === "conflictoError") aviso("CT.Conflicto.Error.Regla", { error: mensaje.datos?.error ?? "" });
+  if (mensaje.accion === "conflictoError") aviso("CT.Conflicto.Error.Regla", { error: detalleRegla(mensaje.datos?.error) });
   else if (game.users.activeGM?.isSelf) registrar(mensaje.datos, remitenteId);
   return true;
 }
@@ -338,16 +352,16 @@ async function registrar(datos, usuarioId) {
   const estado = estadoDe(combat);
   const actor = fromUuidSync(datos?.actorUuid ?? "");
   const fallo = (error) => {
-    if (usuarioId === game.user.id) return aviso("CT.Conflicto.Error.Regla", { error });
+    if (usuarioId === game.user.id) return aviso("CT.Conflicto.Error.Regla", { error: detalleRegla(error) });
     game.socket.emit(EVENTO, { accion: "conflictoError", datos: { error } }, { recipients: [usuarioId] });
   };
-  if (!usuario || !estado || !actor || !(usuario.isGM || actor.testUserPermission(usuario, "OWNER"))) return fallo("permiso");
-  if (datos.ronda !== estado.ronda) return fallo("ronda");
+  if (!usuario || !estado || !actor || !(usuario.isGM || actor.testUserPermission(usuario, "OWNER"))) return fallo("CT.Conflicto.Motivo.SinPermiso");
+  if (datos.ronda !== estado.ronda) return fallo("CT.Conflicto.Motivo.RondaCambiada");
   const propio = (id) => { const m = game.messages.get(id ?? ""); return m && m.author?.id === usuarioId ? m : null; };
   const tirada = datos.mensajeId ? propio(datos.mensajeId)?.flags[SISTEMA]?.tirada : null;
-  if (datos.tipoAccion !== "apoyar" && (tirada?.tipo !== "accion" || tirada.actorUuid !== datos.actorUuid || tirada.contexto?.conflicto?.combatId !== combat.id)) return fallo("tirada");
+  if (datos.tipoAccion !== "apoyar" && (tirada?.tipo !== "accion" || tirada.actorUuid !== datos.actorUuid || tirada.contexto?.conflicto?.combatId !== combat.id)) return fallo("CT.Conflicto.Motivo.TiradaNoValida");
   const impacto = datos.impactoId ? propio(datos.impactoId)?.flags[SISTEMA]?.tirada : null;
-  if (impacto && impacto.accionId !== datos.mensajeId) return fallo("impacto");
+  if (impacto && impacto.accionId !== datos.mensajeId) return fallo("CT.Conflicto.Motivo.ImpactoNoValido");
   const r = tirada?.resultado;
   const salud = saludes(estado);
   try {
@@ -360,6 +374,6 @@ async function registrar(datos, usuarioId) {
     await guardar(combat, siguiente);
     if (siguiente.terminado) await anunciar(combat, siguiente, null), await cambiarNudo(combat, siguiente);
   } catch (error) {
-    return fallo(error.message);
+    return fallo(claveDeError(error));
   }
 }

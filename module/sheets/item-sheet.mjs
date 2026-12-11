@@ -175,7 +175,8 @@ export class CTItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       await this.#editarEspecialidades(lista => lista.includes(valor) ? lista : [...lista, valor]);
       campo.value = "";
     } catch (error) {
-      ui.notifications.error(error, { console: true });
+      console.error(error);
+      ui.notifications.error("CT.HojaItem.ErrorGuardarEspecialidades", { localize: true });
     }
   }
 
@@ -200,7 +201,8 @@ export class CTItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         ? lista.filter(valor => valor !== especialidad)
         : lista);
     } catch (error) {
-      ui.notifications.error(error, { console: true });
+      console.error(error);
+      ui.notifications.error("CT.HojaItem.ErrorGuardarEspecialidades", { localize: true });
     }
   }
 

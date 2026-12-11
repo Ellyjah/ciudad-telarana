@@ -27,8 +27,12 @@ async function dialogo(plantilla, titulo, datos) {
 }
 
 function mostrarError(error) {
-  if (error.message.startsWith("CT.HojaCrisalida.")) return ui.notifications.warn(error.message, { localize: true });
-  ui.notifications.error(error, { console: true });
+  const clave = error?.message;
+  if (typeof clave === "string" && clave.startsWith("CT.HojaCrisalida.Error.") && game.i18n.has(clave)) {
+    return ui.notifications.warn(clave, { localize: true });
+  }
+  console.error(error);
+  ui.notifications.error("CT.HojaCrisalida.Error.Operacion", { localize: true });
 }
 
 function recurso(dato) {

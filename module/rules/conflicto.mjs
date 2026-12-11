@@ -12,11 +12,12 @@ const rondaActual = estado => estado.rondas.at(-1);
 const bandosActivos = estado => estado.bandos.filter(bando => !bando.eliminado);
 const bandoDe = (estado, actorUuid) => estado.bandos.find(bando => bando.participantes.includes(actorUuid));
 const tipoCombate = rival => typeof rival === "string" ? rival : rival?.tipoRival ?? CT.categoriasPnj[rival?.categoria]?.tipoRival;
+const errorRegla = (clave, mensaje) => Object.assign(new RangeError(mensaje), { clave: `CT.Conflicto.Motivo.${clave}` });
 
 export function reglasRival(rivales) {
   const tipos = (Array.isArray(rivales) ? rivales : [rivales]).map(tipoCombate);
   if (!tipos.length || tipos.some(tipo => !filasRival.some(({ clave }) => clave === tipo))) {
-    throw new RangeError("Tipo de rival desconocido.");
+    throw errorRegla("TipoRival", "Tipo de rival desconocido.");
   }
   const rivalesPnj = filasRival.filter(({ clave }) => clave !== "pj");
   return structuredClone(rivalesPnj.findLast(({ clave }) => tipos.includes(clave)) ?? filasRival.at(-1));
@@ -26,18 +27,18 @@ export function crear({ tipoRival, bandos, objetivos = {}, curioseo = null, rond
   const ids = bandos.map(({ id }) => id);
   const participantes = bandos.flatMap(bando => bando.participantes);
   if (bandos.length < 2 || new Set(ids).size !== ids.length || new Set(participantes).size !== participantes.length) {
-    throw new RangeError("El conflicto requiere bandos distintos y participantes sin repetir.");
+    throw errorRegla("Bandos", "El conflicto requiere bandos distintos y participantes sin repetir.");
   }
   const reglas = curioseo ? rivalCurioseo(curioseo.estadoInicial) : reglasRival(tipoRival);
   if (curioseo && (bandos.length !== 2 || !ids.includes("pj") ||
       bandos.some(({ id, participantes }) => (id === "pj") !== (participantes.length > 0)))) {
-    throw new RangeError("Un curioseo requiere un bando PJ y un bando sin actores para el Nudo.");
+    throw errorRegla("BandosCurioseo", "Un curioseo requiere un bando PJ y un bando sin actores para el Nudo.");
   }
   if (reglas.rondasImpares && (!Number.isSafeInteger(rondas) || rondas < 1 || rondas % 2 !== 1)) {
-    throw new RangeError("La DJ debe indicar un número impar de rondas para PJ contra PJ.");
+    throw errorRegla("RondasImpares", "La DJ debe indicar un número impar de rondas para PJ contra PJ.");
   }
   if ((curioseo || reglas.paraGanar?.pj !== reglas.paraGanar?.rival) && !ids.includes("pj")) {
-    throw new RangeError("La condición de victoria requiere un bando con id «pj».");
+    throw errorRegla("SinBandoPJ", "La condición de victoria requiere un bando con id «pj».");
   }
   return {
     tipoRival: curioseo ? reglasRival(tipoRival ?? "humanos").clave : reglas.clave,
@@ -64,19 +65,19 @@ export function ordenIniciativa(participantes, rng) {
 }
 
 function exigirEnCurso(estado) {
-  if (estado.terminado) throw new RangeError("El conflicto ya terminó.");
+  if (estado.terminado) throw errorRegla("Terminado", "El conflicto ya terminó.");
 }
 
 /** Adjunta a la ronda su iniciativa ordenada. Los incapacitados se excluyen al construir la lista. */
 export function iniciarRonda(estado, iniciativa) {
   exigirEnCurso(estado);
   const ronda = rondaActual(estado);
-  if (ronda.iniciativa.length || ronda.acciones.length || !iniciativa.length) throw new RangeError("No se puede fijar la iniciativa.");
+  if (ronda.iniciativa.length || ronda.acciones.length || !iniciativa.length) throw errorRegla("Iniciativa", "No se puede fijar la iniciativa.");
   const ids = iniciativa.map(({ actorUuid }) => actorUuid);
   if (new Set(ids).size !== ids.length || iniciativa.some(({ actorUuid, total }) => {
     const bando = bandoDe(estado, actorUuid);
     return !bando || bando.eliminado || !Number.isSafeInteger(total);
-  })) throw new RangeError("Participante o iniciativa no válidos.");
+  })) throw errorRegla("Participante", "Participante o iniciativa no válidos.");
   const siguiente = structuredClone(estado);
   rondaActual(siguiente).iniciativa = iniciativa.map(({ actorUuid, total }) => ({ actorUuid, total })).sort((a, b) => b.total - a.total);
   return siguiente;
@@ -115,24 +116,24 @@ export function registrarAccion(estado, accion, saludes = {}) {
   const { actorUuid, bando, tipoAccion, objetivo = null, resultadoTirada = null, impacto = 0 } = accion;
   const activo = turnoPendiente(estado, saludes);
   if (activo?.actorUuid !== actorUuid || bandoDe(estado, actorUuid)?.id !== bando || !accionesDeTurno.includes(tipoAccion)) {
-    throw new RangeError("Acción fuera de turno o participante incorrecto.");
+    throw errorRegla("FueraDeTurno", "Acción fuera de turno o participante incorrecto.");
   }
   if (tipoAccion === "apoyar" || tipoAccion === "entorpecer") {
     const objetivoBando = bandoDe(estado, objetivo);
-    if (!objetivoBando || objetivoBando.eliminado) throw new RangeError("Objetivo del conflicto inválido.");
+    if (!objetivoBando || objetivoBando.eliminado) throw errorRegla("Objetivo", "Objetivo del conflicto inválido.");
     if (tipoAccion === "apoyar") {
       const { acciones, iniciativa } = rondaActual(estado);
       if (objetivo === actorUuid || objetivoBando.id !== bando || incapacitado(saludes[objetivo]) ||
           !iniciativa.some(entrada => entrada.actorUuid === objetivo) || acciones.some(entrada => entrada.actorUuid === objetivo)) {
-        throw new RangeError("El apoyo requiere un aliado que aún no haya actuado.");
+        throw errorRegla("Apoyo", "El apoyo requiere un aliado que aún no haya actuado.");
       }
     } else if (objetivoBando.id === bando) {
-      throw new RangeError("Entorpecer requiere un rival.");
+      throw errorRegla("Entorpecer", "Entorpecer requiere un rival.");
     }
   }
   const generaImpacto = tipoAccion !== "apoyar" && tipoAccion !== "entorpecer" && resultadoTirada?.exito !== false;
   const total = generaImpacto ? sumaImpacto(impacto) : 0;
-  if (!Number.isSafeInteger(total) || total < 0) throw new RangeError("Impacto de la acción inválido.");
+  if (!Number.isSafeInteger(total) || total < 0) throw errorRegla("ImpactoAccion", "Impacto de la acción inválido.");
   const siguiente = structuredClone(estado);
   rondaActual(siguiente).acciones.push(structuredClone({ actorUuid, bando, tipoAccion, objetivo, resultadoTirada, impacto: total }));
   return siguiente;
@@ -197,7 +198,7 @@ function anularVictorias(estado, id) {
 
 /** Elimina al bando ya identificado de menor impacto acumulado. */
 export function eliminarBando(estado, id) {
-  if (!bandosActivos(estado).some(bando => bando.id === id)) throw new RangeError("Bando activo desconocido.");
+  if (!bandosActivos(estado).some(bando => bando.id === id)) throw errorRegla("BandoInactivo", "Bando activo desconocido.");
   const siguiente = structuredClone(estado);
   siguiente.bandos.find(bando => bando.id === id).eliminado = true;
   if (siguiente.victorias[id] > 0) siguiente.rondasPrevistas++;
@@ -232,7 +233,7 @@ export function cerrarRonda(estado, { rng, saludes = {}, eliminarEmpatado, ganad
   exigirEnCurso(estado);
   const actual = rondaActual(estado);
   const sacrificio = actual.acciones.find(({ tipoAccion }) => tipoAccion === "sacrificio");
-  if (!sacrificio && (!actual.iniciativa.length || turnoPendiente(estado, saludes))) throw new RangeError("Quedan turnos pendientes.");
+  if (!sacrificio && (!actual.iniciativa.length || turnoPendiente(estado, saludes))) throw errorRegla("TurnosPendientes", "Quedan turnos pendientes.");
 
   let siguiente = structuredClone(estado);
   let ronda = rondaActual(siguiente);
@@ -245,7 +246,7 @@ export function cerrarRonda(estado, { rng, saludes = {}, eliminarEmpatado, ganad
     const { impacto } = rivalCurioseo(siguiente.curioseo.estadoInicial, numPj);
     const nudo = ids.find(id => id !== "pj");
     totalNudo = impactoNudo ?? tirar(impacto, 0, rng).total;
-    if (!Number.isSafeInteger(totalNudo) || totalNudo < 0) throw new RangeError("Impacto del Nudo inválido.");
+    if (!Number.isSafeInteger(totalNudo) || totalNudo < 0) throw errorRegla("ImpactoNudo", "Impacto del Nudo inválido.");
     ronda.impactoPorBando[nudo] = totalNudo;
   }
   ronda.ganador = sacrificio?.bando ?? primeroSinEmpate(ids, id => ronda.impactoPorBando[id]);
@@ -321,7 +322,7 @@ export function sacrificio(estado, bando, actorUuid = null) {
   if (!participante || (bando !== "pj" && (estado.curioseo || estado.tipoRival !== "pj")) ||
       (actorUuid && !participante.participantes.includes(actorUuid)) ||
       rondaActual(estado).acciones.some(accion => accion.tipoAccion === "sacrificio")) {
-    throw new RangeError("Sacrificio inválido para esta ronda.");
+    throw errorRegla("Sacrificio", "Sacrificio inválido para esta ronda.");
   }
   const siguiente = structuredClone(estado);
   const ronda = rondaActual(siguiente);

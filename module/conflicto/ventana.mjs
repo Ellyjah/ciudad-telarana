@@ -67,6 +67,6 @@ export class VentanaConflicto extends HandlebarsApplicationMixin(ApplicationV2) 
   static #cerrarRonda() { return cerrarRonda(this.combat); }
   static #sacrificio() { return registrarSacrificio(this.combat); }
   static async #terminar() {
-    if (game.user.isGM && await foundry.applications.api.DialogV2.confirm({ window: { title: "CT.Conflicto.Terminar" }, content: `<p>${game.i18n.localize("CT.Conflicto.TerminarPregunta")}</p>` })) return this.combat.delete();
+    if (game.user.isGM && await foundry.applications.api.DialogV2.confirm({ window: { title: "CT.Conflicto.Terminar" }, yes: { label: "CT.Si" }, no: { label: "CT.No" }, content: `<p>${game.i18n.localize("CT.Conflicto.TerminarPregunta")}</p>` })) return this.combat.delete();
   }
 }
