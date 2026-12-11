@@ -9,7 +9,7 @@
     </div>
     {{#each habilidades as |h|}}
     <div class="ct-habilidad" data-habilidad="{{h.clave}}">
-      <span class="ct-habilidad-nombre">{{localize h.etiqueta}}{{#if h.conEspecialidades}}*{{/if}}</span>
+      <span class="ct-habilidad-nombre">{{#if @root.editable}}<a data-action="tirarHabilidad" data-clave="{{h.clave}}" data-tooltip="{{localize "CT.Tirada.Tirar"}}"><i class="fa-solid fa-dice-d10"></i> {{localize h.etiqueta}}</a>{{else}}{{localize h.etiqueta}}{{/if}}{{#if h.conEspecialidades}}*{{/if}}</span>
       <select name="system.habilidades.{{h.clave}}.atributo" class="{{#if h.habitual}}ct-cambiado{{/if}}"
         {{#if h.habitual}}data-tooltip="{{localize "CT.Hoja.AtributoHabitual" atributo=(localize h.habitual)}}"{{/if}}>
         {{#each @root.opcionesAtributo as |o|}}

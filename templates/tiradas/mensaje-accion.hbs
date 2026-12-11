@@ -1,0 +1,6 @@
+<div class="ct ct-mensaje-tirada">
+  <header class="ct-mensaje-titulo">{{localize habilidad}} · {{localize atributo}}{{#if especialidad}} · {{especialidad}}{{/if}}</header>
+  {{#if contexto.sinEspecialidad}}<p class="ct-mensaje-nota">{{localize (concat "CT.Tirada." contexto.sinEspecialidad)}}</p>{{/if}}
+  <p class="ct-mensaje-total"><strong>{{resultado.total}}</strong> {{localize (concat "CT.Tirada.Comparacion." resultado.comparacion)}} {{resultado.dificultad}}</p>
+  <p class="ct-mensaje-veredicto ct-veredicto-{{veredicto}}">{{localize (concat "CT.Tirada.Veredicto." veredicto)}}</p>
+</div>

@@ -1,0 +1,60 @@
+<div class="ct-tirada-dialogo">
+  <label class="ct-campo"><span>{{localize "CT.Hoja.Atributo"}}</span>
+    <select name="atributo">
+      {{#each atributos as |a|}}<option value="{{a.clave}}" {{#if a.elegido}}selected{{/if}}>{{localize a.etiqueta}} ({{#if (eq a.valor null)}}—{{else}}{{a.valor}}{{/if}})</option>{{/each}}
+    </select>
+  </label>
+  {{#if conEspecialidades}}
+  <label class="ct-campo"><span>{{localize "CT.Tirada.Especialidad"}}</span>
+    <select name="especialidad">
+      <option value="noHaceFalta">{{localize "CT.Tirada.NoHaceFalta"}}</option>
+      {{#each especialidades as |e|}}<option value="{{e.valor}}">{{localize e.etiqueta}}</option>{{/each}}
+      <option value="faltaAtributo">{{localize "CT.Tirada.FaltaAtributo"}}</option>
+      <option value="faltaCero">{{localize "CT.Tirada.FaltaCero"}}</option>
+    </select>
+  </label>
+  {{/if}}
+  <div class="ct-fila">
+    <label class="ct-campo"><span>{{localize "CT.Tirada.Dificultad"}}</span>
+      <select name="dificultad">
+        {{#each dificultades as |d|}}<option value="{{d.dificultad}}" {{#if (eq d.clave "normal")}}selected{{/if}}>{{localize d.etiqueta}} ({{d.dificultad}})</option>{{/each}}
+        <option value="libre">{{localize "CT.Tirada.Libre"}}</option>
+      </select>
+    </label>
+    <label class="ct-campo"><span>{{localize "CT.Tirada.Valor"}}</span><input type="number" name="dificultadLibre" value="18" step="1"></label>
+    <label class="ct-campo"><span>{{localize "CT.Tirada.Contra"}}</span>
+      <select name="contra">
+        <option value="dificultad">{{localize "CT.Tirada.ContraDificultad"}}</option>
+        <option value="defensa">{{localize "CT.Tirada.ContraDefensa"}}</option>
+      </select>
+    </label>
+  </div>
+  <fieldset class="ct-condiciones">
+    <legend>{{localize "CT.Tirada.Condiciones"}}</legend>
+    {{#if virtuoso}}<p class="ct-condicion-fija"><i class="fa-solid fa-arrow-up"></i> {{localize "CT.Tirada.Virtuoso"}}</p>{{/if}}
+    <label class="ct-campo"><span>{{localize "CT.Tirada.CriterioDJ"}}</span>
+      <select name="criterioDJ">
+        <option value="">{{localize "CT.Tirada.Ninguna"}}</option>
+        <option value="ventaja">{{localize "CT.Tirada.Ventaja"}}</option>
+        <option value="desventaja">{{localize "CT.Tirada.Desventaja"}}</option>
+      </select>
+    </label>
+    <label class="ct-casilla"><input type="checkbox" name="accionEquipo"> {{localize "CT.Tirada.AccionEquipo"}}</label>
+    {{#if trastornos.length}}
+    <label class="ct-campo"><span>{{localize "CT.Tirada.Trastorno"}}</span>
+      <select name="trastorno">
+        <option value="">{{localize "CT.Tirada.Ninguno"}}</option>
+        {{#each trastornos as |t|}}<option value="{{t.id}}">{{t.nombre}}</option>{{/each}}
+      </select>
+    </label>
+    {{/if}}
+    <label class="ct-campo"><span>{{localize "CT.Tirada.Ciencia"}}</span>
+      <select name="ciencia">
+        <option value="">{{localize "CT.Tirada.Ninguna"}}</option>
+        <option value="ventaja">{{localize "CT.Tirada.Ventaja"}}</option>
+        <option value="desventaja">{{localize "CT.Tirada.Desventaja"}}</option>
+      </select>
+    </label>
+  </fieldset>
+  <p class="ct-previa">{{localize "CT.Tirada.Puntuacion"}}: <strong data-previa-puntuacion>—</strong> · {{localize "CT.Tirada.DadoObjetivo"}}: <strong data-previa-objetivo>—</strong></p>
+</div>

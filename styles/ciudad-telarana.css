@@ -582,3 +582,77 @@
   display: flex;
   justify-content: flex-end;
 }
+
+/* CT-31: diálogo de tirada y mensaje básico (el desglose completo llega en CT-32) */
+.ct-dialogo-tirada .ct-tirada-dialogo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ct-dialogo-tirada .ct-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ct-dialogo-tirada .ct-campo > span {
+  font-size: 0.85em;
+  color: var(--ct-texto-suave);
+}
+.ct-dialogo-tirada .ct-fila {
+  display: flex;
+  gap: 8px;
+}
+.ct-dialogo-tirada .ct-fila > .ct-campo {
+  flex: 1;
+}
+.ct-dialogo-tirada .ct-casilla {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ct-dialogo-tirada .ct-condiciones {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--ct-borde);
+  border-radius: 3px;
+}
+.ct-dialogo-tirada .ct-condicion-fija {
+  margin: 0;
+  color: var(--ct-acento);
+  font-weight: 600;
+}
+.ct-dialogo-tirada .ct-previa {
+  margin: 0;
+  text-align: center;
+}
+.ct-hoja .ct-habilidad-nombre a[data-action="tirarHabilidad"] i {
+  color: var(--ct-acento);
+}
+.ct-mensaje-tirada .ct-mensaje-titulo {
+  font-weight: 700;
+}
+.ct-mensaje-tirada .ct-mensaje-total {
+  font-size: 1.3em;
+  margin: 4px 0;
+}
+.ct-mensaje-tirada .ct-mensaje-veredicto {
+  font-weight: 700;
+  margin: 0;
+}
+.ct-mensaje-tirada .ct-veredicto-critico {
+  background: var(--ct-critico-fondo);
+  color: var(--ct-critico-texto);
+  padding: 2px 6px;
+}
+.ct-mensaje-tirada .ct-veredicto-pifia {
+  background: var(--ct-pifia-fondo);
+  color: var(--ct-pifia-texto);
+  padding: 2px 6px;
+}
+.ct-mensaje-tirada .ct-veredicto-exito {
+  color: var(--ct-exito-texto);
+}
+.ct-mensaje-tirada .ct-veredicto-fallo {
+  color: var(--ct-fallo-texto);
+}

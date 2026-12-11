@@ -6,6 +6,7 @@
  */
 import { ATRIBUTOS, HABILIDADES, PODERES } from "../data/claves.mjs";
 import { costeSubida } from "../rules/personaje.mjs";
+import { dialogoAccion } from "../tiradas/accion.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -22,7 +23,8 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       subirHabilidad: PjSheet.#subirHabilidad,
       crearVirtud: PjSheet.#crearVirtud,
       abrirItem: PjSheet.#abrirItem,
-      borrarItem: PjSheet.#borrarItem
+      borrarItem: PjSheet.#borrarItem,
+      tirarHabilidad: PjSheet.#tirarHabilidad
     }
   };
 
@@ -130,6 +132,11 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const lista = this.actor.system.habilidades[clave].especialidades;
     if (lista.includes(valor)) return this.render();
     return this.actor.update({ [`system.habilidades.${clave}.especialidades`]: [...lista, valor] });
+  }
+
+  /** CT-31: tirada de acción de una habilidad. */
+  static #tirarHabilidad(event, target) {
+    return dialogoAccion(this.actor, target.dataset.clave);
   }
 
   /** Subir una habilidad con experiencia personal: cuesta el nivel nuevo (R-EX-02, p. 102). */

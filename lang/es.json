@@ -445,6 +445,51 @@
         "SinJugadores": "No hay jugadores en este mundo.",
         "Guardar": "Guardar"
       }
+    },
+    "Tirada": {
+      "Titulo": "Tirada de {habilidad}",
+      "Tirar": "Tirar",
+      "Especialidad": "Especialidad",
+      "NoHaceFalta": "No hace falta especialidad",
+      "FaltaAtributo": "Le falta la especialidad: tira solo con el atributo",
+      "FaltaCero": "Le falta la especialidad: tira con puntuación 0",
+      "faltaAtributo": "Sin la especialidad: solo con el atributo (p. 68).",
+      "faltaCero": "Sin la especialidad: con puntuación 0 (p. 68).",
+      "Dificultad": "Dificultad",
+      "Libre": "Otra",
+      "Valor": "Valor",
+      "Contra": "Contra",
+      "ContraDificultad": "Una dificultad (igualar)",
+      "ContraDefensa": "Una defensa (superar)",
+      "Condiciones": "Ventaja y desventaja",
+      "Virtuoso": "Virtuoso: ventaja en esta habilidad",
+      "CriterioDJ": "Criterio de la DJ",
+      "AccionEquipo": "Acción en equipo con ayuda suficiente (ventaja)",
+      "Trastorno": "Trastorno activado por la DJ (desventaja, 1 vez por sesión)",
+      "Ciencia": "Efecto de Ciencia",
+      "Ninguna": "Ninguna",
+      "Ninguno": "Ninguno",
+      "Ventaja": "Ventaja",
+      "Desventaja": "Desventaja",
+      "Puntuacion": "Puntuación",
+      "DadoObjetivo": "Dado objetivo",
+      "Objetivo": {
+        "bajo": "bajo",
+        "medio": "medio",
+        "alto": "alto"
+      },
+      "Comparacion": {
+        "igualar": "contra",
+        "superar": "debe superar"
+      },
+      "Veredicto": {
+        "exito": "Éxito",
+        "fallo": "Fallo",
+        "critico": "Crítico",
+        "pifia": "Pifia"
+      },
+      "SinAtributo": "Falta el valor del atributo: no se puede tirar.",
+      "SinDificultad": "Falta la dificultad."
     }
   }
 }

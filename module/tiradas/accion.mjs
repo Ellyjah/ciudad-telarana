@@ -1,0 +1,126 @@
+/**
+ * Ciudad Telaraña: tirada de acción desde la hoja (CT-31). Diálogo (DialogV2), dados de Foundry y mensaje de chat.
+ * La regla la aplica dice.resolver; aquí solo se recogen las opciones y se tiran los Roll que la alimentan.
+ * El mensaje completo (desglose, explosiones, crítico y pifia) es CT-32; la apuesta de Voluntad, CT-33.
+ */
+import { HABILIDADES } from "../data/claves.mjs";
+import { dadoObjetivo, resolver } from "../rules/dice.mjs";
+import { comparacionAccion, condicionesAccion, puntuacionAccion } from "./opciones.mjs";
+
+const { DialogV2 } = foundry.applications.api;
+const RUTA = "systems/ciudad-telarana/templates/tiradas";
+
+function datosDelActor(actor, habilidad) {
+  const system = actor.system;
+  const datos = system.habilidades[habilidad];
+  const virtudItem = actor.items.find((i) => i.type === "virtud" && !i.system.negativa);
+  return {
+    datos,
+    virtud: virtudItem ? { clave: virtudItem.system.clave, habilidadElegida: virtudItem.system.habilidadElegida } : null,
+    trastornos: actor.items.filter((i) => i.type === "virtud" && i.system.negativa && !i.system.usadaSesion)
+  };
+}
+
+/** Lee el formulario del diálogo y lo convierte en las opciones de la tirada. */
+function leerFormulario(form, actor, habilidad) {
+  const f = new foundry.applications.ux.FormDataExtended(form).object;
+  const { datos, virtud } = datosDelActor(actor, habilidad);
+  const atributo = f.atributo;
+  const dificultad = f.dificultad === "libre" ? f.dificultadLibre : Number(f.dificultad);
+  const opciones = {
+    habilidad, atributo, especialidad: f.especialidad ?? "noHaceFalta",
+    puntuacion: puntuacionAccion({ atributo: actor.system.atributos[atributo].valor, nivel: datos.nivel, especialidad: f.especialidad }),
+    dificultad: Number.isInteger(dificultad) ? dificultad : null,
+    comparacion: comparacionAccion(f.contra),
+    trastornoId: f.trastorno || null,
+    condiciones: condicionesAccion({
+      habilidad, virtud, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, trastorno: !!f.trastorno, ciencia: f.ciencia || null
+    })
+  };
+  opciones.objetivo = dadoObjetivo(opciones.condiciones);
+  return opciones;
+}
+
+/** Abre el diálogo de la tirada de una habilidad del PJ. Devuelve el mensaje creado o null si se cancela. */
+export async function dialogoAccion(actor, habilidad) {
+  const CT = CONFIG.CT;
+  const { datos, virtud, trastornos } = datosDelActor(actor, habilidad);
+  const contexto = {
+    habilidad: CT.habilidades[habilidad].etiqueta,
+    atributos: Object.entries(CT.atributos).map(([clave, a]) => ({ clave, etiqueta: a.etiqueta, valor: actor.system.atributos[clave].valor, elegido: clave === datos.atributo })),
+    conEspecialidades: HABILIDADES[habilidad].especialidades,
+    especialidades: datos.especialidades.map((e) => ({ valor: e, etiqueta: habilidad === "cienciaTorcida" ? CT.poderes[e]?.etiqueta ?? e : e })),
+    dificultades: CT.tablas.dificultad.filas,
+    virtuoso: virtud?.clave === "virtuoso" && virtud.habilidadElegida === habilidad,
+    trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name }))
+  };
+  const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, contexto);
+
+  const actualizarPrevia = (form) => {
+    const o = leerFormulario(form, actor, habilidad);
+    form.querySelector("[data-previa-puntuacion]").textContent = o.puntuacion ?? "—";
+    form.querySelector("[data-previa-objetivo]").textContent = game.i18n.localize(`CT.Tirada.Objetivo.${o.objetivo}`);
+    form.querySelector("[name=dificultadLibre]").closest("label").hidden = form.elements.dificultad.value !== "libre";
+  };
+
+  const opciones = await DialogV2.prompt({
+    window: { title: game.i18n.format("CT.Tirada.Titulo", { habilidad: game.i18n.localize(contexto.habilidad) }), icon: "fa-solid fa-dice-d10" },
+    classes: ["ct", "ct-dialogo-tirada"],
+    position: { width: 440 },
+    content,
+    ok: { label: "CT.Tirada.Tirar", icon: "fa-solid fa-dice-d10", callback: (event, button) => leerFormulario(button.form, actor, habilidad) },
+    render: (event, dialog) => {
+      const form = dialog.element.querySelector("form");
+      form.addEventListener("change", () => actualizarPrevia(form));
+      actualizarPrevia(form);
+    },
+    rejectClose: false
+  });
+  if (!opciones) return null;
+  if (opciones.puntuacion == null) return ui.notifications.warn("CT.Tirada.SinAtributo", { localize: true }), null;
+  if (opciones.dificultad == null) return ui.notifications.warn("CT.Tirada.SinDificultad", { localize: true }), null;
+  return tirarAccion(actor, opciones);
+}
+
+/**
+ * Tira con dados de Foundry (un Roll de 3d10 por lanzamiento, con las explosiones) y resuelve con dice.resolver.
+ * Los Roll van en el mensaje: se ven en 3D, respetan el modo de tirada y quedan en el registro.
+ */
+export async function tirarAccion(actor, opciones) {
+  const { indices } = CONFIG.CT.tiradas.dadoObjetivo;
+  const caras = CONFIG.CT.tiradas.accion.caras;
+  const rolls = [];
+  const valores = [];
+  for (;;) {
+    const roll = await new Roll("3d10").evaluate();
+    const dados = roll.dice[0].results.map((r) => r.result);
+    rolls.push(roll);
+    valores.push(...dados);
+    if ([...dados].sort((a, b) => a - b)[indices[opciones.objetivo]] !== caras) break;
+  }
+  let i = 0;
+  const resultado = resolver({
+    puntuacion: opciones.puntuacion, dificultad: opciones.dificultad, comparacion: opciones.comparacion, condiciones: opciones.condiciones
+  }, () => valores[i++]);
+
+  if (opciones.trastornoId) await actor.items.get(opciones.trastornoId)?.update({ "system.usadaSesion": true }); // D7: 1 vez por sesión
+
+  const CT = CONFIG.CT;
+  const contexto = {
+    habilidad: opciones.habilidad, atributo: opciones.atributo,
+    especialidad: ["noHaceFalta", "faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? null : opciones.especialidad,
+    sinEspecialidad: ["faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? opciones.especialidad : null
+  };
+  const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {
+    habilidad: CT.habilidades[opciones.habilidad].etiqueta, atributo: CT.atributos[opciones.atributo].etiqueta,
+    resultado, contexto,
+    especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? CT.poderes[contexto.especialidad]?.etiqueta : contexto.especialidad,
+    veredicto: resultado.pifia ? "pifia" : resultado.critico ? "critico" : resultado.exito ? "exito" : "fallo"
+  });
+  const datos = {
+    speaker: ChatMessage.getSpeaker({ actor }), content, rolls, sound: CONFIG.sounds.dice,
+    flags: { "ciudad-telarana": { tirada: { tipo: "accion", actorUuid: actor.uuid, resultado, contexto } } }
+  };
+  ChatMessage.applyRollMode(datos, game.settings.get("core", "rollMode"));
+  return ChatMessage.create(datos);
+}
