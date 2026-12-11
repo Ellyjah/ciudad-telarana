@@ -1,0 +1,43 @@
+{
+  "id": "ciudad-telarana",
+  "title": "Ciudad Telaraña",
+  "description": "Sistema no oficial para jugar a Ciudad Telaraña (Jacobo Peña Conversa), juego de terror urbano derivado de Rápido y Fácil 3.0.",
+  "version": "0.1.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13.351"
+  },
+  "authors": [
+    { "name": "Ellyjah", "flags": {} }
+  ],
+  "url": "https://github.com/Ellyjah/ciudad-telarana",
+  "license": "LICENSE",
+  "readme": "README.md",
+  "esmodules": ["module/ciudad-telarana.mjs"],
+  "styles": ["styles/paleta.css", "styles/ciudad-telarana.css"],
+  "languages": [
+    { "lang": "es", "name": "Español", "path": "lang/es.json", "flags": {} },
+    { "lang": "en", "name": "English", "path": "lang/es.json", "flags": {} }
+  ],
+  "documentTypes": {
+    "Actor": {
+      "pj": { "htmlFields": ["descripcion", "equipoPersonal"] },
+      "pnj": { "htmlFields": ["ataqueEspecial", "notas"] },
+      "crisalida": { "htmlFields": ["notas"] }
+    },
+    "Item": {
+      "habilidad": { "htmlFields": ["descripcion"] },
+      "virtud": { "htmlFields": ["descripcion"] },
+      "arma": { "htmlFields": ["descripcion"] },
+      "equipo": { "htmlFields": ["descripcion"] },
+      "poder": { "htmlFields": ["efecto"] },
+      "ritual": { "htmlFields": ["ritual", "efecto"] },
+      "nudo": { "htmlFields": ["descripcion"] }
+    }
+  },
+  "socket": true,
+  "grid": { "distance": 1, "units": "m" },
+  "primaryTokenAttribute": "vida",
+  "secondaryTokenAttribute": "voluntad",
+  "flags": {}
+}

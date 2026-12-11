@@ -1,0 +1,21 @@
+{
+  "TYPES": {
+    "Actor": {
+      "pj": "Persona Jodida",
+      "pnj": "Persona no tan Jodida",
+      "crisalida": "Crisálida"
+    },
+    "Item": {
+      "habilidad": "Habilidad",
+      "virtud": "Virtud",
+      "arma": "Arma",
+      "equipo": "Equipo",
+      "poder": "Poder de Ciencia Torcida",
+      "ritual": "Ritual de Ciencia Oscura",
+      "nudo": "Nudo"
+    }
+  },
+  "CT": {
+    "Sistema": "Ciudad Telaraña"
+  }
+}

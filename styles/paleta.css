@@ -1,0 +1,60 @@
+/*
+ * Ciudad Telaraña: paleta del manual (CT-00f, D11, D23). Aprobada de forma provisional el 2026-12-11.
+ * Colores tomados del PDF preliminar (SHA-256 abc67d51…):
+ *   - vectoriales: verde #70bf97 (títulos, filetes y páginas de color), negro y blanco;
+ *   - ráster: verdes de la portada y de las ilustraciones.
+ * Solo colores: ni maquetación ni ilustraciones del manual.
+ * Copiada de gestion/paleta/ en CT-11; desde ahora la buena es esta. El resto del estilo se afina en CT-60.
+ */
+
+/* 1. Colores base (iguales en los dos temas) */
+:root {
+  --ct-verde: #70bf97;        /* manual: títulos, filetes, páginas verdes */
+  --ct-verde-medio: #589878;  /* ilustraciones */
+  --ct-musgo: #385848;        /* ilustraciones */
+  --ct-noche: #243a38;        /* degradado de la portada */
+  --ct-abismo: #0f181a;       /* degradado de la portada */
+  --ct-negro: #000000;        /* manual: texto y páginas negras */
+  --ct-blanco: #ffffff;       /* manual: papel y texto sobre negro */
+  --ct-menta: #d8e8d8;        /* ilustraciones: tono pálido */
+  --ct-verde-tinta: #327151;  /* DERIVADO (no está en el manual): el verde oscurecido para texto sobre claro */
+
+  --ct-fuente: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; /* la del manual (OFL) */
+}
+
+/* 2. Roles: tema claro (por defecto) */
+.ct, .theme-light .ct, .ct.theme-light {
+  --ct-fondo: var(--ct-blanco);
+  --ct-fondo-panel: var(--ct-menta);
+  --ct-texto: var(--ct-negro);
+  --ct-texto-suave: #4a5753;          /* gris verdoso derivado; ≥ 4,5:1 sobre blanco y menta */
+  --ct-acento: var(--ct-verde-tinta);  /* texto en verde */
+  --ct-acento-fondo: var(--ct-verde);  /* botones, cabeceras, pestaña activa */
+  --ct-sobre-acento: var(--ct-negro);  /* texto encima del verde: nunca blanco (2,2:1) */
+  --ct-borde: var(--ct-verde-medio);
+  --ct-filete: var(--ct-verde);        /* líneas decorativas, sin texto (2,2:1, como en el manual) */
+}
+
+/* 3. Roles: tema oscuro */
+.theme-dark .ct, .ct.theme-dark {
+  --ct-fondo: var(--ct-abismo);
+  --ct-fondo-panel: var(--ct-noche);
+  --ct-texto: var(--ct-blanco);
+  --ct-texto-suave: #a9bdb5;          /* gris verdoso derivado; ≥ 4,5:1 sobre abismo y noche */
+  --ct-acento: var(--ct-verde);
+  --ct-acento-fondo: var(--ct-verde);
+  --ct-sobre-acento: var(--ct-negro);
+  --ct-borde: var(--ct-verde-medio);  /* 5,3:1; el musgo (2,3:1) se perdía */
+  --ct-filete: var(--ct-verde);
+}
+
+/* 4. Resultados de tirada (sin rojo: el manual no lo usa) */
+.ct {
+  --ct-critico-fondo: var(--ct-acento-fondo);  --ct-critico-texto: var(--ct-sobre-acento);
+  --ct-exito-borde: var(--ct-acento);          --ct-exito-texto: var(--ct-acento);
+  --ct-fallo-borde: var(--ct-texto-suave);     --ct-fallo-texto: var(--ct-texto-suave);
+  --ct-pifia-fondo: var(--ct-negro);           --ct-pifia-texto: var(--ct-blanco);
+}
+.theme-dark .ct, .ct.theme-dark {
+  --ct-pifia-fondo: var(--ct-blanco);          --ct-pifia-texto: var(--ct-negro);
+}

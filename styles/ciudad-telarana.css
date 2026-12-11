@@ -1,0 +1,25 @@
+/*
+ * Ciudad Telaraña: estilos del sistema.
+ * Fuente del manual, Instrument Sans (SIL OFL 1.1, ver fonts/OFL.txt), cargada desde el propio sistema (D23).
+ * Las hojas usan solo las variables de paleta.css; el diseño se afina en CT-60.
+ */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/InstrumentSans-Variable.ttf") format("truetype");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../fonts/InstrumentSans-Italic-Variable.ttf") format("truetype");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-style: italic;
+  font-display: swap;
+}
+
+.ct {
+  font-family: var(--ct-fuente);
+}
