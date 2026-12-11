@@ -1,0 +1,22 @@
+<div>
+  <p>{{localize "CT.HojaCrisalida.ConfirmarSesion" numero=numero}}</p>
+  {{#if pendientes.length}}
+  <strong>{{localize "CT.HojaCrisalida.NudosPendientes"}}</strong>
+  <ul>{{#each pendientes}}<li>{{this}}</li>{{/each}}</ul>
+  {{/if}}
+  {{#if perdidos.length}}
+  <strong>{{localize "CT.HojaCrisalida.PJPerdidas"}}</strong>
+  <ul>{{#each perdidos}}<li>{{this}}</li>{{/each}}</ul>
+  {{/if}}
+  {{#if recuperables.length}}
+  <fieldset>
+    <legend>{{localize "CT.HojaCrisalida.RecuperarCiencia"}}</legend>
+    {{#each recuperables as |pj|}}
+    <label class="form-group">
+      <span>{{pj.nombre}} · {{localize "CT.HojaCrisalida.Recuperacion" cantidad=pj.cantidad}}</span>
+      <input type="checkbox" name="recuperar.{{pj.indice}}">
+    </label>
+    {{/each}}
+  </fieldset>
+  {{/if}}
+</div>

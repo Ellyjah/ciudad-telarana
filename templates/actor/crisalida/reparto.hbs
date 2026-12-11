@@ -1,0 +1,17 @@
+<div>
+  {{#if creando}}
+  <label class="form-group">
+    <span>{{localize "CT.Hoja.Nombre"}}</span>
+    <input type="text" name="nombre" required>
+  </label>
+  {{else}}
+  <p>{{localize "CT.HojaCrisalida.MejorarNombre" nudo=nudo}}</p>
+  {{/if}}
+  <p>{{localize "CT.HojaCrisalida.IndicarReparto" coste=coste}}</p>
+  {{#each miembros as |pj|}}
+  <label class="form-group">
+    <span>{{pj.nombre}} · {{localize "CT.HojaCrisalida.XPDisponible" cantidad=pj.experiencia}}</span>
+    <input type="number" step="1" min="0" max="{{pj.experiencia}}" name="xp.{{pj.indice}}" value="0">
+  </label>
+  {{/each}}
+</div>

@@ -330,6 +330,7 @@
       "oasis": "Oasis"
     },
     "Hoja": {
+      "FormulaNoValida": "{campo}. Escribe una fórmula como 2d6+1.",
       "Pj": "Hoja de Persona Jodida",
       "Pestana": {
         "principal": "Principal",
@@ -664,6 +665,65 @@
       "Boton": "Cortar hemorragia (dificultad {dificultad})",
       "Dificultad": "Cortar la hemorragia: dificultad {dificultad} (si la DJ decide que sangra).",
       "Cortada": "{nombre} deja de sangrar."
+    },
+    "HojaCrisalida": {
+      "EtiquetaHoja": "Ciudad Telaraña · Hoja de la Crisálida",
+      "Pestana": {
+        "miembros": "Miembros",
+        "nudos": "Nudos",
+        "mapa": "Mapa y notas"
+      },
+      "Sesion": "Sesión {numero}",
+      "NuevaSesion": "Nueva sesión",
+      "ArrastrarPJ": "Arrastra una ficha de PJ para añadirla a la Crisálida.",
+      "QuitarMiembro": "Quitar miembro",
+      "PropiedadConservada": "Miembro retirado. Revisa sus permisos de propiedad si también deben cambiar.",
+      "SinMiembros": "La Crisálida todavía no tiene miembros.",
+      "Experiencia": "Experiencia",
+      "VirtudesRepetidas": "Virtudes repetidas en la Crisálida",
+      "PJPerdida": "Pendiente de pasar a la DJ",
+      "VagabundoUsado": "Vagabundo usado en esta sesión",
+      "Reflejo": "Reflejo",
+      "Comunes": "Nudos comunes",
+      "Personales": "Nudos de {nombre}",
+      "PersonalesSinMiembro": "Nudos personales sin miembro",
+      "NuevoNudo": "Nuevo Nudo",
+      "SinNudos": "La Crisálida todavía no tiene Nudos.",
+      "Pendiente": "Pendiente",
+      "ActivarNudo": "Activar Nudo",
+      "BorrarNudo": "Borrar Nudo",
+      "CrearPeligro": "Crear diario del peligro",
+      "NombreDiario": "Peligro de {nudo}",
+      "Peligro": "Peligro",
+      "UsarVagabundo": "Usar Vagabundo",
+      "ElegirVagabundo": "PJ que usa Vagabundo",
+      "MejorarConXP": "Mejorar · {coste} XP",
+      "CrearConXP": "Crear Nudo · {coste} XP",
+      "ExperienciaComun": "Experiencia común",
+      "MejorarNombre": "Mejorar el Nudo «{nudo}».",
+      "IndicarReparto": "Reparte {coste} puntos de experiencia entre al menos dos PJ.",
+      "XPDisponible": "{cantidad} XP disponibles",
+      "Confirmar": "Confirmar",
+      "ConfirmarSesion": "Iniciar la sesión {numero} y restablecer las marcas de uso de virtudes y trastornos.",
+      "NudosPendientes": "Nudos pendientes de activar",
+      "PJPerdidas": "PJ que pasan a la DJ",
+      "RecuperarCiencia": "Recuperar gasto de Ciencia Torcida al inicio de sesión",
+      "Recuperacion": "Recupera {cantidad} de Voluntad",
+      "Mapa": "Mapa de la ciudad",
+      "Notas": "Notas",
+      "Error": {
+        "SoloDJ": "La DJ gestiona esta acción.",
+        "SoloPJ": "Solo se pueden añadir PJ a la Crisálida.",
+        "MiembroRepetido": "Ese PJ ya pertenece a la Crisálida.",
+        "SinPermiso": "Esta acción requiere que seas propietario de la Crisálida y del PJ.",
+        "VagabundoNoDisponible": "Vagabundo requiere una virtud sin usar y un Nudo entornado o cerrado.",
+        "RepartoInvalido": "El reparto debe cubrir el coste exacto con aportaciones válidas de al menos dos PJ.",
+        "NudoNoMejorable": "Solo se puede mejorar un Nudo entornado o cerrado.",
+        "FaltaNombre": "Escribe un nombre para el Nudo.",
+        "NoCreado": "No se pudo crear el documento.",
+        "DatosCambiaron": "Los datos cambiaron antes de guardar. Revisa la ficha y vuelve a intentarlo.",
+        "Reversion": "La operación falló y no pudo deshacerse por completo. Revisa los valores guardados."
+      }
     }
   }
 }

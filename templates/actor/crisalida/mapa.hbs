@@ -1,0 +1,14 @@
+<section class="tab ct-pestana ct-crisalida-panel {{tab.cssClass}}" data-group="primary" data-tab="mapa">
+  {{#if editable}}
+  <div class="ct-campo">
+    <span id="{{partId}}-mapa">{{localize "CT.HojaCrisalida.Mapa"}}</span>
+    <file-picker type="image" name="system.mapa" value="{{system.mapa}}" aria-labelledby="{{partId}}-mapa"></file-picker>
+  </div>
+  {{/if}}
+  {{#if system.mapa}}<img class="ct-crisalida-mapa" src="{{system.mapa}}" alt="{{localize "CT.HojaCrisalida.Mapa"}}">{{/if}}
+  <div>
+    <h3 class="ct-titulo">{{localize "CT.HojaCrisalida.Notas"}}</h3>
+    <prose-mirror class="ct-editor" name="system.notas" value="{{system.notas}}" toggled
+      {{#unless editable}}disabled{{/unless}}>{{{notas}}}</prose-mirror>
+  </div>
+</section>

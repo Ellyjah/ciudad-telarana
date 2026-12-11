@@ -1,0 +1,36 @@
+<section class="tab ct-pestana ct-crisalida-panel {{tab.cssClass}}" data-group="primary" data-tab="miembros">
+  {{#if esDJ}}<p class="ct-crisalida-ayuda">{{localize "CT.HojaCrisalida.ArrastrarPJ"}}</p>{{/if}}
+  {{#if virtudesRepetidas.length}}
+  <div class="ct-crisalida-avisos">
+    <strong>{{localize "CT.HojaCrisalida.VirtudesRepetidas"}}</strong>
+    <ul>{{#each virtudesRepetidas}}<li>{{localize this}}</li>{{/each}}</ul>
+  </div>
+  {{/if}}
+  {{#if miembros.length}}
+  <ul class="ct-crisalida-lista">
+    {{#each miembros as |pj|}}
+    <li class="ct-crisalida-fila">
+      <div class="ct-crisalida-miembro">
+        <img src="{{pj.img}}" alt="">
+        <a class="content-link" href="#" data-link data-uuid="{{pj.uuid}}">{{pj.nombre}}</a>
+        {{#if pj.perdida}}<small>{{localize "CT.HojaCrisalida.PJPerdida"}}</small>{{/if}}
+        {{#if pj.vagabundo}}<small>{{localize "CT.HojaCrisalida.VagabundoUsado"}}</small>{{/if}}
+      </div>
+      <dl class="ct-crisalida-recursos">
+        <div><dt>{{localize "CT.Hoja.Vida"}}</dt><dd>{{pj.vida}}</dd></div>
+        <div><dt>{{localize "CT.Hoja.Voluntad"}}</dt><dd>{{pj.voluntad}}</dd></div>
+        <div><dt>{{localize "CT.HojaCrisalida.Experiencia"}}</dt><dd>{{pj.experiencia}}</dd></div>
+      </dl>
+      {{#if @root.esDJ}}
+      <button type="button" class="ct-crisalida-icono" data-action="quitarMiembro" data-miembro-uuid="{{pj.uuid}}"
+        aria-label="{{localize "CT.HojaCrisalida.QuitarMiembro"}}">
+        <i class="fa-solid fa-user-minus" aria-hidden="true"></i>
+      </button>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p>{{localize "CT.HojaCrisalida.SinMiembros"}}</p>
+  {{/if}}
+</section>

@@ -884,3 +884,87 @@
 .ct-dialogo-horror [data-otro][hidden] {
   display: none;
 }
+
+/* CT-43: hoja de la Crisálida (Codex) */
+/* CT-43: hoja de la Crisálida. */
+.ct-hoja-crisalida .ct-crisalida-cabecera {
+  align-items: center;
+}
+
+.ct-hoja-crisalida .ct-crisalida-panel.active {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ct-hoja-crisalida .ct-crisalida-ayuda {
+  color: var(--ct-texto-suave);
+  margin: 0;
+}
+
+.ct-hoja-crisalida .ct-crisalida-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ct-hoja-crisalida .ct-crisalida-fila,
+.ct-hoja-crisalida .ct-crisalida-acciones,
+.ct-hoja-crisalida .ct-crisalida-miembro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ct-hoja-crisalida .ct-crisalida-fila,
+.ct-hoja-crisalida .ct-crisalida-nudo {
+  padding: 8px 0;
+}
+
+.ct-hoja-crisalida .ct-crisalida-lista > li {
+  border-bottom: 1px solid var(--ct-filete);
+}
+
+.ct-hoja-crisalida .ct-crisalida-miembro {
+  flex: 1 1 12rem;
+}
+
+.ct-hoja-crisalida .ct-crisalida-miembro img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: cover;
+  background: var(--ct-musgo);
+}
+
+.ct-hoja-crisalida .ct-crisalida-recursos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.ct-hoja-crisalida .ct-crisalida-recursos dt {
+  color: var(--ct-texto-suave);
+  font-size: 0.85em;
+}
+
+.ct-hoja-crisalida .ct-crisalida-recursos dd {
+  margin: 0;
+}
+
+.ct-hoja-crisalida .ct-crisalida-icono {
+  width: 2rem;
+}
+
+.ct-hoja-crisalida .ct-crisalida-avisos {
+  border: 1px solid var(--ct-borde);
+  padding: 8px;
+}
+
+.ct-hoja-crisalida .ct-crisalida-mapa {
+  max-width: 100%;
+  max-height: 360px;
+  align-self: start;
+  object-fit: contain;
+}

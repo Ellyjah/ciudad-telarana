@@ -1,0 +1,64 @@
+<section class="tab ct-pestana ct-crisalida-panel {{tab.cssClass}}" data-group="primary" data-tab="nudos">
+  {{#if editable}}
+  <div class="ct-crisalida-acciones">
+    <button type="button" data-action="crearNudo">{{localize "CT.HojaCrisalida.NuevoNudo"}}</button>
+    {{#if esDJ}}
+    <button type="button" data-action="crearConExperiencia">{{localize "CT.HojaCrisalida.CrearConXP" coste=costeCrear}}</button>
+    {{/if}}
+  </div>
+  {{/if}}
+  {{#each grupos as |grupo|}}
+  <div>
+    <h3 class="ct-titulo">{{grupo.nombre}}</h3>
+    <ul class="ct-crisalida-lista">
+      {{#each grupo.nudos as |nudo|}}
+      <li class="ct-crisalida-nudo draggable" data-nudo-id="{{nudo.id}}" data-item-id="{{nudo.id}}">
+        <div class="ct-crisalida-fila">
+          <button type="button" data-action="abrirNudo">{{nudo.nombre}}</button>
+          {{#if @root.editable}}
+          <select data-estado-nudo aria-label="{{localize "CT.HojaItem.EstadoNudo"}}">
+            {{selectOptions @root.estados selected=nudo.estado localize=true}}
+          </select>
+          {{else}}
+          <span>{{localize (lookup @root.estados nudo.estado)}}</span>
+          {{/if}}
+          {{#if nudo.pendiente}}
+          <small>{{localize "CT.HojaCrisalida.Pendiente"}}</small>
+          {{#if @root.esDJ}}
+          <button type="button" data-action="activarNudo">{{localize "CT.HojaCrisalida.ActivarNudo"}}</button>
+          {{/if}}
+          {{/if}}
+          {{#if @root.editable}}
+          <button type="button" class="ct-crisalida-icono" data-action="borrarNudo" aria-label="{{localize "CT.HojaCrisalida.BorrarNudo"}}">
+            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+          </button>
+          {{/if}}
+        </div>
+        {{#if @root.editable}}
+        <div class="ct-crisalida-acciones">
+          {{#if nudo.vagabundo}}
+          <button type="button" data-action="usarVagabundo">{{localize "CT.HojaCrisalida.UsarVagabundo"}}</button>
+          {{/if}}
+          {{#if @root.esDJ}}
+          {{#if nudo.quemable}}
+          <button type="button" data-action="quemarNudo"><i class="fa-solid fa-fire"></i> {{localize "CT.Quemar.Boton"}}</button>
+          {{/if}}
+          {{#if nudo.mejorable}}
+          <button type="button" data-action="mejorarNudo">{{localize "CT.HojaCrisalida.MejorarConXP" coste=@root.costeMejorar}}</button>
+          {{/if}}
+          {{#if nudo.peligro}}
+          <a class="content-link" href="#" data-link data-uuid="{{nudo.peligro.uuid}}">{{nudo.peligro.nombre}}</a>
+          {{else}}
+          <button type="button" data-action="crearPeligro">{{localize "CT.HojaCrisalida.CrearPeligro"}}</button>
+          {{/if}}
+          {{/if}}
+        </div>
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </div>
+  {{else}}
+  <p>{{localize "CT.HojaCrisalida.SinNudos"}}</p>
+  {{/each}}
+</section>

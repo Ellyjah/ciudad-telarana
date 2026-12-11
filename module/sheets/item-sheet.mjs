@@ -1,4 +1,5 @@
 /** Ciudad Telaraña. Hojas de los siete tipos de ítem (CT-42). */
+import { restaurarFormulaInvalida } from "./formulas.mjs";
 import { CT } from "../config.mjs";
 import {
   ATRIBUTOS, CATEGORIAS_ARMA, ESTADOS_NUDO, FORMAS, HABILIDADES, HABILIDADES_ARMA, PODERES,
@@ -159,6 +160,9 @@ export class CTItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   }
 
   async _onChangeForm(formConfig, event) {
+    if (this.item.type === "arma" && restaurarFormulaInvalida(event, this.item, {
+      "system.formula": "CT.HojaItem.Formula",
+    })) return;
     const campo = event.target;
     if (!campo.matches?.("[data-nueva-especialidad]")) return super._onChangeForm(formConfig, event);
 

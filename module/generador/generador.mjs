@@ -6,6 +6,7 @@
 import { ATRIBUTOS, HABILIDADES, PODERES, VIRTUDES } from "../data/claves.mjs";
 import { PASOS, datosIniciales, sistemaDesdeDatos, textoAHtml, validar } from "./datos.mjs";
 import { solicitarCreacion } from "./acceso.mjs";
+import { sincronizarPropiedad } from "../crisalida/gestion.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const ajuste = (clave) => game.settings.get("ciudad-telarana", clave);
@@ -49,7 +50,7 @@ export async function crearPj(datos, { propietario = null } = {}) {
 
   const crisalida = contexto.crisalida;
   if (crisalida) {
-    await crisalida.update({ "system.miembros": [...crisalida.system.miembros, actor.uuid] });
+    await sincronizarPropiedad(crisalida, [...crisalida.system.miembros, actor.uuid]); // CT-43: miembros y propiedad (CONTRATOS 4.3)
     const nudo = (n, tipo) => ({
       type: "nudo", name: n.nombre.trim(),
       system: { tipo, estado: "abierto", creadoPor: actor.uuid, ubicacion: n.ubicacion.trim(), descripcion: textoAHtml(n.descripcion) }

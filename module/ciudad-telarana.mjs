@@ -8,6 +8,7 @@ import { HabilidadData, VirtudData, ArmaData, EquipoData, PoderData, RitualData,
 import { CTItem } from "./documents/item.mjs";
 import { PjSheet } from "./sheets/pj-sheet.mjs";
 import { PnjSheet } from "./sheets/pnj-sheet.mjs";
+import { CrisalidaSheet } from "./sheets/crisalida-sheet.mjs";
 import { CTItemSheet, TIPOS_ITEM_CT } from "./sheets/item-sheet.mjs";
 import { GeneradorPj } from "./generador/generador.mjs";
 import { activarSocketGenerador, puedeUsarGenerador, registrarAjustesGenerador } from "./generador/acceso.mjs";
@@ -40,6 +41,9 @@ Hooks.once("init", () => {
   registrarAjustesGenerador();
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PnjSheet, {
     types: ["pnj"], makeDefault: true, label: "CT.HojaPnj.EtiquetaHoja"
+  });
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", CrisalidaSheet, {
+    types: ["crisalida"], makeDefault: true, label: "CT.HojaCrisalida.EtiquetaHoja"
   });
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PjSheet, {
     types: ["pj"], makeDefault: true, label: "CT.Hoja.Pj"

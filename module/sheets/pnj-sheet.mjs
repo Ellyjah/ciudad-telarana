@@ -1,4 +1,5 @@
 /** Ciudad Telaraña. Hoja editable de PNJ (CT-41). */
+import { restaurarFormulaInvalida } from "./formulas.mjs";
 import { CT } from "../config.mjs";
 import { FORMAS, HABILIDADES, ITEMS_PERMITIDOS } from "../data/claves.mjs";
 import { estadoVida } from "../rules/salud.mjs";
@@ -92,6 +93,14 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       evento.preventDefault();
       if (this.isEditable) evento.target.click();
     });
+  }
+
+  _onChangeForm(configuracion, evento) {
+    if (restaurarFormulaInvalida(evento, this.actor, {
+      "system.impactoAtaque": "CT.HojaPnj.ImpactoAtaque",
+      "system.horror.impacto": "CT.HojaPnj.ImpactoHorror",
+    })) return;
+    return super._onChangeForm(configuracion, evento);
   }
 
   _processFormData(evento, formulario, formData) {

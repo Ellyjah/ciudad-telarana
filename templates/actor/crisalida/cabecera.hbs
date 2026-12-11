@@ -1,0 +1,15 @@
+<header class="ct-cabecera ct-crisalida-cabecera">
+  <img class="ct-retrato" src="{{actor.img}}" alt="{{actor.name}}"
+    {{#if editable}}data-action="editImage" data-edit="img"{{/if}}>
+  <div class="ct-identidad">
+    <span>{{localize "TYPES.Actor.crisalida"}}</span>
+    <input class="ct-nombre" type="text" name="name" value="{{actor.name}}" aria-label="{{localize "CT.Hoja.Nombre"}}"
+      {{#unless editable}}readonly{{/unless}}>
+    <div class="ct-crisalida-acciones">
+      <span>{{localize "CT.HojaCrisalida.Sesion" numero=system.sesionActual}}</span>
+      {{#if esDJ}}
+      <button type="button" data-action="nuevaSesion">{{localize "CT.HojaCrisalida.NuevaSesion"}}</button>
+      {{/if}}
+    </div>
+  </div>
+</header>
