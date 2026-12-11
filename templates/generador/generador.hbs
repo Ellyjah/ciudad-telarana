@@ -8,6 +8,7 @@
   </nav>
 
   <div class="ct-generador-cuerpo">
+    {{#if sinDJ}}<p class="ct-perdido"><i class="fa-solid fa-plug-circle-xmark"></i> {{localize "CT.Generador.SinDJ"}}</p>{{/if}}
     {{#if paso_datos}}
     <p class="ct-pista">{{localize "CT.Generador.Pista.datos"}}</p>
     <label class="ct-campo"><span>{{localize "CT.Hoja.Nombre"}}</span><input type="text" name="nombre" value="{{datos.nombre}}"></label>
@@ -143,7 +144,7 @@
   <footer class="ct-generador-pie">
     <button type="button" data-action="anterior" {{#if primero}}disabled{{/if}}><i class="fa-solid fa-arrow-left"></i> {{localize "CT.Generador.Anterior"}}</button>
     {{#if ultimo}}
-    <button type="button" data-action="crear" class="ct-crear" {{#unless ok}}disabled{{/unless}}><i class="fa-solid fa-check"></i> {{localize "CT.Generador.Crear"}}</button>
+    <button type="button" data-action="crear" class="ct-crear" {{#unless ok}}disabled{{/unless}} {{#if sinDJ}}disabled{{/if}}><i class="fa-solid fa-check"></i> {{localize "CT.Generador.Crear"}}</button>
     {{else}}
     <button type="button" data-action="siguiente">{{localize "CT.Generador.Siguiente"}} <i class="fa-solid fa-arrow-right"></i></button>
     {{/if}}

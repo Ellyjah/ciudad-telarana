@@ -1,6 +1,6 @@
 /**
  * Ciudad Telaraña: punto de entrada del sistema.
- * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42); ajustes de mundo (CT-23); generador (CT-24).
+ * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42); ajustes de mundo (CT-23); generador (CT-24) y su acceso por socket (CT-25).
  */
 import { CT } from "./config.mjs";
 import { PjData, PnjData, CrisalidaData } from "./data/actores.mjs";
@@ -9,6 +9,7 @@ import { CTItem } from "./documents/item.mjs";
 import { PjSheet } from "./sheets/pj-sheet.mjs";
 import { CTItemSheet, TIPOS_ITEM_CT } from "./sheets/item-sheet.mjs";
 import { GeneradorPj } from "./generador/generador.mjs";
+import { activarSocketGenerador, puedeUsarGenerador, registrarAjustesGenerador } from "./generador/acceso.mjs";
 
 Hooks.once("init", () => {
   CONFIG.CT = CT;
@@ -29,6 +30,7 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: String, default: "nivel", requiresReload: true,
     choices: { nivel: "CT.Ajustes.MaximoHabilidad.nivel", puntuacion: "CT.Ajustes.MaximoHabilidad.puntuacion" }
   });
+  registrarAjustesGenerador();
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PjSheet, {
     types: ["pj"], makeDefault: true, label: "CT.Hoja.Pj"
   });
@@ -38,9 +40,11 @@ Hooks.once("init", () => {
   console.log("Ciudad Telaraña | Iniciando el sistema");
 });
 
-/** Botón «Crear personaje» en la pestaña de Actores (CT-24: solo la DJ; los jugadores autorizados llegan en CT-25). */
+Hooks.once("ready", activarSocketGenerador);
+
+/** Botón «Crear personaje» en la pestaña de Actores: la DJ siempre; un jugador, si está autorizado (CT-25). */
 Hooks.on("renderActorDirectory", (app, html) => {
-  if (!game.user.isGM || html.querySelector(".ct-boton-generador")) return;
+  if (!puedeUsarGenerador() || html.querySelector(".ct-boton-generador")) return;
   const boton = document.createElement("button");
   boton.type = "button";
   boton.className = "ct-boton-generador";

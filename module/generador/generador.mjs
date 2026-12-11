@@ -1,10 +1,11 @@
 /**
  * Ciudad Telaraña: generador de personajes (CT-24, CONTRATOS 7.1, D22).
  * Ventana de pasos (pp. 66-73). Valida con generador/datos.mjs (personaje.mjs) y crea el PJ con Vida y Voluntad al máximo.
- * El acceso de los jugadores (menú, botón y socket) es de CT-25: crearPj es lo que ejecutará el cliente de la DJ.
+ * Los jugadores autorizados (CT-25) envían los datos por socket (acceso.mjs) y crearPj se ejecuta en el cliente de la DJ.
  */
 import { ATRIBUTOS, HABILIDADES, PODERES, VIRTUDES } from "../data/claves.mjs";
 import { PASOS, datosIniciales, sistemaDesdeDatos, textoAHtml, validar } from "./datos.mjs";
+import { solicitarCreacion } from "./acceso.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 const ajuste = (clave) => game.settings.get("ciudad-telarana", clave);
@@ -91,11 +92,13 @@ export class GeneradorPj extends HandlebarsApplicationMixin(ApplicationV2) {
     const versatil = datos.virtud === "versatil";
     return Object.assign(context, {
       datos, paso, esDJ: game.user.isGM,
+      sinDJ: !game.user.isGM && !game.users.activeGM,
       [`paso_${paso}`]: true,
       pasos: PASOS.map((p, i) => ({ id: p, indice: i, numero: i + 1, activo: i === this.#paso, conError: r.errores[p].length > 0 })),
       primero: this.#paso === 0, ultimo: this.#paso === PASOS.length - 1, ok: r.ok,
       errores: r.errores[paso].map(traducir), avisos: r.avisos[paso].map(traducir),
-      crisalidas: game.actors.filter((a) => a.type === "crisalida").map((a) => ({ uuid: a.uuid, nombre: a.name })),
+      // Todos los clientes reciben todos los actores: solo se ofrecen las Crisálidas que el usuario puede ver.
+      crisalidas: game.actors.filter((a) => a.type === "crisalida" && a.testUserPermission(game.user, "OBSERVER")).map((a) => ({ uuid: a.uuid, nombre: a.name })),
       atributos: ATRIBUTOS.map((k) => ({ clave: k, etiqueta: CT.atributos[k].etiqueta, valor: datos.atributos[k] })),
       totalAtributos: ATRIBUTOS.reduce((s, k) => s + (datos.atributos[k] ?? 0), 0),
       puntosAtributos: CT.personaje.atributos.puntos,
@@ -149,14 +152,18 @@ export class GeneradorPj extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #crear() {
     if (this.#creando) return;
-    if (!game.user.isGM) return ui.notifications.warn("CT.Generador.SoloDJ", { localize: true }); // jugadores: CT-25
     this.#creando = true;
     try {
-      const resultado = await crearPj(this.#datos);
-      if (!resultado.ok) return ui.notifications.error("CT.Generador.Error.Incompleto", { localize: true });
-      ui.notifications.info(game.i18n.format("CT.Generador.Creado", { nombre: resultado.actor.name }));
+      // La DJ crea en su cliente; un jugador lo pide por socket a la DJ activa, que vuelve a comprobarlo todo.
+      const resultado = game.user.isGM ? await crearPj(this.#datos) : await solicitarCreacion(this.#datos);
+      if (!resultado.ok) {
+        if (resultado.motivo === "CT.Generador.SinDJ") this.render();
+        return ui.notifications.error(resultado.motivo ?? "CT.Generador.Error.Incompleto", { localize: true });
+      }
+      const actor = resultado.actor ?? await fromUuid(resultado.actorUuid);
+      ui.notifications.info(game.i18n.format("CT.Generador.Creado", { nombre: actor?.name ?? this.#datos.nombre }));
       await this.close();
-      resultado.actor.sheet.render(true);
+      actor?.sheet.render(true);
     } finally {
       this.#creando = false;
     }

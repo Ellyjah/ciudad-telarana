@@ -1,0 +1,15 @@
+<div class="ct-menu-generador-contenido">
+  <p class="ct-pista">{{localize "CT.Generador.Menu.Pista"}}</p>
+  <label class="ct-casilla"><input type="checkbox" name="activo" {{checked activo}}> {{localize "CT.Generador.Menu.Activo"}}</label>
+  <fieldset>
+    <legend>{{localize "CT.Generador.Menu.Jugadores"}}</legend>
+    {{#each jugadores as |j|}}
+    <label class="ct-casilla"><input type="checkbox" name="jugador.{{j.id}}" {{checked j.autorizado}}> {{j.nombre}}</label>
+    {{else}}
+    <p>{{localize "CT.Generador.Menu.SinJugadores"}}</p>
+    {{/each}}
+  </fieldset>
+  <footer class="ct-generador-pie">
+    <button type="submit"><i class="fa-solid fa-floppy-disk"></i> {{localize "CT.Generador.Menu.Guardar"}}</button>
+  </footer>
+</div>

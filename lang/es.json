@@ -420,7 +420,6 @@
       "Siguiente": "Siguiente",
       "Crear": "Crear personaje",
       "Creado": "Se ha creado {nombre}.",
-      "SoloDJ": "Por ahora solo la DJ puede crear personajes con el generador.",
       "Error": {
         "Nombre": "Falta el nombre.",
         "Virtud": "Falta elegir la virtud.",
@@ -428,7 +427,23 @@
         "HabilidadVirtuoso": "Virtuoso necesita una habilidad.",
         "NudosPersonales": "Los {cantidad} Nudos personales necesitan nombre.",
         "Reflejo": "El Reflejo de la Ooteca necesita nombre.",
-        "Incompleto": "Faltan datos: revisa los pasos marcados."
+        "Incompleto": "Faltan datos: revisa los pasos marcados.",
+        "NoAutorizado": "No tienes permiso para usar el generador.",
+        "CrisalidaNoPermitida": "No puedes añadir el personaje a esa Crisálida.",
+        "SinRespuesta": "La DJ no ha respondido. Inténtalo de nuevo.",
+        "Fallo": "No se ha podido crear el personaje. La DJ tiene el detalle en la consola."
+      },
+      "SinDJ": "La DJ no está conectada: el personaje no se puede crear ahora. No se ha enviado nada.",
+      "CreadoPara": "Se ha creado {nombre} para {jugador}.",
+      "Menu": {
+        "Nombre": "Generador de personajes",
+        "Boton": "Configurar",
+        "Titulo": "Generador de personajes",
+        "Pista": "La DJ puede usar siempre el generador. Los jugadores solo si está activado y están en la lista; el personaje lo crea el cliente de la DJ, que tiene que estar conectada.",
+        "Activo": "Permitir que los jugadores usen el generador",
+        "Jugadores": "Jugadores autorizados",
+        "SinJugadores": "No hay jugadores en este mundo.",
+        "Guardar": "Guardar"
       }
     }
   }

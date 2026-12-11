@@ -554,3 +554,31 @@
   margin: 4px 8px 0;
   width: calc(100% - 16px);
 }
+
+/* CT-25: menú del generador */
+.ct-menu-generador .window-content {
+  background: var(--ct-fondo);
+  color: var(--ct-texto);
+}
+.ct-menu-generador .ct-menu-generador-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ct-menu-generador .ct-pista {
+  color: var(--ct-texto-suave);
+  margin: 0;
+}
+.ct-menu-generador .ct-casilla {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ct-menu-generador fieldset {
+  border: 1px solid var(--ct-borde);
+  border-radius: 3px;
+}
+.ct-menu-generador .ct-generador-pie {
+  display: flex;
+  justify-content: flex-end;
+}
