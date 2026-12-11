@@ -986,3 +986,9 @@
   background: var(--ct-fondo);
   color: var(--ct-texto);
 }
+
+/* CT-60: el brillo al pasar el ratón, con el verde del manual (#70bf97, títulos y filetes) en vez del naranja de Foundry */
+.application.ct.themed, .application.ct {
+  --color-shadow-primary: var(--ct-verde);
+  --color-shadow-highlight: var(--ct-verde);
+}
