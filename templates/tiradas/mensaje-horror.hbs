@@ -1,0 +1,21 @@
+<div class="ct ct-mensaje-tirada ct-mensaje-horror">
+  <header class="ct-mensaje-titulo"><i class="fa-solid fa-ghost"></i> {{localize "CT.Horror.Mensaje" horror=horror nombre=victima}}{{#if fuente}} · {{fuente}}{{/if}}</header>
+  <p class="ct-mensaje-nota">{{localize (concat "CT.Horror.Tira." modo)}}</p>
+  {{#each desglose.lanzamientos as |l|}}
+  <div class="ct-lanzamiento">
+    {{#if l.explosion}}<span class="ct-explosion"><i class="fa-solid fa-burst"></i> {{localize "CT.Tirada.Explosion"}}</span>{{/if}}
+    <ol class="ct-dados">{{#each l.dados as |d|}}<li class="ct-dado{{#if d.objetivo}} ct-dado-objetivo{{/if}}{{#if d.pifia}} ct-dado-pifia{{/if}}">{{d.valor}}</li>{{/each}}</ol>
+  </div>
+  {{/each}}
+  <p class="ct-mensaje-total"><strong>{{resultado.total}}</strong> {{localize "CT.Tirada.Comparacion.superar"}} {{resultado.dificultad}}</p>
+  <p class="ct-mensaje-veredicto {{#if gana}}ct-veredicto-pifia{{else}}ct-veredicto-exito{{/if}}">{{localize (ifThen gana "CT.Horror.Gana" "CT.Horror.Resiste")}}</p>
+  {{#if impacto}}
+  <div class="ct-cadenas">{{#each impacto.tiradas as |cadena|}}<ol class="ct-dados">{{#each cadena as |valor|}}<li class="ct-dado ct-dado-objetivo">{{valor}}</li>{{/each}}</ol>{{/each}}</div>
+  <p class="ct-mensaje-apuesta"><i class="fa-solid fa-brain"></i>
+    {{#if impacto.sinRecurso}}{{localize "CT.Danio.SinRecurso"}}{{else}}{{localize "CT.Horror.Perdida" formula=impacto.formula total=impacto.total antes=impacto.antes despues=impacto.despues}}{{/if}}
+  </p>
+  {{/if}}
+  {{#if resultado.condiciones.length}}
+  <ul class="ct-desglose-condiciones">{{#each resultado.condiciones as |c|}}<li>{{localize (concat "CT.Tirada.Fuente." c.fuente)}}: {{localize (concat "CT.Tirada.Tipo." c.tipo)}}</li>{{/each}}</ul>
+  {{/if}}
+</div>

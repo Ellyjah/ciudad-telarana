@@ -196,6 +196,34 @@
       "de16a20": "De 16 a 20"
     },
     "Horror": {
+      "Boton": "Tirada de Horror (solo la DJ)",
+      "BotonCorto": "Horror",
+      "Titulo": "Horror contra {nombre}",
+      "Origen": "Horror",
+      "Tabla": "Ejemplos de la p. 90 (Horror e impacto)",
+      "Pnj": "Criaturas y PNJ",
+      "Otro": "Otro valor (la DJ)",
+      "Valor": "Horror",
+      "Modo": {
+        "horrorTira": "Tira el Horror: debe superar la Defensa mental (ajuste del mundo).",
+        "pjTira": "Tira el PJ con su Convicción: debe superar el Horror (ajuste del mundo)."
+      },
+      "Valiente": {
+        "horrorTira": "Valiente: la tirada del Horror va con desventaja (lectura nuestra, M-09)",
+        "pjTira": "Valiente: el PJ tira con ventaja"
+      },
+      "Mensaje": "Horror {horror} contra {nombre}",
+      "Tira": {
+        "horrorTira": "Tira el Horror contra la Defensa mental.",
+        "pjTira": "Tira el PJ con su Convicción contra el Horror."
+      },
+      "Gana": "Pierde Voluntad",
+      "Resiste": "Resiste el Horror",
+      "Perdida": "Impacto {formula}: −{total} Voluntad ({antes} → {despues})",
+      "Error": {
+        "Datos": "Faltan el valor del Horror o una fórmula de impacto válida.",
+        "SinDefensa": "El PJ no tiene Defensa mental o Convicción: faltan sus atributos."
+      },
       "h5": "Horror 5",
       "h10": "Horror 10",
       "h15": "Horror 15",
@@ -383,6 +411,12 @@
         "Pista": "La p. 102 no aclara si el máximo de 10 se aplica al nivel o a la puntuación total (DUDAS-MANUAL M-11).",
         "nivel": "Al nivel de la habilidad",
         "puntuacion": "A la puntuación (atributo + nivel)"
+      },
+      "ModoHorror": {
+        "Nombre": "Tirada de Horror",
+        "Pista": "La p. 89 hace tirar al Horror contra la Defensa mental; el ejemplo de la p. 90 hace tirar al PJ (Inteligencia + Convicción) contra el Horror (decisión abierta 1, DUDAS-MANUAL M-09).",
+        "horrorTira": "Tira el Horror y debe superar la Defensa mental (p. 89)",
+        "pjTira": "Tira el PJ (Convicción) y debe superar el Horror (ejemplo de la p. 90)"
       }
     },
     "Generador": {
@@ -502,7 +536,8 @@
         "accionEquipo": "Acción en equipo",
         "trastorno": "Trastorno",
         "ciencia": "Efecto de Ciencia",
-        "apuestaVoluntad": "Apuesta de Voluntad"
+        "apuestaVoluntad": "Apuesta de Voluntad",
+        "valiente": "Valiente"
       },
       "Tipo": {
         "ventaja": "ventaja",

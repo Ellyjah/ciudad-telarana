@@ -31,6 +31,11 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: String, default: "nivel", requiresReload: true,
     choices: { nivel: "CT.Ajustes.MaximoHabilidad.nivel", puntuacion: "CT.Ajustes.MaximoHabilidad.puntuacion" }
   });
+  game.settings.register("ciudad-telarana", "modoHorror", {
+    name: "CT.Ajustes.ModoHorror.Nombre", hint: "CT.Ajustes.ModoHorror.Pista",
+    scope: "world", config: true, type: String, default: CT.salud.horror.modoPorDefecto,
+    choices: { horrorTira: "CT.Ajustes.ModoHorror.horrorTira", pjTira: "CT.Ajustes.ModoHorror.pjTira" }
+  });
   registrarAjustesGenerador();
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PjSheet, {
     types: ["pj"], makeDefault: true, label: "CT.Hoja.Pj"

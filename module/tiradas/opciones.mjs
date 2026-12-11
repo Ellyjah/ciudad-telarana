@@ -79,3 +79,19 @@ export function aplicarDanio({ recurso, valor, heridaMayor = 0, fisico = null },
   if (recurso !== "vida") return { valor: despues };
   return { valor: despues, heridaMayor: Math.max(heridaMayor, cantidad), estado: estadoVida(despues, fisico), hemorragia: dificultadHemorragia(Math.max(heridaMayor, cantidad)) };
 }
+
+/**
+ * Horror (CT-35, pp. 89-90; decisión abierta 1, M-09). Condiciones de la tirada según quién tira: con `horrorTira`,
+ * Valiente pone en desventaja la tirada del Horror (CONTRATOS 9.6); con `pjTira`, da ventaja al PJ.
+ */
+export function condicionesHorror({ modo, valiente = false, criterioDJ = null }) {
+  const condiciones = [];
+  if (criterioDJ) condiciones.push({ fuente: "criterioDJ", tipo: criterioDJ });
+  if (valiente) condiciones.push({ fuente: "valiente", tipo: modo === "pjTira" ? "ventaja" : "desventaja" });
+  return condiciones;
+}
+
+/** Pierde Voluntad si el Horror supera la Defensa mental (horrorTira) o si el PJ no supera el Horror (pjTira). */
+export function horrorGana(resultado, modo) {
+  return modo === "pjTira" ? !resultado.exito : resultado.exito;
+}

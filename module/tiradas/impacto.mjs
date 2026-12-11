@@ -68,8 +68,8 @@ export async function dialogoImpacto(mensajeAccion) {
   return tirarImpacto({ actor, mensajeAccion, ...calculada, extra: opciones.extra ? CONFIG.CT.impacto.dadosExtraFueraConflicto : 0 });
 }
 
-/** Un Roll «1d6x» por dado (la cadena de explosiones queda en orden) y impacto.tirar con esos valores (R-IM-01). */
-export async function tirarImpacto({ actor, mensajeAccion = null, formula, base, protegida, extra = 0 }) {
+/** Un Roll «1d6x» por dado (la cadena de explosiones queda en orden) e impacto.tirar con esos valores (R-IM-01). */
+export async function lanzarImpacto(formula, extra = 0) {
   const { dados } = leerFormula(formula);
   const rolls = [];
   const valores = [];
@@ -79,7 +79,11 @@ export async function tirarImpacto({ actor, mensajeAccion = null, formula, base,
     valores.push(...roll.dice[0].results.map((r) => r.result));
   }
   let i = 0;
-  const tirada = tirar(formula, extra, () => valores[i++]);
+  return { rolls, tirada: tirar(formula, extra, () => valores[i++]) };
+}
+
+export async function tirarImpacto({ actor, mensajeAccion = null, formula, base, protegida, extra = 0 }) {
+  const { rolls, tirada } = await lanzarImpacto(formula, extra);
   const resultado = { formula, base, protegida, extra, ...tirada };
   const datos = {
     speaker: ChatMessage.getSpeaker({ actor }),

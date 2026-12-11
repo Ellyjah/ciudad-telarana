@@ -1,0 +1,25 @@
+<div class="ct-tirada-dialogo">
+  <p class="ct-mensaje-nota">{{localize (concat "CT.Horror.Modo." modo)}}</p>
+  <label class="ct-campo"><span>{{localize "CT.Horror.Origen"}}</span>
+    <select name="origen">
+      <optgroup label="{{localize "CT.Horror.Tabla"}}">{{#each tabla as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</optgroup>
+      {{#if pnj.length}}<optgroup label="{{localize "CT.Horror.Pnj"}}">{{#each pnj as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</optgroup>{{/if}}
+      <option value="otro">{{localize "CT.Horror.Otro"}}</option>
+    </select>
+  </label>
+  <div class="ct-fila" data-otro>
+    <label class="ct-campo"><span>{{localize "CT.Horror.Valor"}}</span><input type="number" name="horrorLibre" value="23" step="1"></label>
+    <label class="ct-campo"><span>{{localize "CT.Impacto.FormulaLibre"}}</span><input type="text" name="formulaLibre" value="2d6+1"></label>
+  </div>
+  <fieldset class="ct-condiciones">
+    <legend>{{localize "CT.Tirada.Condiciones"}}</legend>
+    {{#if valiente}}<p class="ct-condicion-fija"><i class="fa-solid fa-shield-heart"></i> {{localize (concat "CT.Horror.Valiente." modo)}}</p>{{/if}}
+    <label class="ct-campo"><span>{{localize "CT.Tirada.CriterioDJ"}}</span>
+      <select name="criterioDJ">
+        <option value="">{{localize "CT.Tirada.Ninguna"}}</option>
+        <option value="ventaja">{{localize "CT.Tirada.Ventaja"}}</option>
+        <option value="desventaja">{{localize "CT.Tirada.Desventaja"}}</option>
+      </select>
+    </label>
+  </fieldset>
+</div>

@@ -8,6 +8,7 @@ import { ATRIBUTOS, HABILIDADES, PODERES } from "../data/claves.mjs";
 import { costeSubida } from "../rules/personaje.mjs";
 import { dificultadHemorragia } from "../rules/salud.mjs";
 import { dialogoAccion } from "../tiradas/accion.mjs";
+import { dialogoHorror } from "../tiradas/horror.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -26,7 +27,8 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       abrirItem: PjSheet.#abrirItem,
       borrarItem: PjSheet.#borrarItem,
       tirarHabilidad: PjSheet.#tirarHabilidad,
-      cortarHemorragia: PjSheet.#cortarHemorragia
+      cortarHemorragia: PjSheet.#cortarHemorragia,
+      tirarHorror: PjSheet.#tirarHorror
     }
   };
 
@@ -140,6 +142,11 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** CT-31: tirada de acción de una habilidad. */
   static #tirarHabilidad(event, target) {
     return dialogoAccion(this.actor, target.dataset.clave);
+  }
+
+  /** Tirada de Horror (CT-35): solo la DJ. */
+  static #tirarHorror() {
+    return dialogoHorror(this.actor);
   }
 
   /**

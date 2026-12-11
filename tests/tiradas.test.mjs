@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aplicarDanio, comparacionAccion, condicionesAccion, desgloseAccion, formulaImpacto, puntuacionAccion, validarAsignaciones } from "../module/tiradas/opciones.mjs";
+import { aplicarDanio, comparacionAccion, condicionesAccion, condicionesHorror, desgloseAccion, horrorGana, formulaImpacto, puntuacionAccion, validarAsignaciones } from "../module/tiradas/opciones.mjs";
 import { dadoObjetivo } from "../module/rules/dice.mjs";
 
 test("CT-31: Virtuoso da ventaja solo en su habilidad (p. 72)", () => {
@@ -74,4 +74,22 @@ test("CT-34: daño, inhabilitado, muerte y hemorragia (p. 87)", () => {
   assert.equal(aplicarDanio({ recurso: "vida", valor: 20, heridaMayor: 13, fisico: 5 }, 4).heridaMayor, 13); // manda la más grave
   assert.deepEqual(aplicarDanio({ recurso: "voluntad", valor: 12 }, 5), { valor: 7 });
   assert.equal(aplicarDanio({ recurso: "vida", valor: null }, 5).sinRecurso, true); // D4
+});
+
+test("CT-35: Horror según quién tira, con Valiente (pp. 89-90, M-09)", async () => {
+  const { tiradaHorror } = await import("../module/rules/salud.mjs");
+  const dados = (...v) => { let i = 0; return () => v[i++]; };
+  // Tira el Horror (por defecto): Valiente le pone desventaja
+  const conValiente = condicionesHorror({ modo: "horrorTira", valiente: true });
+  assert.deepEqual(conValiente, [{ fuente: "valiente", tipo: "desventaja" }]);
+  const r1 = tiradaHorror({ horror: 10, defensaMental: 15, condiciones: conValiente }, dados(3, 6, 9)); // bajo 3 → 13
+  assert.equal(r1.objetivo, "bajo");
+  assert.equal(horrorGana(r1, "horrorTira"), false);
+  const r2 = tiradaHorror({ horror: 10, defensaMental: 15, condiciones: [] }, dados(3, 6, 9)); // medio 6 → 16 > 15
+  assert.equal(horrorGana(r2, "horrorTira"), true);
+  // Tira el PJ (ejemplo de Alba, p. 90): 7 + 4 + 8 = 19 contra 23, falla y pierde Voluntad
+  const r3 = tiradaHorror({ horror: 23, modo: "pjTira", puntuacionPj: 11, condiciones: condicionesHorror({ modo: "pjTira" }) }, dados(2, 8, 9));
+  assert.equal(r3.total, 19);
+  assert.equal(horrorGana(r3, "pjTira"), true);
+  assert.deepEqual(condicionesHorror({ modo: "pjTira", valiente: true, criterioDJ: "desventaja" }).map((c) => c.tipo), ["desventaja", "ventaja"]);
 });

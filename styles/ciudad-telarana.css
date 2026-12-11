@@ -749,3 +749,13 @@
   gap: 8px;
   margin-top: 8px;
 }
+
+/* CT-35: Horror */
+.ct-hoja .ct-boton-horror {
+  flex: none;
+  width: auto;
+  margin-left: auto;
+}
+.ct-dialogo-horror [data-otro][hidden] {
+  display: none;
+}

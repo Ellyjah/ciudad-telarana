@@ -91,11 +91,8 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
   return tirarAccion(actor, opciones);
 }
 
-/**
- * Tira con dados de Foundry (un Roll de 3d10 por lanzamiento, con las explosiones) y resuelve con dice.resolver.
- * Los Roll van en el mensaje: se ven en 3D, respetan el modo de tirada y quedan en el registro.
- */
-export async function tirarAccion(actor, opciones) {
+/** Un Roll de 3d10 por lanzamiento hasta que el dado objetivo no sea 10 (p. 82). Devuelve los Roll y un rng con sus valores. */
+export async function lanzar3d10(objetivo) {
   const { indices } = CONFIG.CT.tiradas.dadoObjetivo;
   const caras = CONFIG.CT.tiradas.accion.caras;
   const rolls = [];
@@ -105,13 +102,22 @@ export async function tirarAccion(actor, opciones) {
     const dados = roll.dice[0].results.map((r) => r.result);
     rolls.push(roll);
     valores.push(...dados);
-    if ([...dados].sort((a, b) => a - b)[indices[opciones.objetivo]] !== caras) break;
+    if ([...dados].sort((a, b) => a - b)[indices[objetivo]] !== caras) break;
   }
   let i = 0;
+  return { rolls, rng: () => valores[i++] };
+}
+
+/**
+ * Tira con dados de Foundry (un Roll de 3d10 por lanzamiento, con las explosiones) y resuelve con dice.resolver.
+ * Los Roll van en el mensaje: se ven en 3D, respetan el modo de tirada y quedan en el registro.
+ */
+export async function tirarAccion(actor, opciones) {
+  const { rolls, rng } = await lanzar3d10(opciones.objetivo);
   const resultado = resolver({
     puntuacion: opciones.puntuacion, dificultad: opciones.dificultad, comparacion: opciones.comparacion, condiciones: opciones.condiciones,
     apuesta: !!opciones.apuesta
-  }, () => valores[i++]);
+  }, rng);
 
   if (opciones.trastornoId) await actor.items.get(opciones.trastornoId)?.update({ "system.usadaSesion": true }); // D7: 1 vez por sesión
   let apuesta = null;

@@ -27,6 +27,7 @@
       <input type="number" name="system.voluntad.valor" value="{{system.voluntad.valor}}" step="1" placeholder="—" aria-label="{{localize "CT.Hoja.Actual"}}">
       <span class="ct-separador">/</span>
       <span class="ct-maximo" data-tooltip="{{localize "CT.Hoja.MaximoCalculado"}}">{{#if (eq voluntadMax null)}}—{{else}}{{voluntadMax}}{{/if}}</span>
+      {{#if esDJ}}<button type="button" class="ct-boton-horror" data-action="tirarHorror" data-tooltip="{{localize "CT.Horror.Boton"}}"><i class="fa-solid fa-ghost"></i> {{localize "CT.Horror.BotonCorto"}}</button>{{/if}}
     </div>
     {{#if estadoVida}}<div class="ct-estado-vida">{{localize estadoVida}}</div>{{/if}}
   </div>
