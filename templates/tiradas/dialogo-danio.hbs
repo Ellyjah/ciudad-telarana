@@ -1,0 +1,14 @@
+<div class="ct-tirada-dialogo">
+  <p>{{localize "CT.Danio.Explicacion" total=total}}</p>
+  {{#unless filas.length}}<p class="ct-mensaje-nota">{{localize "CT.Danio.SinBlancos"}}</p>{{/unless}}
+  {{#each filas as |f|}}
+  <div class="ct-fila ct-danio-fila">
+    <span class="ct-danio-nombre">{{f.nombre}}{{#if f.propio}} <em>({{localize "CT.Danio.Propio"}})</em>{{/if}}</span>
+    <input type="number" name="cantidad.{{f.n}}" value="{{f.cantidad}}" min="0" step="1">
+    <select name="recurso.{{f.n}}">
+      <option value="vida">{{localize "CT.Hoja.Vida"}}</option>
+      <option value="voluntad">{{localize "CT.Hoja.Voluntad"}}</option>
+    </select>
+  </div>
+  {{/each}}
+</div>

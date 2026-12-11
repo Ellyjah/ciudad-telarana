@@ -3,6 +3,8 @@
  * Convierte lo elegido en el diálogo en la entrada de dice.resolver: puntuación, comparación y condiciones (D15, D20).
  */
 import { CT } from "../config.mjs";
+import { bajarFila, formulaEnTabla, leerFormula } from "../rules/impacto.mjs";
+import { dificultadHemorragia, estadoVida } from "../rules/salud.mjs";
 
 /** Condiciones que se cuentan solas, una por fuente (D15). Apoyo y entorpecimiento son de conflicto (CT-52); la apuesta, CT-33. */
 export function condicionesAccion({ habilidad, virtud = null, criterioDJ = null, accionEquipo = false, trastorno = false, ciencia = null }) {
@@ -46,4 +48,34 @@ export function desgloseAccion(resultado) {
     explota: resultado.lanzamientos.length > 1,
     suma: resultado.valores.join(" + ")
   };
+}
+
+/** Fórmula de impacto con protección (D5): baja una fila en su tabla, mínimo 1d6. Fuera de las tablas, la edita la DJ. */
+export function formulaImpacto({ formula, tabla = null, proteccion = false }) {
+  if (!leerFormula(formula)) return { error: "FormulaInvalida" };
+  if (!proteccion) return { formula, base: formula, protegida: false };
+  const enTabla = formulaEnTabla(formula, tabla ?? undefined);
+  if (!enTabla) return { error: "ProteccionSinTabla" };
+  return { formula: bajarFila(formula, enTabla.tabla), base: formula, protegida: true };
+}
+
+/** D19: el reparto entre blancos no supera el total; cantidades enteras y positivas, a Vida o a Voluntad. */
+export function validarAsignaciones(asignaciones, total) {
+  if (!Array.isArray(asignaciones) || !asignaciones.length) return { ok: false, error: "SinAsignaciones" };
+  for (const a of asignaciones) {
+    if (!a?.actorUuid || !["vida", "voluntad"].includes(a.recurso) || !Number.isSafeInteger(a.cantidad) || a.cantidad < 1) return { ok: false, error: "AsignacionInvalida" };
+  }
+  const suma = asignaciones.reduce((s, a) => s + a.cantidad, 0);
+  return suma > total ? { ok: false, error: "SuperaTotal", suma } : { ok: true, suma };
+}
+
+/**
+ * Daño a un recurso (pp. 87-91). Vida: guarda la herida más grave (hemorragia, R-IM-08) y el estado (R-IM-07).
+ * Con el recurso en `null` (Monarcas y Príncipes, D4) no se descuenta nada.
+ */
+export function aplicarDanio({ recurso, valor, heridaMayor = 0, fisico = null }, cantidad) {
+  if (valor == null) return { sinRecurso: true, valor };
+  const despues = valor - cantidad;
+  if (recurso !== "vida") return { valor: despues };
+  return { valor: despues, heridaMayor: Math.max(heridaMayor, cantidad), estado: estadoVida(despues, fisico), hemorragia: dificultadHemorragia(Math.max(heridaMayor, cantidad)) };
 }

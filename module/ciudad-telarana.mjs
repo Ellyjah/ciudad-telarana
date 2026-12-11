@@ -1,6 +1,6 @@
 /**
  * Ciudad Telaraña: punto de entrada del sistema.
- * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42); ajustes de mundo (CT-23); generador (CT-24) y su acceso por socket (CT-25); desglose de los mensajes de tirada (CT-32).
+ * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42); ajustes de mundo (CT-23); generador (CT-24) y su acceso por socket (CT-25); desglose de los mensajes de tirada (CT-32); token enlazado de los PJ (CT-34).
  */
 import { CT } from "./config.mjs";
 import { PjData, PnjData, CrisalidaData } from "./data/actores.mjs";
@@ -43,6 +43,11 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", activarSocketGenerador);
 Hooks.on("renderChatMessageHTML", alPintarMensaje);
+
+/** Los PJ nacen con el token enlazado: el daño aplicado a su token va a la hoja (CT-34). Se respeta un valor explícito. */
+Hooks.on("preCreateActor", (actor, datos) => {
+  if (actor.type === "pj" && datos.prototypeToken?.actorLink === undefined) actor.updateSource({ "prototypeToken.actorLink": true });
+});
 
 /** Botón «Crear personaje» en la pestaña de Actores: la DJ siempre; un jugador, si está autorizado (CT-25). */
 Hooks.on("renderActorDirectory", (app, html) => {

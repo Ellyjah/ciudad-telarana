@@ -1,4 +1,5 @@
 <div class="ct-tirada-dialogo">
+  {{#if hemorragiaDe}}<p class="ct-condicion-fija"><i class="fa-solid fa-kit-medical"></i> {{localize "CT.Hemorragia.Dialogo" nombre=hemorragiaDe}}</p>{{/if}}
   <label class="ct-campo"><span>{{localize "CT.Hoja.Atributo"}}</span>
     <select name="atributo">
       {{#each atributos as |a|}}<option value="{{a.clave}}" {{#if a.elegido}}selected{{/if}}>{{localize a.etiqueta}} ({{#if (eq a.valor null)}}—{{else}}{{a.valor}}{{/if}})</option>{{/each}}
@@ -17,11 +18,11 @@
   <div class="ct-fila">
     <label class="ct-campo"><span>{{localize "CT.Tirada.Dificultad"}}</span>
       <select name="dificultad">
-        {{#each dificultades as |d|}}<option value="{{d.dificultad}}" {{#if (eq d.clave "normal")}}selected{{/if}}>{{localize d.etiqueta}} ({{d.dificultad}})</option>{{/each}}
-        <option value="libre">{{localize "CT.Tirada.Libre"}}</option>
+        {{#each dificultades as |d|}}<option value="{{d.dificultad}}" {{#if (and (eq d.clave "normal") (not @root.dificultadFijada))}}selected{{/if}}>{{localize d.etiqueta}} ({{d.dificultad}})</option>{{/each}}
+        <option value="libre" {{#if dificultadFijada}}selected{{/if}}>{{localize "CT.Tirada.Libre"}}</option>
       </select>
     </label>
-    <label class="ct-campo"><span>{{localize "CT.Tirada.Valor"}}</span><input type="number" name="dificultadLibre" value="18" step="1"></label>
+    <label class="ct-campo"><span>{{localize "CT.Tirada.Valor"}}</span><input type="number" name="dificultadLibre" value="{{#if dificultadFijada}}{{dificultadFijada}}{{else}}18{{/if}}" step="1"></label>
     <label class="ct-campo"><span>{{localize "CT.Tirada.Contra"}}</span>
       <select name="contra">
         <option value="dificultad">{{localize "CT.Tirada.ContraDificultad"}}</option>

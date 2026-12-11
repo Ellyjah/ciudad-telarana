@@ -30,6 +30,20 @@
     </div>
     {{#if estadoVida}}<div class="ct-estado-vida">{{localize estadoVida}}</div>{{/if}}
   </div>
+  <div class="ct-fila ct-salud">
+    <label class="ct-campo">
+      <span>{{localize "CT.Hoja.HeridaMayor"}}</span>
+      <input type="number" name="system.salud.heridaMayor" value="{{system.salud.heridaMayor}}" min="0" step="1"
+        {{#unless esDJ}}readonly{{/unless}} data-tooltip="{{localize "CT.Hoja.HeridaMayorPista"}}">
+    </label>
+    <label class="ct-casilla">
+      <input type="checkbox" name="system.salud.sangrando" {{checked system.salud.sangrando}} {{#unless esDJ}}disabled{{/unless}}>
+      {{localize "CT.Hoja.Sangrando"}}
+    </label>
+    {{#if system.salud.sangrando}}
+    <button type="button" data-action="cortarHemorragia"><i class="fa-solid fa-kit-medical"></i> {{localize "CT.Hemorragia.Boton" dificultad=dificultadHemorragia}}</button>
+    {{/if}}
+  </div>
 
   <div class="ct-derivados">
     {{#each derivados as |d|}}

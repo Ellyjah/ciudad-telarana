@@ -9,6 +9,7 @@ import { dadoObjetivo, resolver } from "../rules/dice.mjs";
 
 const APUESTA = { fuente: "apuestaVoluntad", tipo: "ventaja" }; // la añade dice.resolver; aquí solo para el dado objetivo
 import { comparacionAccion, condicionesAccion, desgloseAccion, puntuacionAccion } from "./opciones.mjs";
+import { botonesMensaje, trasTiradaHemorragia } from "./impacto.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const RUTA = "systems/ciudad-telarana/templates/tiradas";
@@ -25,7 +26,7 @@ function datosDelActor(actor, habilidad) {
 }
 
 /** Lee el formulario del diálogo y lo convierte en las opciones de la tirada. */
-function leerFormulario(form, actor, habilidad) {
+function leerFormulario(form, actor, habilidad, fijado = {}) {
   const f = new foundry.applications.ux.FormDataExtended(form).object;
   const { datos, virtud } = datosDelActor(actor, habilidad);
   const atributo = f.atributo;
@@ -36,6 +37,7 @@ function leerFormulario(form, actor, habilidad) {
     dificultad: Number.isInteger(dificultad) ? dificultad : null,
     comparacion: comparacionAccion(f.contra),
     trastornoId: f.trastorno || null,
+    hemorragiaDe: fijado.hemorragiaDe?.uuid ?? null,
     apuesta: !!f.apuesta && actor.system.voluntad.valor != null,
     condiciones: condicionesAccion({
       habilidad, virtud, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, trastorno: !!f.trastorno, ciencia: f.ciencia || null
@@ -46,7 +48,7 @@ function leerFormulario(form, actor, habilidad) {
 }
 
 /** Abre el diálogo de la tirada de una habilidad del PJ. Devuelve el mensaje creado o null si se cancela. */
-export async function dialogoAccion(actor, habilidad) {
+export async function dialogoAccion(actor, habilidad, fijado = {}) {
   const CT = CONFIG.CT;
   const { datos, virtud, trastornos } = datosDelActor(actor, habilidad);
   const contexto = {
@@ -57,12 +59,14 @@ export async function dialogoAccion(actor, habilidad) {
     dificultades: CT.tablas.dificultad.filas,
     virtuoso: virtud?.clave === "virtuoso" && virtud.habilidadElegida === habilidad,
     trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name })),
-    voluntad: actor.system.voluntad.valor
+    voluntad: actor.system.voluntad.valor,
+    dificultadFijada: fijado.dificultad ?? null,
+    hemorragiaDe: fijado.hemorragiaDe?.name ?? null
   };
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, contexto);
 
   const actualizarPrevia = (form) => {
-    const o = leerFormulario(form, actor, habilidad);
+    const o = leerFormulario(form, actor, habilidad, fijado);
     form.querySelector("[data-previa-puntuacion]").textContent = o.puntuacion ?? "—";
     form.querySelector("[data-previa-objetivo]").textContent = game.i18n.localize(`CT.Tirada.Objetivo.${o.objetivo}`);
     form.querySelector("[name=dificultadLibre]").closest("label").hidden = form.elements.dificultad.value !== "libre";
@@ -73,7 +77,7 @@ export async function dialogoAccion(actor, habilidad) {
     classes: ["ct", "ct-dialogo-tirada"],
     position: { width: 440 },
     content,
-    ok: { label: "CT.Tirada.Tirar", icon: "fa-solid fa-dice-d10", callback: (event, button) => leerFormulario(button.form, actor, habilidad) },
+    ok: { label: "CT.Tirada.Tirar", icon: "fa-solid fa-dice-d10", callback: (event, button) => leerFormulario(button.form, actor, habilidad, fijado) },
     render: (event, dialog) => {
       const form = dialog.element.querySelector("form");
       form.addEventListener("change", () => actualizarPrevia(form));
@@ -121,12 +125,14 @@ export async function tirarAccion(actor, opciones) {
   const contexto = {
     habilidad: opciones.habilidad, atributo: opciones.atributo,
     especialidad: ["noHaceFalta", "faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? null : opciones.especialidad,
-    sinEspecialidad: ["faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? opciones.especialidad : null
+    sinEspecialidad: ["faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? opciones.especialidad : null,
+    hemorragiaDe: opciones.hemorragiaDe ?? null
   };
   const desglose = desgloseAccion(resultado);
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {
     habilidad: CT.habilidades[opciones.habilidad].etiqueta, atributo: CT.atributos[opciones.atributo].etiqueta,
     resultado, contexto, apuesta,
+    paciente: opciones.hemorragiaDe ? fromUuidSync(opciones.hemorragiaDe)?.name : null,
     especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? CT.poderes[contexto.especialidad]?.etiqueta : contexto.especialidad,
     veredicto: resultado.pifia ? "pifia" : resultado.critico ? "critico" : resultado.exito ? "exito" : "fallo",
     desglose,
@@ -138,12 +144,15 @@ export async function tirarAccion(actor, opciones) {
     flags: { "ciudad-telarana": { tirada: { tipo: "accion", actorUuid: actor.uuid, resultado, contexto, apuesta } } }
   };
   ChatMessage.applyRollMode(datos, game.settings.get("core", "rollMode"));
-  return ChatMessage.create(datos);
+  const mensaje = await ChatMessage.create(datos);
+  if (mensaje) trasTiradaHemorragia(mensaje);
+  return mensaje;
 }
 
 /** Gancho de los mensajes de tirada (CT-32): despliega o pliega el desglose. */
 export function alPintarMensaje(message, html) {
   if (!message.flags["ciudad-telarana"]?.tirada) return;
+  botonesMensaje(message, html); // CT-34: «Tirar impacto» y «Aplicar daño»
   html.querySelector(".ct-desglose-alternar")?.addEventListener("click", (event) => {
     event.preventDefault();
     event.currentTarget.closest(".ct-mensaje-tirada").classList.toggle("ct-desglose-abierto");

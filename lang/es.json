@@ -315,7 +315,10 @@
       "SubirHabilidad": "Subir un nivel ({coste} de experiencia)",
       "EnLimite": "Ya está en el límite de 10",
       "ConfirmarSubida": "¿Subir {habilidad} a nivel {nivel} por {coste} puntos de experiencia?",
-      "EspecialidadesPermitidas": "Especialidades anotadas / permitidas por el nivel"
+      "EspecialidadesPermitidas": "Especialidades anotadas / permitidas por el nivel",
+      "HeridaMayor": "Herida más grave",
+      "HeridaMayorPista": "Vida perdida en la herida más grave: fija la dificultad para cortar la hemorragia (p. 87). La edita la DJ.",
+      "Sangrando": "Sangrando (lo marca la DJ)"
     },
     "HojaItem": {
       "EtiquetaHoja": "Ciudad Telaraña · Hoja de ítem",
@@ -514,6 +517,50 @@
       "Apuesta": "Apostar Voluntad (ventaja; cuesta 1, o 3 con crítico o pifia)",
       "VoluntadActual": "Voluntad",
       "ApuestaMensaje": "Apuesta de Voluntad: −{coste} (Voluntad {antes} → {despues})"
+    },
+    "Impacto": {
+      "Boton": "Tirar impacto",
+      "Titulo": "Tirada de impacto",
+      "Tirar": "Tirar",
+      "Formula": "Impacto",
+      "ArmasPj": "Armas del personaje",
+      "TablaArmas": "Tabla de armas (p. 86)",
+      "Riesgo": "Riesgo de la acción (p. 85)",
+      "Progresion": "Progresión: puntuación de la tirada (p. 88)",
+      "Libre": "Otra fórmula (la DJ)",
+      "FormulaLibre": "Fórmula",
+      "Proteccion": "Protección: cobertura o armadura, una fila menos (p. 86)",
+      "Extra": "+1d6 por el crítico o la pifia (a juicio de la DJ, p. 87)",
+      "ExtraNota": "+1d6 por el crítico o la pifia (p. 87).",
+      "Mensaje": "Impacto",
+      "Protegida": "Protección: {base} baja a {formula} (p. 86).",
+      "Bono": "bono +{bono}, una sola vez",
+      "Error": {
+        "FormulaInvalida": "La fórmula debe ser de dados de seis con un bono opcional, como 1d6+3.",
+        "ProteccionSinTabla": "Esa fórmula no está en ninguna tabla: la DJ debe escribirla ya reducida, sin marcar la protección."
+      }
+    },
+    "Danio": {
+      "Boton": "Aplicar daño",
+      "Titulo": "Aplicar daño",
+      "Aplicar": "Aplicar",
+      "Explicacion": "Reparte hasta {total} puntos entre los blancos.",
+      "SinBlancos": "No hay blancos: marca los tokens que reciben el daño.",
+      "Propio": "quien tiró",
+      "SinRecurso": "no tiene ese recurso (D4)",
+      "SinDJ": "La DJ no está conectada: no se puede aplicar el daño.",
+      "Error": {
+        "SinAsignaciones": "No hay daño que aplicar.",
+        "AsignacionInvalida": "Las cantidades deben ser enteras y positivas.",
+        "SuperaTotal": "El reparto supera el total del impacto."
+      }
+    },
+    "Hemorragia": {
+      "Boton": "Cortar hemorragia (dificultad {dificultad})",
+      "Dialogo": "Cortar la hemorragia de {nombre}: Inteligencia o Destreza + Salud (p. 87).",
+      "Mensaje": "Cortar la hemorragia de {nombre}",
+      "Dificultad": "Cortar la hemorragia: dificultad {dificultad} (si la DJ decide que sangra).",
+      "Cortada": "{nombre} deja de sangrar."
     }
   }
 }

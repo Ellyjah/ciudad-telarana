@@ -6,6 +6,7 @@
  */
 import { ATRIBUTOS, HABILIDADES, PODERES } from "../data/claves.mjs";
 import { costeSubida } from "../rules/personaje.mjs";
+import { dificultadHemorragia } from "../rules/salud.mjs";
 import { dialogoAccion } from "../tiradas/accion.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -24,7 +25,8 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       crearVirtud: PjSheet.#crearVirtud,
       abrirItem: PjSheet.#abrirItem,
       borrarItem: PjSheet.#borrarItem,
-      tirarHabilidad: PjSheet.#tirarHabilidad
+      tirarHabilidad: PjSheet.#tirarHabilidad,
+      cortarHemorragia: PjSheet.#cortarHemorragia
     }
   };
 
@@ -103,6 +105,7 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       nombreVirtud: virtud?.system.clave ? game.i18n.localize(CONFIG.CT.virtudes[virtud.system.clave].etiqueta) : virtud?.name,
       trastornos: actor.items.filter((i) => i.type === "virtud" && i.system.negativa),
       esDJ: game.user.isGM,
+      dificultadHemorragia: dificultadHemorragia(system.salud.heridaMayor),
       enriquecido: {
         descripcion: await enriquecer(system.descripcion),
         equipoPersonal: await enriquecer(system.equipoPersonal)
@@ -137,6 +140,16 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** CT-31: tirada de acción de una habilidad. */
   static #tirarHabilidad(event, target) {
     return dialogoAccion(this.actor, target.dataset.clave);
+  }
+
+  /**
+   * Cortar la hemorragia (R-IM-08, p. 87): tira Salud quien cura, el PJ del usuario si lo tiene (y no es el herido);
+   * si no, el propio herido. Dificultad 10 + la Vida perdida en la herida más grave.
+   */
+  static #cortarHemorragia() {
+    const propio = game.user.character;
+    const quienCura = propio?.type === "pj" && propio !== this.actor ? propio : this.actor;
+    return dialogoAccion(quienCura, "salud", { dificultad: dificultadHemorragia(this.actor.system.salud.heridaMayor), hemorragiaDe: this.actor });
   }
 
   /** Subir una habilidad con experiencia personal: cuesta el nivel nuevo (R-EX-02, p. 102). */

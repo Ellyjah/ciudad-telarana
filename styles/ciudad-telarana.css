@@ -713,3 +713,39 @@
 .ct-mensaje-tirada .ct-desglose ul {
   margin: 2px 0;
 }
+
+/* CT-34: impacto, daño y hemorragia */
+.ct-mensaje-tirada .ct-boton-chat {
+  margin: 4px 0;
+  line-height: 24px;
+}
+.ct-mensaje-tirada .ct-danio-resumen {
+  margin: 4px 0;
+  padding-left: 16px;
+}
+.ct-dialogo-danio .ct-danio-fila {
+  align-items: center;
+  gap: 6px;
+}
+.ct-dialogo-danio .ct-danio-nombre {
+  flex: 1;
+}
+.ct-dialogo-danio .ct-danio-fila input,
+.ct-dialogo-danio .ct-danio-fila select {
+  width: 64px;
+  flex: none;
+}
+.ct-dialogo-danio .ct-danio-fila select {
+  width: 110px;
+}
+.ct-mensaje-tirada .ct-cadenas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 4px 0;
+}
+.ct-hoja .ct-salud {
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}

@@ -1,0 +1,14 @@
+<div class="ct-tirada-dialogo">
+  <label class="ct-campo"><span>{{localize "CT.Impacto.Formula"}}</span>
+    <select name="origen">
+      {{#if armas.length}}<optgroup label="{{localize "CT.Impacto.ArmasPj"}}">{{#each armas as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</optgroup>{{/if}}
+      <optgroup label="{{localize "CT.Impacto.TablaArmas"}}">{{#each tablaArmas as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</optgroup>
+      <optgroup label="{{localize "CT.Impacto.Riesgo"}}">{{#each riesgo as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</optgroup>
+      {{#if progresion}}<optgroup label="{{localize "CT.Impacto.Progresion"}}"><option value="{{progresion.valor}}">{{progresion.etiqueta}}</option></optgroup>{{/if}}
+      <option value="|libre">{{localize "CT.Impacto.Libre"}}</option>
+    </select>
+  </label>
+  <label class="ct-campo"><span>{{localize "CT.Impacto.FormulaLibre"}}</span><input type="text" name="formulaLibre" placeholder="1d6+3"></label>
+  <label class="ct-casilla"><input type="checkbox" name="proteccion"> {{localize "CT.Impacto.Proteccion"}}</label>
+  {{#if extraPosible}}<label class="ct-casilla"><input type="checkbox" name="extra"> {{localize "CT.Impacto.Extra"}}</label>{{/if}}
+</div>
