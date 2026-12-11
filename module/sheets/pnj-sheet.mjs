@@ -79,6 +79,19 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
   }
 
+  /** Las notas del PNJ son de la DJ: un jugador observador no ve la pestaña. */
+  _configureRenderParts(opciones) {
+    const partes = super._configureRenderParts(opciones);
+    if (!game.user.isGM) delete partes.notas;
+    return partes;
+  }
+
+  _getTabsConfig(grupo) {
+    const config = super._getTabsConfig(grupo);
+    if (!config || game.user.isGM) return config;
+    return { ...config, tabs: config.tabs.filter(({ id }) => id !== "notas") };
+  }
+
   async _preparePartContext(id, contexto, opciones) {
     const parte = await super._preparePartContext(id, contexto, opciones);
     if (id in parte.tabs) parte.tab = parte.tabs[id];
