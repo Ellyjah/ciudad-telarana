@@ -1,6 +1,28 @@
 <div class="ct ct-mensaje-tirada">
   <header class="ct-mensaje-titulo">{{localize habilidad}} · {{localize atributo}}{{#if especialidad}} · {{especialidad}}{{/if}}</header>
   {{#if contexto.sinEspecialidad}}<p class="ct-mensaje-nota">{{localize (concat "CT.Tirada." contexto.sinEspecialidad)}}</p>{{/if}}
+  {{#each desglose.lanzamientos as |l|}}
+  <div class="ct-lanzamiento">
+    {{#if l.explosion}}<span class="ct-explosion"><i class="fa-solid fa-burst"></i> {{localize "CT.Tirada.Explosion"}}</span>{{/if}}
+    <ol class="ct-dados">
+      {{#each l.dados as |d|}}<li class="ct-dado{{#if d.objetivo}} ct-dado-objetivo{{/if}}{{#if d.pifia}} ct-dado-pifia{{/if}}">{{d.valor}}</li>{{/each}}
+    </ol>
+  </div>
+  {{/each}}
   <p class="ct-mensaje-total"><strong>{{resultado.total}}</strong> {{localize (concat "CT.Tirada.Comparacion." resultado.comparacion)}} {{resultado.dificultad}}</p>
   <p class="ct-mensaje-veredicto ct-veredicto-{{veredicto}}">{{localize (concat "CT.Tirada.Veredicto." veredicto)}}</p>
+  <a class="ct-desglose-alternar"><i class="fa-solid fa-caret-right"></i> {{localize "CT.Tirada.Desglose"}}</a>
+  <div class="ct-desglose">
+    <p>{{localize "CT.Tirada.DadoObjetivo"}}: <strong>{{localize (concat "CT.Tirada.Objetivo." resultado.objetivo)}}</strong></p>
+    {{#if resultado.condiciones.length}}
+    <ul class="ct-desglose-condiciones">
+      {{#each resultado.condiciones as |c|}}<li>{{localize (concat "CT.Tirada.Fuente." c.fuente)}}: {{localize (concat "CT.Tirada.Tipo." c.tipo)}}</li>{{/each}}
+    </ul>
+    {{else}}<p>{{localize "CT.Tirada.SinCondiciones"}}</p>{{/if}}
+    <p>{{suma}}</p>
+    <p>{{localize "CT.Tirada.Margen"}}: {{margen}}</p>
+    {{#if desglose.explota}}<p class="ct-mensaje-nota">{{localize "CT.Tirada.NotaExplosion"}}</p>{{/if}}
+    {{#if resultado.critico}}<p class="ct-mensaje-nota">{{localize "CT.Tirada.NotaCritico"}}</p>{{/if}}
+    {{#if resultado.pifia}}<p class="ct-mensaje-nota">{{localize (ifThen (eq resultado.objetivo "alto") "CT.Tirada.NotaPifiaAlto" "CT.Tirada.NotaPifia")}}</p>{{/if}}
+  </div>
 </div>

@@ -1,11 +1,11 @@
 /**
  * Ciudad Telaraña: tirada de acción desde la hoja (CT-31). Diálogo (DialogV2), dados de Foundry y mensaje de chat.
  * La regla la aplica dice.resolver; aquí solo se recogen las opciones y se tiran los Roll que la alimentan.
- * El mensaje completo (desglose, explosiones, crítico y pifia) es CT-32; la apuesta de Voluntad, CT-33.
+ * El mensaje lleva el desglose (CT-32): dados, dado objetivo, explosiones, crítico y pifia. La apuesta de Voluntad es CT-33.
  */
 import { HABILIDADES } from "../data/claves.mjs";
 import { dadoObjetivo, resolver } from "../rules/dice.mjs";
-import { comparacionAccion, condicionesAccion, puntuacionAccion } from "./opciones.mjs";
+import { comparacionAccion, condicionesAccion, desgloseAccion, puntuacionAccion } from "./opciones.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const RUTA = "systems/ciudad-telarana/templates/tiradas";
@@ -111,11 +111,15 @@ export async function tirarAccion(actor, opciones) {
     especialidad: ["noHaceFalta", "faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? null : opciones.especialidad,
     sinEspecialidad: ["faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? opciones.especialidad : null
   };
+  const desglose = desgloseAccion(resultado);
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {
     habilidad: CT.habilidades[opciones.habilidad].etiqueta, atributo: CT.atributos[opciones.atributo].etiqueta,
     resultado, contexto,
     especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? CT.poderes[contexto.especialidad]?.etiqueta : contexto.especialidad,
-    veredicto: resultado.pifia ? "pifia" : resultado.critico ? "critico" : resultado.exito ? "exito" : "fallo"
+    veredicto: resultado.pifia ? "pifia" : resultado.critico ? "critico" : resultado.exito ? "exito" : "fallo",
+    desglose,
+    suma: game.i18n.format("CT.Tirada.Suma", { dados: desglose.suma, puntuacion: resultado.puntuacion, total: resultado.total }),
+    margen: resultado.margen > 0 ? `+${resultado.margen}` : resultado.margen
   });
   const datos = {
     speaker: ChatMessage.getSpeaker({ actor }), content, rolls, sound: CONFIG.sounds.dice,
@@ -123,4 +127,13 @@ export async function tirarAccion(actor, opciones) {
   };
   ChatMessage.applyRollMode(datos, game.settings.get("core", "rollMode"));
   return ChatMessage.create(datos);
+}
+
+/** Gancho de los mensajes de tirada (CT-32): despliega o pliega el desglose. */
+export function alPintarMensaje(message, html) {
+  if (!message.flags["ciudad-telarana"]?.tirada) return;
+  html.querySelector(".ct-desglose-alternar")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.currentTarget.closest(".ct-mensaje-tirada").classList.toggle("ct-desglose-abierto");
+  });
 }

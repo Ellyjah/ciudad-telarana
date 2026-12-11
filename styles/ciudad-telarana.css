@@ -656,3 +656,56 @@
 .ct-mensaje-tirada .ct-veredicto-fallo {
   color: var(--ct-fallo-texto);
 }
+.ct-mensaje-tirada .ct-lanzamiento {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.ct-mensaje-tirada .ct-explosion {
+  font-size: 0.85em;
+  color: var(--ct-acento);
+}
+.ct-mensaje-tirada .ct-dados {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ct-mensaje-tirada .ct-dado {
+  min-width: 26px;
+  padding: 2px 4px;
+  text-align: center;
+  border: 1px solid var(--ct-borde);
+  color: var(--ct-texto-suave);
+}
+.ct-mensaje-tirada .ct-dado-objetivo {
+  border: 2px solid var(--ct-acento);
+  color: var(--ct-texto);
+  font-weight: 700;
+}
+.ct-mensaje-tirada .ct-dado-pifia {
+  background: var(--ct-pifia-fondo);
+  color: var(--ct-pifia-texto);
+}
+.ct-mensaje-tirada .ct-desglose-alternar {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.ct-mensaje-tirada .ct-desglose {
+  display: none;
+  font-size: 0.85em;
+}
+.ct-mensaje-tirada.ct-desglose-abierto .ct-desglose {
+  display: block;
+}
+.ct-mensaje-tirada.ct-desglose-abierto .ct-desglose-alternar i {
+  transform: rotate(90deg);
+}
+.ct-mensaje-tirada .ct-desglose p,
+.ct-mensaje-tirada .ct-desglose ul {
+  margin: 2px 0;
+}

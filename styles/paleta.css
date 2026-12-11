@@ -58,3 +58,18 @@
 .theme-dark .ct, .ct.theme-dark {
   --ct-pifia-fondo: var(--ct-blanco);          --ct-pifia-texto: var(--ct-negro);
 }
+
+/* 5. Mensajes de chat: V13 los pinta siempre sobre pergamino claro, también con el tema oscuro (CT-32) */
+.chat-message .ct {
+  --ct-fondo: var(--ct-blanco);
+  --ct-fondo-panel: var(--ct-menta);
+  --ct-texto: var(--ct-negro);
+  --ct-texto-suave: #4a5753;
+  --ct-acento: var(--ct-verde-tinta);
+  --ct-acento-fondo: var(--ct-verde);
+  --ct-sobre-acento: var(--ct-negro);
+  --ct-borde: var(--ct-verde-medio);
+  --ct-filete: var(--ct-verde);
+  --ct-pifia-fondo: var(--ct-negro);
+  --ct-pifia-texto: var(--ct-blanco);
+}

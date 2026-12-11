@@ -2,6 +2,7 @@
  * Ciudad Telaraña: opciones de una tirada de acción (CT-31). Sin Foundry.
  * Convierte lo elegido en el diálogo en la entrada de dice.resolver: puntuación, comparación y condiciones (D15, D20).
  */
+import { CT } from "../config.mjs";
 
 /** Condiciones que se cuentan solas, una por fuente (D15). Apoyo y entorpecimiento son de conflicto (CT-52); la apuesta, CT-33. */
 export function condicionesAccion({ habilidad, virtud = null, criterioDJ = null, accionEquipo = false, trastorno = false, ciencia = null }) {
@@ -28,4 +29,21 @@ export function puntuacionAccion({ atributo, nivel, especialidad = "noHaceFalta"
 /** D20: contra una dificultad basta igualar; contra una defensa hay que superar. */
 export function comparacionAccion(contra) {
   return contra === "defensa" ? "superar" : "igualar";
+}
+
+/**
+ * Desglose del mensaje (CT-32) a partir del resultado de dice.resolver: cada lanzamiento con su dado objetivo marcado,
+ * las explosiones (p. 82) y los dados que forman la pifia (el objetivo y el siguiente; con dado alto, los tres, D1).
+ */
+export function desgloseAccion(resultado) {
+  const indice = CT.tiradas.dadoObjetivo.indices[resultado.objetivo];
+  const dePifia = (i) => resultado.objetivo === "alto" || i === indice || i === indice + 1;
+  return {
+    lanzamientos: resultado.lanzamientos.map((dados, n) => ({
+      explosion: n > 0,
+      dados: dados.map((valor, i) => ({ valor, objetivo: i === indice, pifia: resultado.pifia && n === 0 && dePifia(i) }))
+    })),
+    explota: resultado.lanzamientos.length > 1,
+    suma: resultado.valores.join(" + ")
+  };
 }

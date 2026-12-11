@@ -489,7 +489,28 @@
         "pifia": "Pifia"
       },
       "SinAtributo": "Falta el valor del atributo: no se puede tirar.",
-      "SinDificultad": "Falta la dificultad."
+      "SinDificultad": "Falta la dificultad.",
+      "Explosion": "Explosión",
+      "Desglose": "Desglose",
+      "SinCondiciones": "Sin ventaja ni desventaja: dado medio",
+      "Fuente": {
+        "virtuoso": "Virtuoso",
+        "criterioDJ": "Criterio de la DJ",
+        "accionEquipo": "Acción en equipo",
+        "trastorno": "Trastorno",
+        "ciencia": "Efecto de Ciencia",
+        "apuestaVoluntad": "Apuesta de Voluntad"
+      },
+      "Tipo": {
+        "ventaja": "ventaja",
+        "desventaja": "desventaja"
+      },
+      "Suma": "Dados {dados} + puntuación {puntuacion} = {total}",
+      "Margen": "Margen",
+      "NotaExplosion": "Un 10 en el dado objetivo explota: se tiran otros 3d10 y se suma el dado de la misma posición (p. 82).",
+      "NotaCritico": "Total 10 o más por encima de la dificultad: crítico (p. 82).",
+      "NotaPifia": "Dado objetivo 1 y el siguiente 5 o menos: pifia, aunque el total alcance la dificultad (p. 82).",
+      "NotaPifiaAlto": "Con dado alto, los tres dados son 1: pifia (criterio nuestro, D1)."
     }
   }
 }

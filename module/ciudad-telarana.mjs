@@ -1,6 +1,6 @@
 /**
  * Ciudad Telaraña: punto de entrada del sistema.
- * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42); ajustes de mundo (CT-23); generador (CT-24) y su acceso por socket (CT-25).
+ * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42); ajustes de mundo (CT-23); generador (CT-24) y su acceso por socket (CT-25); desglose de los mensajes de tirada (CT-32).
  */
 import { CT } from "./config.mjs";
 import { PjData, PnjData, CrisalidaData } from "./data/actores.mjs";
@@ -10,6 +10,7 @@ import { PjSheet } from "./sheets/pj-sheet.mjs";
 import { CTItemSheet, TIPOS_ITEM_CT } from "./sheets/item-sheet.mjs";
 import { GeneradorPj } from "./generador/generador.mjs";
 import { activarSocketGenerador, puedeUsarGenerador, registrarAjustesGenerador } from "./generador/acceso.mjs";
+import { alPintarMensaje } from "./tiradas/accion.mjs";
 
 Hooks.once("init", () => {
   CONFIG.CT = CT;
@@ -41,6 +42,7 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", activarSocketGenerador);
+Hooks.on("renderChatMessageHTML", alPintarMensaje);
 
 /** Botón «Crear personaje» en la pestaña de Actores: la DJ siempre; un jugador, si está autorizado (CT-25). */
 Hooks.on("renderActorDirectory", (app, html) => {
