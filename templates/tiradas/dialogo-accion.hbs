@@ -39,6 +39,7 @@
         <option value="desventaja">{{localize "CT.Tirada.Desventaja"}}</option>
       </select>
     </label>
+    <label class="ct-casilla"><input type="checkbox" name="apuesta" {{#if (eq voluntad null)}}disabled{{/if}}> {{localize "CT.Tirada.Apuesta"}} ({{localize "CT.Tirada.VoluntadActual"}}: {{#if (eq voluntad null)}}—{{else}}{{voluntad}}{{/if}})</label>
     <label class="ct-casilla"><input type="checkbox" name="accionEquipo"> {{localize "CT.Tirada.AccionEquipo"}}</label>
     {{#if trastornos.length}}
     <label class="ct-campo"><span>{{localize "CT.Tirada.Trastorno"}}</span>

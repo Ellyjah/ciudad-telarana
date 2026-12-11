@@ -1,10 +1,13 @@
 /**
  * Ciudad Telaraña: tirada de acción desde la hoja (CT-31). Diálogo (DialogV2), dados de Foundry y mensaje de chat.
  * La regla la aplica dice.resolver; aquí solo se recogen las opciones y se tiran los Roll que la alimentan.
- * El mensaje lleva el desglose (CT-32): dados, dado objetivo, explosiones, crítico y pifia. La apuesta de Voluntad es CT-33.
+ * El mensaje lleva el desglose (CT-32): dados, dado objetivo, explosiones, crítico y pifia. Apostar Voluntad (CT-33, p. 83)
+ * da ventaja y descuenta solo su coste (1, o 3 con crítico o pifia).
  */
 import { HABILIDADES } from "../data/claves.mjs";
 import { dadoObjetivo, resolver } from "../rules/dice.mjs";
+
+const APUESTA = { fuente: "apuestaVoluntad", tipo: "ventaja" }; // la añade dice.resolver; aquí solo para el dado objetivo
 import { comparacionAccion, condicionesAccion, desgloseAccion, puntuacionAccion } from "./opciones.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -33,11 +36,12 @@ function leerFormulario(form, actor, habilidad) {
     dificultad: Number.isInteger(dificultad) ? dificultad : null,
     comparacion: comparacionAccion(f.contra),
     trastornoId: f.trastorno || null,
+    apuesta: !!f.apuesta && actor.system.voluntad.valor != null,
     condiciones: condicionesAccion({
       habilidad, virtud, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, trastorno: !!f.trastorno, ciencia: f.ciencia || null
     })
   };
-  opciones.objetivo = dadoObjetivo(opciones.condiciones);
+  opciones.objetivo = dadoObjetivo(opciones.apuesta ? [...opciones.condiciones, APUESTA] : opciones.condiciones);
   return opciones;
 }
 
@@ -52,7 +56,8 @@ export async function dialogoAccion(actor, habilidad) {
     especialidades: datos.especialidades.map((e) => ({ valor: e, etiqueta: habilidad === "cienciaTorcida" ? CT.poderes[e]?.etiqueta ?? e : e })),
     dificultades: CT.tablas.dificultad.filas,
     virtuoso: virtud?.clave === "virtuoso" && virtud.habilidadElegida === habilidad,
-    trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name }))
+    trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name })),
+    voluntad: actor.system.voluntad.valor
   };
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, contexto);
 
@@ -100,10 +105,17 @@ export async function tirarAccion(actor, opciones) {
   }
   let i = 0;
   const resultado = resolver({
-    puntuacion: opciones.puntuacion, dificultad: opciones.dificultad, comparacion: opciones.comparacion, condiciones: opciones.condiciones
+    puntuacion: opciones.puntuacion, dificultad: opciones.dificultad, comparacion: opciones.comparacion, condiciones: opciones.condiciones,
+    apuesta: !!opciones.apuesta
   }, () => valores[i++]);
 
   if (opciones.trastornoId) await actor.items.get(opciones.trastornoId)?.update({ "system.usadaSesion": true }); // D7: 1 vez por sesión
+  let apuesta = null;
+  if (resultado.apuesta) { // p. 83: se pierde de inmediato; si cruza 0, PjData._preUpdate aplica D7
+    const antes = actor.system.voluntad.valor;
+    apuesta = { coste: resultado.costeApuesta, antes, despues: antes - resultado.costeApuesta };
+    await actor.update({ "system.voluntad.valor": apuesta.despues });
+  }
 
   const CT = CONFIG.CT;
   const contexto = {
@@ -114,7 +126,7 @@ export async function tirarAccion(actor, opciones) {
   const desglose = desgloseAccion(resultado);
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {
     habilidad: CT.habilidades[opciones.habilidad].etiqueta, atributo: CT.atributos[opciones.atributo].etiqueta,
-    resultado, contexto,
+    resultado, contexto, apuesta,
     especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? CT.poderes[contexto.especialidad]?.etiqueta : contexto.especialidad,
     veredicto: resultado.pifia ? "pifia" : resultado.critico ? "critico" : resultado.exito ? "exito" : "fallo",
     desglose,
@@ -123,7 +135,7 @@ export async function tirarAccion(actor, opciones) {
   });
   const datos = {
     speaker: ChatMessage.getSpeaker({ actor }), content, rolls, sound: CONFIG.sounds.dice,
-    flags: { "ciudad-telarana": { tirada: { tipo: "accion", actorUuid: actor.uuid, resultado, contexto } } }
+    flags: { "ciudad-telarana": { tirada: { tipo: "accion", actorUuid: actor.uuid, resultado, contexto, apuesta } } }
   };
   ChatMessage.applyRollMode(datos, game.settings.get("core", "rollMode"));
   return ChatMessage.create(datos);

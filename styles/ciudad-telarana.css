@@ -656,6 +656,10 @@
 .ct-mensaje-tirada .ct-veredicto-fallo {
   color: var(--ct-fallo-texto);
 }
+.ct-mensaje-tirada .ct-mensaje-apuesta {
+  margin: 2px 0;
+  font-size: 0.9em;
+}
 .ct-mensaje-tirada .ct-lanzamiento {
   display: flex;
   align-items: center;

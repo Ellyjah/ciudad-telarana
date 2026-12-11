@@ -510,7 +510,10 @@
       "NotaExplosion": "Un 10 en el dado objetivo explota: se tiran otros 3d10 y se suma el dado de la misma posición (p. 82).",
       "NotaCritico": "Total 10 o más por encima de la dificultad: crítico (p. 82).",
       "NotaPifia": "Dado objetivo 1 y el siguiente 5 o menos: pifia, aunque el total alcance la dificultad (p. 82).",
-      "NotaPifiaAlto": "Con dado alto, los tres dados son 1: pifia (criterio nuestro, D1)."
+      "NotaPifiaAlto": "Con dado alto, los tres dados son 1: pifia (criterio nuestro, D1).",
+      "Apuesta": "Apostar Voluntad (ventaja; cuesta 1, o 3 con crítico o pifia)",
+      "VoluntadActual": "Voluntad",
+      "ApuestaMensaje": "Apuesta de Voluntad: −{coste} (Voluntad {antes} → {despues})"
     }
   }
 }
