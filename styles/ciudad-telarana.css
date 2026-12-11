@@ -80,9 +80,12 @@
 .ct-hoja nav.sheet-tabs {
   border-bottom: 1px solid var(--ct-borde);
 }
-.ct-hoja nav.sheet-tabs a.active {
-  color: var(--ct-acento);
-  border-bottom: 3px solid var(--ct-acento-fondo);
+.ct-hoja nav.sheet-tabs a.active { /* CT-60: caja del verde de la paleta, sin bordes, texto negro */
+  color: var(--ct-sobre-acento);
+  background: var(--ct-acento-fondo);
+  border: none;
+  text-shadow: none;
+  padding-inline: 12px;
 }
 .ct-hoja .window-content {
   overflow: hidden; /* se desplaza la pestaña, no la ventana: la cabecera y las pestañas quedan fijas */

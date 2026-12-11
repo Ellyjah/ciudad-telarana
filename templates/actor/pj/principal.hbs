@@ -47,8 +47,8 @@
   </div>
   <div class="ct-fila ct-salud ct-recuperar">
     {{#if editable}}<button type="button" data-action="descansar" {{#if (eq system.vida.valor null)}}disabled{{/if}}><i class="fa-solid fa-bed"></i> {{localize "CT.Atencion.Descanso"}}</button>{{/if}}
-    <button type="button" data-action="curar" {{#if (eq system.vida.valor null)}}disabled{{else}}data-ct-libre{{/if}}><i class="fa-solid fa-kit-medical"></i> {{localize "CT.Atencion.curacion.Boton" dificultad=system.vida.valor}}</button>
-    <button type="button" data-action="terapia" {{#if (eq system.voluntad.valor null)}}disabled{{else}}data-ct-libre{{/if}}><i class="fa-solid fa-couch"></i> {{localize "CT.Atencion.terapia.Boton" dificultad=system.voluntad.valor}}</button>
+    <button type="button" data-action="curar" {{#if (eq system.vida.valor null)}}disabled{{else}}data-ct-libre{{/if}}><i class="fa-solid fa-kit-medical"></i> {{localize "CT.Atencion.curacion.Boton" dificultad=(ifThen (eq system.vida.valor null) "—" system.vida.valor)}}</button>
+    <button type="button" data-action="terapia" {{#if (eq system.voluntad.valor null)}}disabled{{else}}data-ct-libre{{/if}}><i class="fa-solid fa-couch"></i> {{localize "CT.Atencion.terapia.Boton" dificultad=(ifThen (eq system.voluntad.valor null) "—" system.voluntad.valor)}}</button>
   </div>
 
   <div class="ct-derivados">
