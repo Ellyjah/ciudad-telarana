@@ -20,6 +20,125 @@
   font-display: swap;
 }
 
-.ct {
+.ct,
+.ct h1,
+.ct h2,
+.ct h3,
+.ct h4 {
   font-family: var(--ct-fuente);
+}
+
+/* Hojas: maquetación funcional (CT-21). Solo variables de la paleta; el diseño se afina en CT-60. */
+.ct-hoja .window-content {
+  background: var(--ct-fondo);
+  color: var(--ct-texto);
+  padding: 0;
+  gap: 0;
+}
+.ct-hoja .ct-cabecera {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 2px solid var(--ct-filete);
+}
+.ct-hoja .ct-retrato {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--ct-borde);
+  background: var(--ct-musgo); /* el icono por defecto es blanco: se ve en los dos temas */
+  cursor: pointer;
+}
+.ct-hoja .ct-identidad {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ct-hoja .ct-nombre {
+  font-size: 1.5em;
+  font-weight: 700;
+  height: auto;
+}
+.ct-hoja .ct-fila {
+  display: flex;
+  gap: 8px;
+}
+.ct-hoja .ct-campo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ct-hoja .ct-campo > span {
+  font-size: 0.85em;
+  color: var(--ct-texto-suave);
+}
+.ct-hoja .ct-campo-ancho {
+  margin-top: 12px;
+}
+.ct-hoja nav.sheet-tabs {
+  border-bottom: 1px solid var(--ct-borde);
+}
+.ct-hoja nav.sheet-tabs a.active {
+  color: var(--ct-acento);
+  border-bottom: 3px solid var(--ct-acento-fondo);
+}
+.ct-hoja .ct-pestana {
+  padding: 12px;
+}
+.ct-hoja .ct-titulo {
+  color: var(--ct-acento);
+  border-bottom: 1px solid var(--ct-filete);
+  margin: 4px 0 8px;
+}
+.ct-hoja .ct-atributos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ct-hoja .ct-atributo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  background: var(--ct-fondo-panel);
+  border-radius: 3px;
+}
+.ct-hoja .ct-atributo input {
+  width: 4em;
+  text-align: center;
+  font-size: 1.4em;
+  font-weight: 700;
+  height: auto;
+}
+.ct-hoja .ct-recursos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ct-hoja .ct-recurso {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ct-hoja .ct-recurso-nombre {
+  width: 6em;
+  font-weight: 600;
+}
+.ct-hoja .ct-recurso input {
+  width: 5em;
+  text-align: center;
+}
+.ct-hoja .ct-maximo {
+  min-width: 2em;
+  color: var(--ct-texto-suave);
+}
+.ct-hoja .ct-editor {
+  min-height: 200px;
+  border: 1px dashed var(--ct-borde); /* sin él, un editor vacío no se distingue */
+  border-radius: 3px;
+  padding: 4px 8px;
 }

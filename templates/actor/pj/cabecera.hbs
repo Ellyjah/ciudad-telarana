@@ -1,0 +1,16 @@
+<header class="ct-cabecera">
+  <img class="ct-retrato" src="{{actor.img}}" alt="{{actor.name}}" data-action="editImage" data-edit="img">
+  <div class="ct-identidad">
+    <input class="ct-nombre" type="text" name="name" value="{{actor.name}}" placeholder="{{localize "CT.Hoja.Nombre"}}">
+    <div class="ct-fila">
+      <label class="ct-campo">
+        <span>{{localize "CT.Hoja.Concepto"}}</span>
+        <input type="text" name="system.concepto" value="{{system.concepto}}">
+      </label>
+      <label class="ct-campo">
+        <span>{{localize "CT.Hoja.Ocupacion"}}</span>
+        <input type="text" name="system.ocupacion" value="{{system.ocupacion}}">
+      </label>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,27 @@
+<section class="tab ct-pestana {{tab.cssClass}}" data-group="primary" data-tab="principal">
+  <h3 class="ct-titulo">{{localize "CT.Hoja.Atributos"}}</h3>
+  <div class="ct-atributos">
+    {{#each atributos as |a|}}
+    <label class="ct-atributo">
+      <span class="ct-atributo-nombre">{{localize a.etiqueta}}</span>
+      <input type="number" name="system.atributos.{{a.clave}}.valor" value="{{a.valor}}" min="1" max="10" step="1" placeholder="—">
+    </label>
+    {{/each}}
+  </div>
+
+  <h3 class="ct-titulo">{{localize "CT.Hoja.Recursos"}}</h3>
+  <div class="ct-recursos">
+    <div class="ct-recurso">
+      <span class="ct-recurso-nombre">{{localize "CT.Hoja.Vida"}}</span>
+      <input type="number" name="system.vida.valor" value="{{system.vida.valor}}" step="1" placeholder="—" aria-label="{{localize "CT.Hoja.Actual"}}">
+      <span class="ct-separador">/</span>
+      <span class="ct-maximo" data-tooltip="{{localize "CT.Hoja.MaximoCalculado"}}">{{#if (eq vidaMax null)}}—{{else}}{{vidaMax}}{{/if}}</span>
+    </div>
+    <div class="ct-recurso">
+      <span class="ct-recurso-nombre">{{localize "CT.Hoja.Voluntad"}}</span>
+      <input type="number" name="system.voluntad.valor" value="{{system.voluntad.valor}}" step="1" placeholder="—" aria-label="{{localize "CT.Hoja.Actual"}}">
+      <span class="ct-separador">/</span>
+      <span class="ct-maximo" data-tooltip="{{localize "CT.Hoja.MaximoCalculado"}}">{{#if (eq voluntadMax null)}}—{{else}}{{voluntadMax}}{{/if}}</span>
+    </div>
+  </div>
+</section>

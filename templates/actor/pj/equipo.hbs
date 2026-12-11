@@ -1,0 +1,9 @@
+<section class="tab ct-pestana {{tab.cssClass}}" data-group="primary" data-tab="equipo">
+  <h3 class="ct-titulo">{{localize "CT.Hoja.EquipoPersonal"}}</h3>
+  <prose-mirror class="ct-editor" name="system.equipoPersonal" value="{{system.equipoPersonal}}" toggled {{#unless editable}}disabled{{/unless}}>{{{enriquecido.equipoPersonal}}}</prose-mirror>
+
+  <label class="ct-campo ct-campo-ancho">
+    <span>{{localize "CT.Hoja.Equipacion"}}</span>
+    <input type="text" name="system.equipacion" value="{{system.equipacion}}">
+  </label>
+</section>

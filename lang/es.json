@@ -249,6 +249,25 @@
       "odio": "Odio",
       "opresion": "Opresión",
       "oasis": "Oasis"
+    },
+    "Hoja": {
+      "Pj": "Hoja de Persona Jodida",
+      "Pestana": {
+        "principal": "Principal",
+        "equipo": "Equipo",
+        "descripcion": "Descripción"
+      },
+      "Nombre": "Nombre",
+      "Concepto": "Concepto",
+      "Ocupacion": "Ocupación",
+      "Atributos": "Atributos",
+      "Recursos": "Vida y Voluntad",
+      "Vida": "Vida",
+      "Voluntad": "Voluntad",
+      "Actual": "Valor actual",
+      "MaximoCalculado": "Máximo calculado a partir de los atributos y la virtud",
+      "EquipoPersonal": "Equipo personal",
+      "Equipacion": "Equipación"
     }
   }
 }
