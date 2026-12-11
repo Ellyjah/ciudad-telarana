@@ -5,9 +5,11 @@
   <label class="ct-campo"><span>{{localize "CT.Hoja.Habilidad"}}</span>
     <select name="habilidad">{{#each habilidades as |h|}}<option value="{{h.valor}}">{{h.etiqueta}}</option>{{/each}}</select>
   </label>
+  {{#unless curioseo}}
   <label class="ct-campo"><span>{{localize "CT.Conflicto.Rival"}}</span>
     <select name="rival"><option value=""></option>{{#each rivales as |r|}}<option value="{{r.uuid}}">{{r.nombre}}</option>{{/each}}</select>
   </label>
+  {{/unless}}
   <label class="ct-campo"><span>{{localize "CT.Conflicto.Aliado"}}</span>
     <select name="aliado"><option value=""></option>{{#each aliados as |r|}}<option value="{{r.uuid}}">{{r.nombre}}</option>{{/each}}</select>
   </label>
@@ -17,5 +19,5 @@
   </label>
   {{/if}}
   {{#if esDJ}}<label class="ct-casilla"><input type="checkbox" name="proteccion"> {{localize "CT.Impacto.Proteccion"}}</label>{{/if}}
-  <p class="ct-mensaje-nota">{{localize "CT.Conflicto.AyudaAccion"}}</p>
+  <p class="ct-mensaje-nota">{{localize (ifThen curioseo "CT.Conflicto.AyudaCurioseoAccion" "CT.Conflicto.AyudaAccion")}}</p>
 </div>

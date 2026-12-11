@@ -1,4 +1,10 @@
 <div class="ct-tirada-dialogo">
+  {{#if nudos.length}}
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.CurioseoEn"}}</span>
+    <select name="curioseo"><option value="">{{localize "CT.Conflicto.NoCurioseo"}}</option>{{#each nudos as |n|}}<option value="{{n.uuid}}">{{n.nombre}}</option>{{/each}}</select>
+  </label>
+  <p class="ct-mensaje-nota">{{localize "CT.Conflicto.AyudaCurioseo"}}</p>
+  {{/if}}
   {{#each filas as |f|}}
   <label class="ct-campo"><span>{{f.nombre}}</span>
     <select name="bando.{{f.n}}">

@@ -6,8 +6,9 @@
 import * as reglas from "../rules/conflicto.mjs";
 import { dadoObjetivo, resolver } from "../rules/dice.mjs";
 import { dadosCritico, formulaProgresion } from "../rules/impacto.mjs";
+import { rivalCurioseo, trasCurioseo } from "../rules/nudos.mjs";
 import { dialogoAccion, dialogoAccionPnj, lanzar3d10 } from "../tiradas/accion.mjs";
-import { tirarImpacto } from "../tiradas/impacto.mjs";
+import { lanzarImpacto, tirarImpacto } from "../tiradas/impacto.mjs";
 import { formulaImpacto } from "../tiradas/opciones.mjs";
 
 const { DialogV2 } = foundry.applications.api;
@@ -67,22 +68,28 @@ export async function dialogoCrear() {
   const tokens = canvas.scene ? canvas.tokens.placeables.filter((t) => ["pj", "pnj"].includes(t.actor?.type)) : [];
   if (!tokens.length) return aviso("CT.Conflicto.Error.SinTokens"), null;
   const filas = tokens.map((t, n) => ({ n, nombre: t.name, bando: t.actor.type === "pj" ? "pj" : "rival" }));
+  const nudos = game.actors.filter((a) => a.type === "crisalida").flatMap((a) => a.items.filter((i) => i.type === "nudo")
+    .map((i) => ({ uuid: i.uuid, nombre: `${i.name} (${game.i18n.localize(`CT.EstadoNudo.${i.system.estado}`)})` })));
   const datos = await DialogV2.prompt({
     window: { title: "CT.Conflicto.Nuevo", icon: "fa-solid fa-swords" },
     classes: ["ct", "ct-dialogo-tirada", "ct-dialogo-conflicto"],
     position: { width: 480 },
-    content: await render("crear.hbs", { filas }),
+    content: await render("crear.hbs", { filas, nudos }),
     ok: { label: "CT.Conflicto.Empezar", callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object },
     rejectClose: false
   });
   if (!datos) return null;
-  const elegidos = tokens.map((t, n) => ({ t, bando: datos[`bando.${n}`] })).filter((x) => x.bando);
+  // Curioseo (CT-53, p. 101): el Nudo es un bando sin actores; solo entran los PJ del bando PJ
+  const nudo = datos.curioseo ? fromUuidSync(datos.curioseo) : null;
+  const elegidos = tokens.map((t, n) => ({ t, bando: datos[`bando.${n}`] })).filter((x) => x.bando && (!nudo || (x.bando === "pj" && x.t.actor.type === "pj")));
   const ids = ["pj", "rival", "tercero"].filter((id) => elegidos.some((x) => x.bando === id));
   const bandos = ids.map((id) => ({ id, nombre: game.i18n.localize(`CT.Conflicto.Bando.${id}`), participantes: elegidos.filter((x) => x.bando === id).map((x) => x.t.actor.uuid) }));
+  if (nudo) bandos.push({ id: "nudo", nombre: nudo.name, participantes: [] });
   const pnj = elegidos.filter((x) => x.t.actor.type === "pnj").map((x) => ({ tipoRival: x.t.actor.system.tipoRival, categoria: x.t.actor.system.categoria }));
   let estado;
   try {
-    estado = reglas.crear({ tipoRival: pnj.length ? pnj : "pj", bandos, objetivos: { principal: datos.principal, secundario: datos.secundario }, rondas: Number(datos.rondas) || undefined });
+    estado = reglas.crear({ tipoRival: pnj.length ? pnj : nudo ? undefined : "pj", bandos, objetivos: { principal: datos.principal, secundario: datos.secundario },
+      rondas: Number(datos.rondas) || undefined, curioseo: nudo ? { nudoUuid: nudo.uuid, estadoInicial: nudo.system.estado } : null });
   } catch (error) {
     return aviso("CT.Conflicto.Error.Crear", { error: error.message }), null;
   }
@@ -147,6 +154,13 @@ export async function cerrarRonda(combat) {
   const salud = saludes(estado);
   const opciones = { saludes: salud };
   const bandos = Object.fromEntries(estado.bandos.map((b) => [b.id, b.nombre]));
+  let rolls = [];
+  if (estado.curioseo) { // p. 101: el Nudo genera su impacto cada ronda; una sola tirada aunque la DJ tenga que resolver empates
+    const numPj = estado.rondas.at(-1).iniciativa.filter((e) => bandoDe(estado, e.actorUuid)?.id === "pj").length;
+    const lanzado = await lanzarImpacto(rivalCurioseo(estado.curioseo.estadoInicial, Math.max(1, numPj)).impacto);
+    rolls = lanzado.rolls;
+    opciones.impactoNudo = lanzado.tirada.total;
+  }
   let siguiente;
   for (;;) {
     try {
@@ -162,7 +176,24 @@ export async function cerrarRonda(combat) {
   siguiente = finalizar(siguiente, salud);
   await guardar(combat, siguiente);
   const cerrada = siguiente.rondas.find((r) => r.numero === estado.ronda);
-  return anunciar(combat, siguiente, cerrada);
+  await anunciar(combat, siguiente, cerrada, rolls);
+  return cambiarNudo(combat, siguiente);
+}
+
+/** Al terminar un curioseo el Nudo cambia de estado como si las PJ lo abandonaran (p. 102). Cerrado: la DJ dice si vencieron al peligro (p. 100). */
+async function cambiarNudo(combat, estado) {
+  if (!estado.terminado || !estado.curioseo || combat.getFlag(SISTEMA, "nudoCambiado")) return;
+  await combat.setFlag(SISTEMA, "nudoCambiado", true);
+  const nudo = fromUuidSync(estado.curioseo.nudoUuid);
+  if (!nudo) return aviso("CT.Conflicto.Error.SinNudo");
+  const antes = estado.curioseo.estadoInicial;
+  const derrotado = antes === "cerrado" && await DialogV2.confirm({
+    window: { title: "CT.Conflicto.CurioseoFin" }, content: `<p>${game.i18n.format("CT.Conflicto.PeligroDerrotado", { nudo: foundry.utils.escapeHTML(nudo.name) })}</p>`, rejectClose: false
+  });
+  const despues = trasCurioseo(estado, !!derrotado);
+  if (despues !== nudo.system.estado) await nudo.update({ "system.estado": despues });
+  const estadoTexto = (e) => game.i18n.localize(`CT.EstadoNudo.${e}`);
+  return ChatMessage.create({ content: `<div class="ct ct-mensaje-tirada"><p>${game.i18n.format("CT.Conflicto.NudoCambia", { nudo: foundry.utils.escapeHTML(nudo.name), antes: estadoTexto(antes), despues: estadoTexto(despues) })}</p></div>` });
 }
 
 /** comprobarFin; si todos los bandos caen a la vez, la DJ resuelve a mano (M-29): se deja como está. */
@@ -175,15 +206,19 @@ function finalizar(estado, salud) {
   }
 }
 
-async function anunciar(combat, estado, ronda) {
+/** En un curioseo solo hay objetivo secundario si la DJ lo escribió. */
+export const sinSecundario = (estado) => !!estado.curioseo && !estado.objetivoSecundario;
+
+async function anunciar(combat, estado, ronda, rolls = []) {
   const bandos = Object.fromEntries(estado.bandos.map((b) => [b.id, b.nombre]));
   return ChatMessage.create({
     content: await render("mensaje-ronda.hbs", {
       ronda: ronda && { numero: ronda.numero, impactos: Object.entries(ronda.impactoPorBando).map(([id, total]) => ({ nombre: bandos[id], total })), ganador: bandos[ronda.ganador] ?? null },
-      terminado: estado.terminado, ganador: bandos[estado.ganador], secundario: bandos[estado.ganadorSecundario] ?? null,
+      terminado: estado.terminado, ganador: bandos[estado.ganador], secundario: sinSecundario(estado) ? null : bandos[estado.ganadorSecundario] ?? null,
       objetivos: { principal: estado.objetivoPrincipal, secundario: estado.objetivoSecundario },
       victorias: Object.entries(estado.victorias).map(([id, n]) => ({ nombre: bandos[id], n }))
-    })
+    }),
+    rolls, ...(rolls.length ? { sound: CONFIG.sounds.dice } : {})
   });
 }
 
@@ -195,7 +230,7 @@ export async function revisarFin() {
     const siguiente = finalizar(estado, saludes(estado));
     if (siguiente.terminado || JSON.stringify(siguiente.bandos) !== JSON.stringify(estado.bandos)) {
       await guardar(combat, siguiente);
-      if (siguiente.terminado) await anunciar(combat, siguiente, null);
+      if (siguiente.terminado) await anunciar(combat, siguiente, null), await cambiarNudo(combat, siguiente);
     }
   }
 }
@@ -242,7 +277,7 @@ export async function actuar(combat) {
     classes: ["ct", "ct-dialogo-tirada", "ct-dialogo-conflicto"],
     position: { width: 440 },
     content: await render("accion.hbs", {
-      acciones: accionesRonda, habilidades, armas, esDJ: game.user.isGM,
+      acciones: estado.curioseo ? ["accion", "apoyar"] : accionesRonda, habilidades, armas, esDJ: game.user.isGM, curioseo: !!estado.curioseo,
       rivales: otros(false).map((u) => ({ uuid: u, nombre: nombres[u] })),
       aliados: otros(true).filter((u) => ronda.iniciativa.some((e) => e.actorUuid === u) && !ronda.acciones.some((a) => a.actorUuid === u)).map((u) => ({ uuid: u, nombre: nombres[u] }))
     }),
@@ -260,6 +295,7 @@ export async function actuar(combat) {
   const blanco = objetivo && fromUuidSync(objetivo);
   const defensa = tipoAccion === "ataqueFisico" ? blanco?.system.defensaFisica : tipoAccion === "ataqueMental" ? blanco?.system.defensaMental : null;
   const fijado = { condiciones: condicionesDeConflicto(estado, actor), conflicto: { combatId: combat.id, ronda: estado.ronda, tipoAccion }, ...(defensa != null ? { dificultad: defensa, contra: "defensa" } : {}) };
+  if (estado.curioseo) fijado.dificultad = rivalCurioseo(estado.curioseo.estadoInicial).dificultad; // p. 101: la del Nudo, basta igualar (D20)
   const mensaje = actor.type === "pj" ? await dialogoAccion(actor, datos.habilidad, fijado) : await dialogoAccionPnj(actor, Number(datos.habilidad), fijado);
   if (!mensaje) return null;
   const resultado = mensaje.flags[SISTEMA].tirada.resultado;
@@ -322,7 +358,7 @@ async function registrar(datos, usuarioId) {
     }, salud);
     siguiente = finalizar(siguiente, salud);
     await guardar(combat, siguiente);
-    if (siguiente.terminado) await anunciar(combat, siguiente, null);
+    if (siguiente.terminado) await anunciar(combat, siguiente, null), await cambiarNudo(combat, siguiente);
   } catch (error) {
     return fallo(error.message);
   }
