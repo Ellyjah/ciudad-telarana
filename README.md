@@ -21,7 +21,8 @@ Este repositorio contiene solo el código del sistema. No incluye el manual, sus
 | `module/ciudad-telarana.mjs` | Punto de entrada |
 | `module/config.mjs` | Tablas y números del manual, cada uno con su página |
 | `module/rules/` | Reglas puras, probadas con `node --test` |
-| `module/data/` | Modelos de datos de actores e ítems |
+| `module/data/` | Claves del contrato (`claves.mjs`) y modelos de datos de actores e ítems |
+| `module/documents/` | Clases de documento (`CTItem`: qué ítems admite cada actor) |
 | `module/sheets/` | Hojas de actores e ítems |
 | `lang/es.json` | Textos de la interfaz (también se cargan con Foundry en inglés: el sistema solo existe en castellano) |
 | `styles/` | Paleta de colores y estilos |

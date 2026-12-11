@@ -16,6 +16,11 @@
     }
   },
   "CT": {
-    "Sistema": "Ciudad Telaraña"
+    "Sistema": "Ciudad Telaraña",
+    "Avisos": {
+      "TipoNoPermitido": "Un actor de tipo «{actor}» no puede tener ítems de tipo «{item}».",
+      "SoloUnaVirtud": "Un PJ solo puede tener una virtud. Los trastornos (virtudes negativas) no cuentan.",
+      "PoderSinVidente": "Este PJ no tiene la virtud Vidente: sin ella no puede usar poderes de Ciencia Torcida."
+    }
   }
 }
