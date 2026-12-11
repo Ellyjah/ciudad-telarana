@@ -381,6 +381,55 @@
         "nivel": "Al nivel de la habilidad",
         "puntuacion": "A la puntuación (atributo + nivel)"
       }
+    },
+    "Generador": {
+      "Titulo": "Generador de personajes",
+      "Boton": "Crear personaje",
+      "Paso": {
+        "datos": "Datos",
+        "atributos": "Atributos",
+        "reparto": "Habilidades",
+        "especialidades": "Especialidades",
+        "virtud": "Virtud",
+        "nudos": "Nudos",
+        "equipo": "Equipo"
+      },
+      "Pista": {
+        "datos": "Quién es tu Persona Jodida (p. 66). Si la DJ ya tiene una Crisálida para la mesa, elígela: el PJ entrará en ella con sus Nudos.",
+        "atributos": "Reparte 25 puntos entre los cuatro atributos, de 1 a 10. Por debajo de 3 hace falta el permiso de la DJ (pp. 66-67).",
+        "reparto": "Reparte los niveles en seis pasos: una habilidad a 6, dos a 5, dos a 4, dos a 3, tres a 2 y tres a 1. Con Versátil, cuatro a 2 y cuatro a 1. Ciencia Torcida solo a 2 o a 1 (pp. 67, 72).",
+        "especialidades": "Las habilidades con asterisco tienen especialidades según su nivel (p. 68). Las de Ciencia Torcida son poderes y piden la virtud Vidente (p. 113).",
+        "virtud": "Elige una virtud (p. 72). Las que ya tiene otro PJ de la Crisálida no se pueden repetir.",
+        "nudos": "Dos Nudos personales: lugares de la Ciudad que te importan (p. 73). Si la mesa aún no tiene el Reflejo de la Ooteca, también se anota aquí.",
+        "equipo": "Lo que llevas encima (p. 73). Al crear el personaje, Vida y Voluntad empiezan al máximo."
+      },
+      "Crisalida": "Crisálida",
+      "SinCrisalida": "Sin Crisálida",
+      "TotalAtributos": "Total: {total} de {puntos}",
+      "NivelCuenta": "Nivel {nivel}: {actual}/{esperado}",
+      "Permitidas": "máximo {maximo}",
+      "SeparadasComas": "Separadas por comas",
+      "SinEspecialidades": "Ninguna habilidad con asterisco tiene nivel todavía.",
+      "Ocupada": "ya la tiene otro PJ",
+      "HabilidadVirtuoso": "Habilidad de Virtuoso",
+      "NudoPersonal": "Nudo personal {numero}",
+      "Reflejo": "Reflejo de la Ooteca",
+      "NudosSinCrisalida": "Sin Crisálida no se crean Nudos: la DJ los añadirá a la Crisálida más tarde.",
+      "Resumen": "Resumen",
+      "Anterior": "Anterior",
+      "Siguiente": "Siguiente",
+      "Crear": "Crear personaje",
+      "Creado": "Se ha creado {nombre}.",
+      "SoloDJ": "Por ahora solo la DJ puede crear personajes con el generador.",
+      "Error": {
+        "Nombre": "Falta el nombre.",
+        "Virtud": "Falta elegir la virtud.",
+        "VirtudOcupada": "{virtud} ya la tiene otro PJ de la Crisálida.",
+        "HabilidadVirtuoso": "Virtuoso necesita una habilidad.",
+        "NudosPersonales": "Los {cantidad} Nudos personales necesitan nombre.",
+        "Reflejo": "El Reflejo de la Ooteca necesita nombre.",
+        "Incompleto": "Faltan datos: revisa los pasos marcados."
+      }
     }
   }
 }

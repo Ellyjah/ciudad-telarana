@@ -1,0 +1,151 @@
+<div class="ct-generador-contenido">
+  <nav class="ct-generador-pasos">
+    {{#each pasos as |p|}}
+    <button type="button" data-action="irPaso" data-paso="{{p.indice}}" class="{{#if p.activo}}activo{{/if}} {{#if p.conError}}con-error{{/if}}">
+      {{p.numero}}. {{localize (concat "CT.Generador.Paso." p.id)}}
+    </button>
+    {{/each}}
+  </nav>
+
+  <div class="ct-generador-cuerpo">
+    {{#if paso_datos}}
+    <p class="ct-pista">{{localize "CT.Generador.Pista.datos"}}</p>
+    <label class="ct-campo"><span>{{localize "CT.Hoja.Nombre"}}</span><input type="text" name="nombre" value="{{datos.nombre}}"></label>
+    <div class="ct-fila">
+      <label class="ct-campo"><span>{{localize "CT.Hoja.Concepto"}}</span><input type="text" name="concepto" value="{{datos.concepto}}"></label>
+      <label class="ct-campo"><span>{{localize "CT.Hoja.Ocupacion"}}</span><input type="text" name="ocupacion" value="{{datos.ocupacion}}"></label>
+    </div>
+    <label class="ct-campo"><span>{{localize "CT.Hoja.Pestana.descripcion"}}</span><textarea name="descripcion" rows="5">{{datos.descripcion}}</textarea></label>
+    <label class="ct-campo"><span>{{localize "CT.Generador.Crisalida"}}</span>
+      <select name="crisalida">
+        <option value="">{{localize "CT.Generador.SinCrisalida"}}</option>
+        {{#each crisalidas as |c|}}<option value="{{c.uuid}}" {{#if (eq c.uuid @root.datos.crisalida)}}selected{{/if}}>{{c.nombre}}</option>{{/each}}
+      </select>
+    </label>
+    {{/if}}
+
+    {{#if paso_atributos}}
+    <p class="ct-pista">{{localize "CT.Generador.Pista.atributos"}}</p>
+    <div class="ct-atributos">
+      {{#each atributos as |a|}}
+      <label class="ct-atributo"><span>{{localize a.etiqueta}}</span>
+        <input type="number" name="atributos.{{a.clave}}" value="{{a.valor}}" min="1" max="10" step="1" placeholder="—"></label>
+      {{/each}}
+    </div>
+    <p class="ct-contador">{{localize "CT.Generador.TotalAtributos" total=totalAtributos puntos=puntosAtributos}}</p>
+    {{/if}}
+
+    {{#if paso_reparto}}
+    <p class="ct-pista">{{localize "CT.Generador.Pista.reparto"}}</p>
+    <div class="ct-reparto">
+      {{#each reparto as |f|}}
+      <span class="ct-reparto-paso {{#if (eq f.actual f.esperado)}}completo{{/if}}">{{localize "CT.Generador.NivelCuenta" nivel=f.nivel actual=f.actual esperado=f.esperado}}</span>
+      {{/each}}
+    </div>
+    <div class="ct-generador-habilidades">
+      {{#each habilidades as |h|}}
+      <label class="ct-generador-habilidad"><span>{{localize h.etiqueta}}</span>
+        <select name="niveles.{{h.clave}}" data-dtype="Number">
+          {{#each @root.niveles as |n|}}<option value="{{n}}" {{#if (eq n h.nivel)}}selected{{/if}}>{{n}}</option>{{/each}}
+        </select>
+      </label>
+      {{/each}}
+    </div>
+    {{/if}}
+
+    {{#if paso_especialidades}}
+    <p class="ct-pista">{{localize "CT.Generador.Pista.especialidades"}}</p>
+    {{#each especialidades as |e|}}
+    <div class="ct-campo ct-generador-especialidad">
+      <span>{{localize e.etiqueta}} ({{localize "CT.Hoja.Nivel"}} {{e.nivel}}) · {{localize "CT.Generador.Permitidas" maximo=e.permitidas}}</span>
+      {{#if e.poderes}}
+      <div class="ct-generador-poderes">
+        {{#each e.poderes as |p|}}<label><input type="checkbox" name="especialidades.cienciaTorcida.{{p.clave}}" {{checked p.marcado}}> {{localize p.etiqueta}}</label>{{/each}}
+      </div>
+      {{else}}
+      <input type="text" name="especialidades.{{e.clave}}" value="{{e.texto}}" placeholder="{{localize "CT.Generador.SeparadasComas"}}">
+      {{/if}}
+    </div>
+    {{else}}
+    <p>{{localize "CT.Generador.SinEspecialidades"}}</p>
+    {{/each}}
+    {{/if}}
+
+    {{#if paso_virtud}}
+    <p class="ct-pista">{{localize "CT.Generador.Pista.virtud"}}</p>
+    <label class="ct-campo"><span>{{localize "TYPES.Item.virtud"}}</span>
+      <select name="virtud">
+        <option value="">—</option>
+        {{#each virtudes as |v|}}<option value="{{v.clave}}" {{#if (eq v.clave @root.datos.virtud)}}selected{{/if}} {{#if v.ocupada}}disabled{{/if}}>{{localize v.etiqueta}}{{#if v.ocupada}} ({{localize "CT.Generador.Ocupada"}}){{/if}}</option>{{/each}}
+      </select>
+    </label>
+    {{#if (eq datos.virtud "virtuoso")}}
+    <label class="ct-campo"><span>{{localize "CT.Generador.HabilidadVirtuoso"}}</span>
+      <select name="habilidadElegida">
+        <option value="">—</option>
+        {{#each habilidadesVirtuoso as |h|}}<option value="{{h.clave}}" {{#if (eq h.clave @root.datos.habilidadElegida)}}selected{{/if}}>{{localize h.etiqueta}}</option>{{/each}}
+      </select>
+    </label>
+    {{/if}}
+    {{/if}}
+
+    {{#if paso_nudos}}
+    <p class="ct-pista">{{localize "CT.Generador.Pista.nudos"}}</p>
+    {{#if hayCrisalida}}
+    {{#each nudos as |n|}}
+    <fieldset class="ct-generador-nudo">
+      <legend>{{localize "CT.Generador.NudoPersonal" numero=n.numero}}</legend>
+      <div class="ct-fila">
+        <label class="ct-campo"><span>{{localize "CT.Hoja.Nombre"}}</span><input type="text" name="nudos.{{n.indice}}.nombre" value="{{n.nombre}}"></label>
+        <label class="ct-campo"><span>{{localize "CT.HojaItem.Ubicacion"}}</span><input type="text" name="nudos.{{n.indice}}.ubicacion" value="{{n.ubicacion}}"></label>
+      </div>
+      <label class="ct-campo"><span>{{localize "CT.Hoja.Pestana.descripcion"}}</span><textarea name="nudos.{{n.indice}}.descripcion" rows="2">{{n.descripcion}}</textarea></label>
+    </fieldset>
+    {{/each}}
+    {{#if necesitaReflejo}}
+    <fieldset class="ct-generador-nudo">
+      <legend>{{localize "CT.Generador.Reflejo"}}</legend>
+      <div class="ct-fila">
+        <label class="ct-campo"><span>{{localize "CT.Hoja.Nombre"}}</span><input type="text" name="reflejo.nombre" value="{{datos.reflejo.nombre}}"></label>
+        <label class="ct-campo"><span>{{localize "CT.HojaItem.Ubicacion"}}</span><input type="text" name="reflejo.ubicacion" value="{{datos.reflejo.ubicacion}}"></label>
+      </div>
+      <label class="ct-campo"><span>{{localize "CT.Hoja.Pestana.descripcion"}}</span><textarea name="reflejo.descripcion" rows="2">{{datos.reflejo.descripcion}}</textarea></label>
+    </fieldset>
+    {{/if}}
+    {{else}}
+    <p>{{localize "CT.Generador.NudosSinCrisalida"}}</p>
+    {{/if}}
+    {{/if}}
+
+    {{#if paso_equipo}}
+    <p class="ct-pista">{{localize "CT.Generador.Pista.equipo"}}</p>
+    <label class="ct-campo"><span>{{localize "CT.Hoja.EquipoPersonal"}}</span><textarea name="equipoPersonal" rows="5">{{datos.equipoPersonal}}</textarea></label>
+    <label class="ct-campo"><span>{{localize "CT.Hoja.Equipacion"}}</span><input type="text" name="equipacion" value="{{datos.equipacion}}"></label>
+    <h3 class="ct-titulo">{{localize "CT.Generador.Resumen"}}</h3>
+    <div class="ct-derivados">
+      <div class="ct-derivado"><span class="ct-derivado-nombre">{{localize "CT.Hoja.Vida"}}</span><span class="ct-derivado-valor">{{#if (eq resumen.vida null)}}—{{else}}{{resumen.vida}}{{/if}}</span></div>
+      <div class="ct-derivado"><span class="ct-derivado-nombre">{{localize "CT.Hoja.Voluntad"}}</span><span class="ct-derivado-valor">{{#if (eq resumen.voluntad null)}}—{{else}}{{resumen.voluntad}}{{/if}}</span></div>
+      <div class="ct-derivado"><span class="ct-derivado-nombre">{{localize "CT.Hoja.Derivado.iniciativa"}}</span><span class="ct-derivado-valor">{{#if (eq resumen.iniciativa null)}}—{{else}}{{resumen.iniciativa}}{{/if}}</span></div>
+      <div class="ct-derivado"><span class="ct-derivado-nombre">{{localize "CT.Hoja.Derivado.defensaFisica"}}</span><span class="ct-derivado-valor">{{#if (eq resumen.defensaFisica null)}}—{{else}}{{resumen.defensaFisica}}{{/if}}</span></div>
+      <div class="ct-derivado"><span class="ct-derivado-nombre">{{localize "CT.Hoja.Derivado.defensaMental"}}</span><span class="ct-derivado-valor">{{#if (eq resumen.defensaMental null)}}—{{else}}{{resumen.defensaMental}}{{/if}}</span></div>
+    </div>
+    {{#unless ok}}<p class="ct-perdido">{{localize "CT.Generador.Error.Incompleto"}}</p>{{/unless}}
+    {{/if}}
+
+    {{#if errores.length}}
+    <ul class="ct-avisos ct-errores">{{#each errores as |e|}}<li><i class="fa-solid fa-circle-xmark"></i> {{e}}</li>{{/each}}</ul>
+    {{/if}}
+    {{#if avisos.length}}
+    <ul class="ct-avisos">{{#each avisos as |a|}}<li><i class="fa-solid fa-triangle-exclamation"></i> {{a}}</li>{{/each}}</ul>
+    {{/if}}
+  </div>
+
+  <footer class="ct-generador-pie">
+    <button type="button" data-action="anterior" {{#if primero}}disabled{{/if}}><i class="fa-solid fa-arrow-left"></i> {{localize "CT.Generador.Anterior"}}</button>
+    {{#if ultimo}}
+    <button type="button" data-action="crear" class="ct-crear" {{#unless ok}}disabled{{/unless}}><i class="fa-solid fa-check"></i> {{localize "CT.Generador.Crear"}}</button>
+    {{else}}
+    <button type="button" data-action="siguiente">{{localize "CT.Generador.Siguiente"}} <i class="fa-solid fa-arrow-right"></i></button>
+    {{/if}}
+  </footer>
+</div>
