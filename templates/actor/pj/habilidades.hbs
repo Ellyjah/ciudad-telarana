@@ -1,0 +1,42 @@
+<section class="tab ct-pestana {{tab.cssClass}}" data-group="primary" data-tab="habilidades">
+  <div class="ct-habilidades">
+    <div class="ct-habilidad ct-cabecera-tabla">
+      <span>{{localize "CT.Hoja.Habilidad"}}</span>
+      <span>{{localize "CT.Hoja.Atributo"}}</span>
+      <span>{{localize "CT.Hoja.Nivel"}}</span>
+      <span>{{localize "CT.Hoja.Total"}}</span>
+    </div>
+    {{#each habilidades as |h|}}
+    <div class="ct-habilidad" data-habilidad="{{h.clave}}">
+      <span class="ct-habilidad-nombre">{{localize h.etiqueta}}{{#if h.conEspecialidades}}*{{/if}}</span>
+      <select name="system.habilidades.{{h.clave}}.atributo" class="{{#if h.habitual}}ct-cambiado{{/if}}"
+        {{#if h.habitual}}data-tooltip="{{localize "CT.Hoja.AtributoHabitual" atributo=(localize h.habitual)}}"{{/if}}>
+        {{#each @root.opcionesAtributo as |o|}}
+        <option value="{{o.clave}}" {{#if (eq o.clave h.atributo)}}selected{{/if}}>{{localize o.etiqueta}}</option>
+        {{/each}}
+      </select>
+      <input type="number" name="system.habilidades.{{h.clave}}.nivel" value="{{h.nivel}}" min="0" max="10" step="1">
+      <span class="ct-total" data-tooltip="{{localize "CT.Hoja.TotalCalculado"}}">{{#if (eq h.total null)}}—{{else}}{{h.total}}{{/if}}</span>
+      {{#if h.conEspecialidades}}
+      <div class="ct-especialidades">
+        {{#each h.especialidades as |e|}}
+        <span class="ct-especialidad">{{e.etiqueta}}{{#if @root.editable}}<a data-action="quitarEspecialidad" data-clave="{{h.clave}}" data-indice="{{e.indice}}" data-tooltip="{{localize "CT.Hoja.Quitar"}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</span>
+        {{/each}}
+        {{#if @root.editable}}
+        {{#if h.esCiencia}}
+        {{#if h.poderesLibres.length}}
+        <select data-nueva-especialidad="{{h.clave}}" aria-label="{{localize "CT.Hoja.NuevoPoder"}}">
+          <option value="">{{localize "CT.Hoja.NuevoPoder"}}</option>
+          {{#each h.poderesLibres as |p|}}<option value="{{p.clave}}">{{localize p.etiqueta}}</option>{{/each}}
+        </select>
+        {{/if}}
+        {{else}}
+        <input type="text" data-nueva-especialidad="{{h.clave}}" placeholder="{{localize "CT.Hoja.NuevaEspecialidad"}}">
+        {{/if}}
+        {{/if}}
+      </div>
+      {{/if}}
+    </div>
+    {{/each}}
+  </div>
+</section>

@@ -254,6 +254,7 @@
       "Pj": "Hoja de Persona Jodida",
       "Pestana": {
         "principal": "Principal",
+        "habilidades": "Habilidades",
         "equipo": "Equipo",
         "descripcion": "Descripción"
       },
@@ -267,7 +268,17 @@
       "Actual": "Valor actual",
       "MaximoCalculado": "Máximo calculado a partir de los atributos y la virtud",
       "EquipoPersonal": "Equipo personal",
-      "Equipacion": "Equipación"
+      "Equipacion": "Equipación",
+      "Habilidad": "Habilidad",
+      "Atributo": "Atributo",
+      "Nivel": "Nivel",
+      "Total": "Total",
+      "TotalCalculado": "Atributo + nivel",
+      "AtributoHabitual": "Atributo habitual: {atributo}",
+      "Especialidades": "Especialidades",
+      "NuevaEspecialidad": "Añadir especialidad",
+      "NuevoPoder": "Añadir poder",
+      "Quitar": "Quitar"
     }
   }
 }

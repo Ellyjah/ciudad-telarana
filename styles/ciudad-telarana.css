@@ -84,8 +84,14 @@
   color: var(--ct-acento);
   border-bottom: 3px solid var(--ct-acento-fondo);
 }
+.ct-hoja .window-content {
+  overflow: hidden; /* se desplaza la pestaña, no la ventana: la cabecera y las pestañas quedan fijas */
+}
 .ct-hoja .ct-pestana {
   padding: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 .ct-hoja .ct-titulo {
   color: var(--ct-acento);
@@ -141,4 +147,58 @@
   border: 1px dashed var(--ct-borde); /* sin él, un editor vacío no se distingue */
   border-radius: 3px;
   padding: 4px 8px;
+}
+
+/* CT-22: habilidades */
+.ct-hoja .ct-habilidad {
+  display: grid;
+  grid-template-columns: 1fr 9em 4em 3em;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--ct-filete);
+}
+.ct-hoja .ct-cabecera-tabla {
+  font-size: 0.85em;
+  color: var(--ct-texto-suave);
+}
+.ct-hoja .ct-habilidad-nombre {
+  font-weight: 600;
+}
+.ct-hoja .ct-habilidad input[type="number"] {
+  text-align: center;
+}
+.ct-hoja .ct-habilidad select.ct-cambiado {
+  border-color: var(--ct-acento);
+  font-style: italic;
+}
+.ct-hoja .ct-total {
+  text-align: center;
+  font-weight: 700;
+  color: var(--ct-acento);
+}
+.ct-hoja .ct-especialidades {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-left: 1em;
+}
+.ct-hoja .ct-especialidad {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--ct-acento-fondo);
+  color: var(--ct-sobre-acento);
+}
+.ct-hoja .ct-especialidad a {
+  color: inherit;
+}
+.ct-hoja .ct-especialidades input,
+.ct-hoja .ct-especialidades select {
+  width: 12em;
+  flex: 0 0 auto;
 }
