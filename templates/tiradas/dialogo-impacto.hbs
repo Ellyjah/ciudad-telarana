@@ -1,6 +1,7 @@
 <div class="ct-tirada-dialogo">
   <label class="ct-campo"><span>{{localize "CT.Impacto.Formula"}}</span>
     <select name="origen">
+      {{#if ficha}}<optgroup label="{{localize "CT.Impacto.Ficha"}}"><option value="{{ficha.valor}}">{{ficha.etiqueta}}</option></optgroup>{{/if}}
       {{#if armas.length}}<optgroup label="{{localize "CT.Impacto.ArmasPj"}}">{{#each armas as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</optgroup>{{/if}}
       <optgroup label="{{localize "CT.Impacto.TablaArmas"}}">{{#each tablaArmas as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</optgroup>
       <optgroup label="{{localize "CT.Impacto.Riesgo"}}">{{#each riesgo as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</optgroup>

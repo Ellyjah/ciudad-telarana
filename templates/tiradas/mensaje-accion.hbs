@@ -1,5 +1,5 @@
 <div class="ct ct-mensaje-tirada">
-  <header class="ct-mensaje-titulo">{{localize habilidad}} · {{localize atributo}}{{#if especialidad}} · {{especialidad}}{{/if}}</header>
+  <header class="ct-mensaje-titulo">{{localize habilidad}}{{#if atributo}} · {{localize atributo}}{{/if}}{{#if especialidad}} · {{especialidad}}{{/if}}</header>
   {{#if paciente}}<p class="ct-mensaje-nota"><i class="fa-solid fa-kit-medical"></i> {{localize "CT.Hemorragia.Mensaje" nombre=paciente}}</p>{{/if}}
   {{#if contexto.sinEspecialidad}}<p class="ct-mensaje-nota">{{localize (concat "CT.Tirada." contexto.sinEspecialidad)}}</p>{{/if}}
   {{#each desglose.lanzamientos as |l|}}

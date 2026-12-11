@@ -9,6 +9,9 @@
       <input type="text" spellcheck="false" name="system.horror.impacto" value="{{system.horror.impacto}}">
     </label>
   </div>
+  {{#if (and esDJ system.horror.impacto)}}{{#unless (eq system.horror.valor null)}}
+  <button type="button" class="ct-boton-horror" data-action="provocarHorror"><i class="fa-solid fa-ghost"></i> {{localize "CT.Horror.BotonPnj"}}</button>
+  {{/unless}}{{/if}}
   <label class="ct-campo">
     <span>{{localize "CT.HojaPnj.ImpactoAtaque"}}</span>
     <input type="text" spellcheck="false" name="system.impactoAtaque" value="{{system.impactoAtaque}}"

@@ -233,6 +233,8 @@
     "Horror": {
       "Boton": "Tirada de Horror (solo la DJ)",
       "BotonCorto": "Horror",
+      "BotonPnj": "Horror contra los PJ marcados",
+      "SinBlancos": "Marca los tokens de los PJ que sufren el Horror.",
       "Titulo": "Horror contra {nombre}",
       "Origen": "Horror",
       "Tabla": "Ejemplos de la p. 90 (Horror e impacto)",
@@ -594,6 +596,7 @@
       "Tirar": "Tirar",
       "Formula": "Impacto",
       "ArmasPj": "Armas del personaje",
+      "Ficha": "Impacto de la ficha",
       "TablaArmas": "Tabla de armas (p. 86)",
       "Riesgo": "Riesgo de la acción (p. 85)",
       "Progresion": "Progresión: puntuación de la tirada (p. 88)",

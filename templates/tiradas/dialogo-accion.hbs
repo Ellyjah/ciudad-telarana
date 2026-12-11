@@ -1,10 +1,12 @@
 <div class="ct-tirada-dialogo">
   {{#if hemorragiaDe}}<p class="ct-condicion-fija"><i class="fa-solid fa-kit-medical"></i> {{localize "CT.Hemorragia.Dialogo" nombre=hemorragiaDe}}</p>{{/if}}
+  {{#unless pnj}}
   <label class="ct-campo"><span>{{localize "CT.Hoja.Atributo"}}</span>
     <select name="atributo">
       {{#each atributos as |a|}}<option value="{{a.clave}}" {{#if a.elegido}}selected{{/if}}>{{localize a.etiqueta}} ({{#if (eq a.valor null)}}—{{else}}{{a.valor}}{{/if}})</option>{{/each}}
     </select>
   </label>
+  {{/unless}}
   {{#if conEspecialidades}}
   <label class="ct-campo"><span>{{localize "CT.Tirada.Especialidad"}}</span>
     <select name="especialidad">
@@ -40,7 +42,7 @@
         <option value="desventaja">{{localize "CT.Tirada.Desventaja"}}</option>
       </select>
     </label>
-    <label class="ct-casilla"><input type="checkbox" name="apuesta" {{#if (eq voluntad null)}}disabled{{/if}}> {{localize "CT.Tirada.Apuesta"}} ({{localize "CT.Tirada.VoluntadActual"}}: {{#if (eq voluntad null)}}—{{else}}{{voluntad}}{{/if}})</label>
+    {{#unless pnj}}<label class="ct-casilla"><input type="checkbox" name="apuesta" {{#if (eq voluntad null)}}disabled{{/if}}> {{localize "CT.Tirada.Apuesta"}} ({{localize "CT.Tirada.VoluntadActual"}}: {{#if (eq voluntad null)}}—{{else}}{{voluntad}}{{/if}})</label>{{/unless}}
     <label class="ct-casilla"><input type="checkbox" name="accionEquipo"> {{localize "CT.Tirada.AccionEquipo"}}</label>
     {{#if trastornos.length}}
     <label class="ct-campo"><span>{{localize "CT.Tirada.Trastorno"}}</span>

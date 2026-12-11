@@ -24,6 +24,10 @@
       <input type="number" step="1" name="system.habilidades.{{fila.indice}}.puntuacion" value="{{fila.puntuacion}}">
     </label>
     {{#if @root.editable}}
+    <button type="button" class="ct-pnj-icono" data-action="tirarHabilidad" data-indice="{{fila.indice}}"
+      aria-label="{{localize "CT.Tirada.Tirar"}}" data-tooltip="{{localize "CT.Tirada.Tirar"}}">
+      <i class="fa-solid fa-dice-d10" aria-hidden="true"></i>
+    </button>
     <button type="button" class="ct-pnj-icono" data-action="quitarHabilidad" data-indice="{{fila.indice}}"
       aria-label="{{localize "CT.HojaPnj.QuitarHabilidad"}}" data-tooltip="{{localize "CT.HojaPnj.QuitarHabilidad"}}">
       <i class="fa-solid fa-trash" aria-hidden="true"></i>

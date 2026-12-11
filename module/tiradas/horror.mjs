@@ -49,6 +49,18 @@ export async function dialogoHorror(victima) {
   return tirarHorror(victima, { horror: Number(horror), formula, fuente: pnjId ? game.actors.get(pnjId)?.name : null, criterioDJ: datos.criterioDJ || null, valiente, modo });
 }
 
+/** CT-41: el Horror de la ficha de un PNJ contra cada PJ marcado (solo la DJ). */
+export async function horrorDesdePnj(pnj) {
+  const { valor, impacto } = pnj.system.horror;
+  if (!game.user.isGM || valor == null || !impacto) return null;
+  const victimas = [...game.user.targets].map((t) => t.actor).filter((a) => a?.type === "pj");
+  if (!victimas.length) return ui.notifications.warn("CT.Horror.SinBlancos", { localize: true }), null;
+  for (const victima of victimas) {
+    const valiente = victima.items.some((i) => i.type === "virtud" && !i.system.negativa && i.system.clave === "valiente");
+    await tirarHorror(victima, { horror: valor, formula: impacto, fuente: pnj.name, valiente });
+  }
+}
+
 export async function tirarHorror(victima, { horror, formula, fuente = null, criterioDJ = null, valiente = false, modo = modoHorror() }) {
   const system = victima.system;
   const pjTira = modo === "pjTira";

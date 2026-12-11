@@ -32,7 +32,9 @@ function origenes(actor, resultado) {
     return { valor: `${i.system.formula ? "" : "armas"}|${formula}`, etiqueta: `${i.name} (${formula})` };
   });
   const progresion = formulaProgresion(resultado?.puntuacion);
+  const ficha = actor?.type === "pnj" && actor.system.impactoAtaque ? { valor: `|${actor.system.impactoAtaque}`, etiqueta: `${actor.name} (${actor.system.impactoAtaque})` } : null;
   return {
+    ficha, // CT-41: impacto de la ficha de la criatura (D2); sin tabla: con protección se busca en todas
     armas,
     tablaArmas: CT.tablas.armas.filas.map((f) => fila("armas", f)),
     riesgo: CT.tablas.riesgo.filas.map((f) => fila("riesgo", f)),

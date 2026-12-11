@@ -2,6 +2,8 @@
 import { CT } from "../config.mjs";
 import { FORMAS, HABILIDADES, ITEMS_PERMITIDOS } from "../data/claves.mjs";
 import { estadoVida } from "../rules/salud.mjs";
+import { dialogoAccionPnj } from "../tiradas/accion.mjs";
+import { horrorDesdePnj } from "../tiradas/horror.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -23,6 +25,8 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       quitarHabilidad: PnjSheet.#quitarHabilidad,
       abrirItem: PnjSheet.#abrirItem,
       borrarItem: PnjSheet.#borrarItem,
+      tirarHabilidad: PnjSheet.#tirarHabilidad,
+      provocarHorror: PnjSheet.#provocarHorror,
     },
   };
 
@@ -55,6 +59,7 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         { clave: "vida", etiqueta: "CT.Hoja.Vida", valor: system.vida.valor, max: system.vida.max },
         { clave: "voluntad", etiqueta: "CT.Hoja.Voluntad", valor: system.voluntad.valor, max: system.voluntad.max },
       ],
+      esDJ: game.user.isGM,
       inhabilitado: estadoVida(system.vida.valor, null) === "inhabilitado",
       usaProgresion: (system.tipoRival ?? tipoDeducido) === "humanos",
       filasHabilidad: system.habilidades.map(({ clave, nombre, puntuacion }, indice) => ({
@@ -156,6 +161,14 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return this.#editarHabilidades(filas => Number.isInteger(indice) && indice >= 0 && indice < filas.length
       ? filas.filter((_, actual) => actual !== indice)
       : filas);
+  }
+
+  static #tirarHabilidad(_evento, objetivo) {
+    return dialogoAccionPnj(this.actor, Number(objetivo.dataset.indice));
+  }
+
+  static #provocarHorror() {
+    return horrorDesdePnj(this.actor);
   }
 
   static #abrirItem(_evento, objetivo) {

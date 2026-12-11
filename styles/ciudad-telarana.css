@@ -253,7 +253,7 @@
 
 .ct-hoja-pnj .ct-pnj-habilidad {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(5rem, 8rem) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(5rem, 8rem) auto auto;
   gap: 8px;
   align-items: end;
   padding-bottom: 8px;
@@ -273,6 +273,10 @@
 }
 
 .ct-hoja-pnj .ct-pnj-habilidad .ct-pnj-icono {
+  grid-area: 1 / 4;
+}
+
+.ct-hoja-pnj .ct-pnj-habilidad .ct-pnj-icono[data-action="tirarHabilidad"] {
   grid-area: 1 / 3;
 }
 

@@ -91,6 +91,49 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
   return tirarAccion(actor, opciones);
 }
 
+/** Tirada de una habilidad de la ficha de un PNJ (CT-41): puntuación final de la ficha, sin atributo ni apuesta. */
+export async function dialogoAccionPnj(actor, indice) {
+  const CT = CONFIG.CT;
+  const fila = actor.system.habilidades[indice];
+  if (!fila) return null;
+  const etiqueta = fila.clave ? game.i18n.localize(CT.habilidades[fila.clave].etiqueta) : fila.nombre || "—";
+  const leer = (form) => {
+    const f = new foundry.applications.ux.FormDataExtended(form).object;
+    const dificultad = f.dificultad === "libre" ? f.dificultadLibre : Number(f.dificultad);
+    const condiciones = condicionesAccion({ habilidad: fila.clave, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, ciencia: f.ciencia || null });
+    return {
+      habilidad: fila.clave, etiqueta, atributo: null, especialidad: "noHaceFalta", puntuacion: fila.puntuacion,
+      dificultad: Number.isInteger(dificultad) ? dificultad : null, comparacion: comparacionAccion(f.contra),
+      condiciones, objetivo: dadoObjetivo(condiciones)
+    };
+  };
+  const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, {
+    pnj: true, dificultades: CT.tablas.dificultad.filas
+  });
+  const opciones = await DialogV2.prompt({
+    window: { title: game.i18n.format("CT.Tirada.Titulo", { habilidad: etiqueta }), icon: "fa-solid fa-dice-d10" },
+    classes: ["ct", "ct-dialogo-tirada"],
+    position: { width: 440 },
+    content,
+    ok: { label: "CT.Tirada.Tirar", icon: "fa-solid fa-dice-d10", callback: (event, button) => leer(button.form) },
+    render: (event, dialog) => {
+      const form = dialog.element.querySelector("form");
+      const previa = () => {
+        const o = leer(form);
+        form.querySelector("[data-previa-puntuacion]").textContent = o.puntuacion;
+        form.querySelector("[data-previa-objetivo]").textContent = game.i18n.localize(`CT.Tirada.Objetivo.${o.objetivo}`);
+        form.querySelector("[name=dificultadLibre]").closest("label").hidden = form.elements.dificultad.value !== "libre";
+      };
+      form.addEventListener("change", previa);
+      previa();
+    },
+    rejectClose: false
+  });
+  if (!opciones) return null;
+  if (opciones.dificultad == null) return ui.notifications.warn("CT.Tirada.SinDificultad", { localize: true }), null;
+  return tirarAccion(actor, opciones);
+}
+
 /** Un Roll de 3d10 por lanzamiento hasta que el dado objetivo no sea 10 (p. 82). Devuelve los Roll y un rng con sus valores. */
 export async function lanzar3d10(objetivo) {
   const { indices } = CONFIG.CT.tiradas.dadoObjetivo;
@@ -136,7 +179,7 @@ export async function tirarAccion(actor, opciones) {
   };
   const desglose = desgloseAccion(resultado);
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {
-    habilidad: CT.habilidades[opciones.habilidad].etiqueta, atributo: CT.atributos[opciones.atributo].etiqueta,
+    habilidad: opciones.etiqueta ?? CT.habilidades[opciones.habilidad].etiqueta, atributo: opciones.atributo ? CT.atributos[opciones.atributo].etiqueta : null,
     resultado, contexto, apuesta,
     paciente: opciones.hemorragiaDe ? fromUuidSync(opciones.hemorragiaDe)?.name : null,
     especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? CT.poderes[contexto.especialidad]?.etiqueta : contexto.especialidad,
