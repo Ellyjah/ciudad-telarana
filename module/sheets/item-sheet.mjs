@@ -8,6 +8,7 @@ import {
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 const RUTA = "systems/ciudad-telarana/templates/item";
+import { puedeQuemar, quemarNudo } from "../tiradas/nudos.mjs";
 
 export const TIPOS_ITEM_CT = ["habilidad", "virtud", "arma", "equipo", "poder", "ritual", "nudo"];
 
@@ -35,7 +36,7 @@ export class CTItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     position: { width: 520, height: 560 },
     window: { resizable: true },
     form: { submitOnChange: true, closeOnSubmit: false },
-    actions: { quitarEspecialidad: CTItemSheet.#quitarEspecialidad },
+    actions: { quitarEspecialidad: CTItemSheet.#quitarEspecialidad, quemarNudo: CTItemSheet.#quemarNudo },
   };
 
   static PARTS = {
@@ -97,6 +98,7 @@ export class CTItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         contexto.estados = opciones(ESTADOS_NUDO, opcionesEstado);
         contexto.tiposNudo = opcionesPropias(TIPOS_NUDO, "TipoNudo");
         contexto.creador = await enlaceVisible(system.creadoPor, "Actor");
+        contexto.puedeQuemar = puedeQuemar(item); // CT-36
         if (game.user.isGM) {
           contexto.peligro = { uuid: peligroUuid, enlace: await enlaceVisible(peligroUuid, "JournalEntry") };
         }
@@ -193,5 +195,10 @@ export class CTItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     } catch (error) {
       ui.notifications.error(error, { console: true });
     }
+  }
+
+  /** CT-36: quemar el Nudo (solo la DJ, en una Crisálida). */
+  static #quemarNudo() {
+    return quemarNudo(this.item);
   }
 }

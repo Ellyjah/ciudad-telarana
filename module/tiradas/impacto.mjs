@@ -4,7 +4,8 @@
  * El daño lo aplica el cliente de la DJ activa (también el que pide la propia DJ), que vuelve a comprobarlo todo.
  */
 import { formulaProgresion, leerFormula, tirar } from "../rules/impacto.mjs";
-import { aplicarDanio, formulaImpacto, validarAsignaciones } from "./opciones.mjs";
+import { resultadoTerapia } from "../rules/salud.mjs";
+import { aplicarDanio, formulaImpacto, recuperar, validarAsignaciones } from "./opciones.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const SISTEMA = "ciudad-telarana";
@@ -142,7 +143,7 @@ function solicitarComoDJ(accion, datos) {
 
 /** Cliente de la DJ activa. Devuelve true si la acción es de este módulo (para el reparto del socket). */
 export function alRecibirComoDJ(mensaje, remitenteId) {
-  if (!["aplicarDanio", "cortarHemorragia"].includes(mensaje?.accion)) return false;
+  if (!["aplicarDanio", ...ATENCIONES].includes(mensaje?.accion)) return false;
   if (game.users.activeGM?.isSelf) ejecutarComoDJ(mensaje.accion, mensaje.datos, remitenteId);
   return true;
 }
@@ -152,7 +153,7 @@ async function ejecutarComoDJ(accion, datos, usuarioId) {
   const mensaje = game.messages.get(datos?.mensajeId);
   const t = tiradaDe(mensaje);
   if (!usuario || !t || !puedeGestionar(mensaje, usuario)) return console.warn(`Ciudad Telaraña | ${accion} rechazada`, datos);
-  if (accion === "cortarHemorragia") return cortarHemorragia(t);
+  if (ATENCIONES.includes(accion)) return atender(accion, t, mensaje);
   if (t.tipo !== "impacto" || t.asignaciones) return console.warn("Ciudad Telaraña | daño ya aplicado o mensaje no válido");
   const valida = validarAsignaciones(datos.asignaciones, t.resultado.total);
   if (!valida.ok) return console.warn("Ciudad Telaraña | reparto no válido", valida);
@@ -184,22 +185,57 @@ async function ejecutarComoDJ(accion, datos, usuarioId) {
 }
 
 /* -------------------------------------------- */
-/*  Hemorragia (R-IM-08)                        */
+/*  Atención: hemorragia, curación y terapia    */
 /* -------------------------------------------- */
 
-/** Tras una tirada de cortar la hemorragia con éxito, el paciente deja de sangrar (todas sus heridas). */
-export function trasTiradaHemorragia(mensaje) {
-  const t = tiradaDe(mensaje);
-  if (!t?.contexto?.hemorragiaDe || !t.resultado.exito) return;
-  solicitarComoDJ("cortarHemorragia", { mensajeId: mensaje.id });
+const ATENCIONES = ["hemorragia", "curacion", "terapia"];
+
+/** Sesión actual de la Crisálida del PJ (CONTRATOS 7), o null si no es miembro de ninguna. */
+export function sesionDe(actor) {
+  return game.actors.find((a) => a.type === "crisalida" && a.system.miembros.has(actor.uuid))?.system.sesionActual ?? null;
 }
 
-async function cortarHemorragia(t) {
-  if (t.tipo !== "accion" || !t.resultado.exito || !t.contexto?.hemorragiaDe) return;
-  const paciente = await fromUuid(t.contexto.hemorragiaDe).catch(() => null);
-  if (paciente?.type !== "pj" || t.resultado.dificultad < CONFIG.CT.salud.hemorragia.dificultadBase + paciente.system.salud.heridaMayor) return;
-  await paciente.update({ "system.salud.sangrando": false });
-  ui.notifications.info(game.i18n.format("CT.Hemorragia.Cortada", { nombre: paciente.name }));
+/** Tras una tirada de atención con éxito, la DJ aplica el efecto al paciente. */
+export function trasTiradaAtencion(mensaje) {
+  const t = tiradaDe(mensaje);
+  if (!t?.contexto?.atencion || !t.resultado.exito) return;
+  solicitarComoDJ(t.contexto.atencion, { mensajeId: mensaje.id });
+}
+
+/** Mensaje con lo recuperado, a nombre del paciente. */
+async function mensajeRecupera(paciente, clave, datos, rolls = []) {
+  const texto = game.i18n.format(clave, { nombre: paciente.name, ...datos });
+  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: paciente }), rolls, content: `<div class="ct ct-mensaje-tirada"><p class="ct-mensaje-nota"><i class="fa-solid fa-heart-pulse"></i> ${texto}</p></div>` });
+}
+
+/**
+ * Cliente de la DJ: vuelve a comprobarlo todo (tirada de acción con éxito, sin atender aún, dificultad suficiente).
+ * Hemorragia (R-IM-08, p. 87): deja de sangrar. Curación (R-IM-09, p. 88): +1d6 de Vida. Terapia (R-IM-13, p. 91): +2 o +3
+ * de Voluntad y anota la sesión.
+ */
+async function atender(accion, t, mensaje) {
+  if (t.tipo !== "accion" || !t.resultado.exito || t.contexto?.atencion !== accion || t.atendido) return;
+  const paciente = await fromUuid(t.contexto.paciente).catch(() => null);
+  if (paciente?.type !== "pj") return;
+  const s = paciente.system;
+  const minimo = { hemorragia: CONFIG.CT.salud.hemorragia.dificultadBase + s.salud.heridaMayor, curacion: s.vida.valor, terapia: s.voluntad.valor }[accion];
+  if (minimo == null || t.resultado.dificultad < minimo) return console.warn(`Ciudad Telaraña | ${accion}: dificultad insuficiente`);
+  await mensaje.update({ [`flags.${SISTEMA}.tirada.atendido`]: true });
+
+  if (accion === "hemorragia") {
+    await paciente.update({ "system.salud.sangrando": false });
+    return ui.notifications.info(game.i18n.format("CT.Hemorragia.Cortada", { nombre: paciente.name }));
+  }
+  if (accion === "curacion") {
+    const roll = await new Roll(`1d${CONFIG.CT.salud.curacion.caras}`).evaluate();
+    const r = recuperar({ valor: s.vida.valor, max: s.vida.max, cantidad: roll.total, heridaMayor: s.salud.heridaMayor });
+    await paciente.update({ "system.vida.valor": r.valor, "system.salud.heridaMayor": r.heridaMayor });
+    return mensajeRecupera(paciente, "CT.Atencion.RecuperaVida", { cantidad: roll.total, antes: s.vida.valor, despues: r.valor }, [roll]);
+  }
+  const cantidad = resultadoTerapia(t.resultado);
+  const r = recuperar({ valor: s.voluntad.valor, max: s.voluntad.max, cantidad });
+  await paciente.update({ "system.voluntad.valor": r.valor, "system.sesion.ultimaTerapia": sesionDe(paciente) });
+  return mensajeRecupera(paciente, "CT.Atencion.RecuperaVoluntad", { cantidad, antes: s.voluntad.valor, despues: r.valor });
 }
 
 /* -------------------------------------------- */

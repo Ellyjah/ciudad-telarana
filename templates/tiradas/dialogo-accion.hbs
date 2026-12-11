@@ -1,5 +1,5 @@
 <div class="ct-tirada-dialogo">
-  {{#if hemorragiaDe}}<p class="ct-condicion-fija"><i class="fa-solid fa-kit-medical"></i> {{localize "CT.Hemorragia.Dialogo" nombre=hemorragiaDe}}</p>{{/if}}
+  {{#if notaAtencion}}<p class="ct-condicion-fija"><i class="fa-solid fa-kit-medical"></i> {{notaAtencion}}</p>{{/if}}
   {{#unless pnj}}
   <label class="ct-campo"><span>{{localize "CT.Hoja.Atributo"}}</span>
     <select name="atributo">

@@ -9,7 +9,7 @@ import { dadoObjetivo, resolver } from "../rules/dice.mjs";
 
 const APUESTA = { fuente: "apuestaVoluntad", tipo: "ventaja" }; // la añade dice.resolver; aquí solo para el dado objetivo
 import { comparacionAccion, condicionesAccion, desgloseAccion, puntuacionAccion } from "./opciones.mjs";
-import { botonesMensaje, trasTiradaHemorragia } from "./impacto.mjs";
+import { botonesMensaje, trasTiradaAtencion } from "./impacto.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const RUTA = "systems/ciudad-telarana/templates/tiradas";
@@ -37,7 +37,7 @@ function leerFormulario(form, actor, habilidad, fijado = {}) {
     dificultad: Number.isInteger(dificultad) ? dificultad : null,
     comparacion: comparacionAccion(f.contra),
     trastornoId: f.trastorno || null,
-    hemorragiaDe: fijado.hemorragiaDe?.uuid ?? null,
+    atencion: fijado.atencion ?? null, paciente: fijado.paciente?.uuid ?? null,
     apuesta: !!f.apuesta && actor.system.voluntad.valor != null,
     condiciones: condicionesAccion({
       habilidad, virtud, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, trastorno: !!f.trastorno, ciencia: f.ciencia || null
@@ -61,7 +61,7 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
     trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name })),
     voluntad: actor.system.voluntad.valor,
     dificultadFijada: fijado.dificultad ?? null,
-    hemorragiaDe: fijado.hemorragiaDe?.name ?? null
+    notaAtencion: fijado.atencion ? game.i18n.format(`CT.Atencion.${fijado.atencion}.Dialogo`, { nombre: fijado.paciente.name }) : null
   };
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, contexto);
 
@@ -175,13 +175,13 @@ export async function tirarAccion(actor, opciones) {
     habilidad: opciones.habilidad, atributo: opciones.atributo,
     especialidad: ["noHaceFalta", "faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? null : opciones.especialidad,
     sinEspecialidad: ["faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? opciones.especialidad : null,
-    hemorragiaDe: opciones.hemorragiaDe ?? null
+    atencion: opciones.atencion ?? null, paciente: opciones.paciente ?? null
   };
   const desglose = desgloseAccion(resultado);
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {
     habilidad: opciones.etiqueta ?? CT.habilidades[opciones.habilidad].etiqueta, atributo: opciones.atributo ? CT.atributos[opciones.atributo].etiqueta : null,
     resultado, contexto, apuesta,
-    paciente: opciones.hemorragiaDe ? fromUuidSync(opciones.hemorragiaDe)?.name : null,
+    notaAtencion: opciones.atencion ? game.i18n.format(`CT.Atencion.${opciones.atencion}.Mensaje`, { nombre: fromUuidSync(opciones.paciente)?.name }) : null,
     especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? CT.poderes[contexto.especialidad]?.etiqueta : contexto.especialidad,
     veredicto: resultado.pifia ? "pifia" : resultado.critico ? "critico" : resultado.exito ? "exito" : "fallo",
     desglose,
@@ -194,7 +194,7 @@ export async function tirarAccion(actor, opciones) {
   };
   ChatMessage.applyRollMode(datos, game.settings.get("core", "rollMode"));
   const mensaje = await ChatMessage.create(datos);
-  if (mensaje) trasTiradaHemorragia(mensaje);
+  if (mensaje) trasTiradaAtencion(mensaje);
   return mensaje;
 }
 

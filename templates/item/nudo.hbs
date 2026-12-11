@@ -39,6 +39,9 @@
     {{/if}}
   </div>
   {{/if}}
+  {{#if puedeQuemar}}
+  <button type="button" data-action="quemarNudo"><i class="fa-solid fa-fire"></i> {{localize "CT.Quemar.Boton"}}</button>
+  {{/if}}
   <div class="ct-item-editor">
     <h3 class="ct-titulo">{{localize "CT.Hoja.Pestana.descripcion"}}</h3>
     <prose-mirror class="ct-editor" name="system.descripcion" value="{{system.descripcion}}" toggled

@@ -9,6 +9,8 @@ import { costeSubida } from "../rules/personaje.mjs";
 import { dificultadHemorragia } from "../rules/salud.mjs";
 import { dialogoAccion } from "../tiradas/accion.mjs";
 import { dialogoHorror } from "../tiradas/horror.mjs";
+import { sesionDe } from "../tiradas/impacto.mjs";
+import { recuperar } from "../tiradas/opciones.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -28,6 +30,9 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       borrarItem: PjSheet.#borrarItem,
       tirarHabilidad: PjSheet.#tirarHabilidad,
       cortarHemorragia: PjSheet.#cortarHemorragia,
+      curar: PjSheet.#curar,
+      terapia: PjSheet.#terapia,
+      descansar: PjSheet.#descansar,
       tirarHorror: PjSheet.#tirarHorror
     }
   };
@@ -121,6 +126,12 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return context;
   }
 
+  /** Quien solo observa la hoja también puede atender al PJ: hemorragia, curación y terapia (CT-36). */
+  _toggleDisabled(disabled) {
+    super._toggleDisabled(disabled);
+    for (const boton of this.form?.querySelectorAll("[data-ct-libre]") ?? []) boton.disabled = false;
+  }
+
   async _onRender(context, options) {
     await super._onRender(context, options);
     // El campo para añadir especialidades no tiene name: no entra en el formulario, se trata aquí.
@@ -154,9 +165,54 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * si no, el propio herido. Dificultad 10 + la Vida perdida en la herida más grave.
    */
   static #cortarHemorragia() {
+    return this.#atender("hemorragia", dificultadHemorragia(this.actor.system.salud.heridaMayor));
+  }
+
+  /** CT-36: curación (R-IM-09, p. 88), Inteligencia + Salud contra la Vida actual; con éxito, +1d6. Una vez al día: lo vigila la DJ. */
+  static #curar() {
+    return this.#atender("curacion", this.actor.system.vida.valor);
+  }
+
+  /**
+   * CT-36: terapia (R-IM-13, p. 91), Inteligencia + Salud del terapeuta contra la Voluntad actual; +2, o +3 con crítico.
+   * Una vez por sesión de la Crisálida: un jugador no puede repetirla; la DJ, sí, con aviso.
+   */
+  static #terapia() {
+    const sesion = sesionDe(this.actor);
+    if (sesion != null && this.actor.system.sesion.ultimaTerapia === sesion) {
+      if (!game.user.isGM) return ui.notifications.warn("CT.Atencion.TerapiaHecha", { localize: true });
+      ui.notifications.info("CT.Atencion.TerapiaRepetida", { localize: true });
+    }
+    return this.#atender("terapia", this.actor.system.voluntad.valor);
+  }
+
+  /** Tira Salud quien atiende: el PJ del usuario si lo tiene (y no es el paciente); si no, el propio paciente. */
+  #atender(atencion, dificultad) {
+    if (dificultad == null) return ui.notifications.warn("CT.Tirada.SinDificultad", { localize: true });
     const propio = game.user.character;
-    const quienCura = propio?.type === "pj" && propio !== this.actor ? propio : this.actor;
-    return dialogoAccion(quienCura, "salud", { dificultad: dificultadHemorragia(this.actor.system.salud.heridaMayor), hemorragiaDe: this.actor });
+    const quien = propio?.type === "pj" && propio !== this.actor ? propio : this.actor;
+    return dialogoAccion(quien, "salud", { dificultad, atencion, paciente: this.actor });
+  }
+
+  /** CT-36: recuperación diaria de Vida (R-IM-09, p. 88): 1 por día, 2 si solo descansa. */
+  static async #descansar() {
+    const { vida, salud } = this.actor.system;
+    if (vida.valor == null) return;
+    const reposo = await foundry.applications.api.DialogV2.wait({
+      window: { title: "CT.Atencion.Descanso", icon: "fa-solid fa-bed" },
+      classes: ["ct", "ct-dialogo-tirada"],
+      content: `<p>${game.i18n.localize("CT.Atencion.DescansoPregunta")}</p>`,
+      buttons: [
+        { action: "dia", label: "CT.Atencion.DescansoDia", default: true, callback: () => false },
+        { action: "reposo", label: "CT.Atencion.DescansoReposo", callback: () => true }
+      ],
+      rejectClose: false
+    });
+    if (reposo == null) return;
+    const cantidad = CONFIG.CT.salud.curacion[reposo ? "reposo" : "diaria"];
+    const r = recuperar({ valor: vida.valor, max: vida.max, cantidad, heridaMayor: salud.heridaMayor });
+    await this.actor.update({ "system.vida.valor": r.valor, "system.salud.heridaMayor": r.heridaMayor });
+    return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), content: `<div class="ct ct-mensaje-tirada"><p class="ct-mensaje-nota"><i class="fa-solid fa-bed"></i> ${game.i18n.format("CT.Atencion.RecuperaVida", { nombre: this.actor.name, cantidad, antes: vida.valor, despues: r.valor })}</p></div>` });
   }
 
   /** Subir una habilidad con experiencia personal: cuesta el nivel nuevo (R-EX-02, p. 102). */

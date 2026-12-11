@@ -628,10 +628,40 @@
         "SuperaTotal": "El reparto supera el total del impacto."
       }
     },
+    "Atencion": {
+      "hemorragia": {
+        "Dialogo": "Cortar la hemorragia de {nombre}: Inteligencia o Destreza + Salud (p. 87).",
+        "Mensaje": "Cortar la hemorragia de {nombre}"
+      },
+      "curacion": {
+        "Boton": "Curar (dificultad {dificultad})",
+        "Dialogo": "Curar a {nombre}: Inteligencia + Salud contra su Vida actual; con éxito, +1d6 de Vida. Una vez al día (p. 88).",
+        "Mensaje": "Curar a {nombre}"
+      },
+      "terapia": {
+        "Boton": "Terapia (dificultad {dificultad})",
+        "Dialogo": "Terapia de {nombre}: Inteligencia + Salud contra su Voluntad actual; con éxito, +2 de Voluntad (+3 con crítico). Una vez al principio de la sesión (p. 91).",
+        "Mensaje": "Terapia de {nombre}"
+      },
+      "Descanso": "Descanso diario",
+      "DescansoPregunta": "¿Cuánta Vida recupera hoy? 1 punto por día de juego, 2 si solo descansa (p. 88).",
+      "DescansoDia": "Un día (+1)",
+      "DescansoReposo": "Solo descansa (+2)",
+      "RecuperaVida": "{nombre} recupera {cantidad} de Vida ({antes} → {despues}).",
+      "RecuperaVoluntad": "{nombre} recupera {cantidad} de Voluntad ({antes} → {despues}).",
+      "TerapiaHecha": "Este PJ ya ha recibido terapia en esta sesión (p. 91).",
+      "TerapiaRepetida": "Ya ha recibido terapia en esta sesión: la DJ la repite."
+    },
+    "Quemar": {
+      "Boton": "Quemar el Nudo",
+      "Titulo": "Quemar {nombre}",
+      "Pregunta": "Cada PJ presente en la sesión recupera 1d6 de Voluntad y el Nudo pasa a quemado (p. 101). ¿Quién está presente?",
+      "Mensaje": "Se quema el Nudo {nombre}",
+      "SinMiembros": "La Crisálida no tiene miembros.",
+      "SinPresentes": "Marca al menos un PJ presente."
+    },
     "Hemorragia": {
       "Boton": "Cortar hemorragia (dificultad {dificultad})",
-      "Dialogo": "Cortar la hemorragia de {nombre}: Inteligencia o Destreza + Salud (p. 87).",
-      "Mensaje": "Cortar la hemorragia de {nombre}",
       "Dificultad": "Cortar la hemorragia: dificultad {dificultad} (si la DJ decide que sangra).",
       "Cortada": "{nombre} deja de sangrar."
     }

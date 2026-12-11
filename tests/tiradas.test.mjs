@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aplicarDanio, comparacionAccion, condicionesAccion, condicionesHorror, desgloseAccion, horrorGana, formulaImpacto, puntuacionAccion, validarAsignaciones } from "../module/tiradas/opciones.mjs";
+import { aplicarDanio, comparacionAccion, condicionesAccion, condicionesHorror, desgloseAccion, horrorGana, formulaImpacto, puntuacionAccion, recuperar, validarAsignaciones } from "../module/tiradas/opciones.mjs";
 import { dadoObjetivo } from "../module/rules/dice.mjs";
 
 test("CT-31: Virtuoso da ventaja solo en su habilidad (p. 72)", () => {
@@ -92,4 +92,13 @@ test("CT-35: Horror según quién tira, con Valiente (pp. 89-90, M-09)", async (
   assert.equal(r3.total, 19);
   assert.equal(horrorGana(r3, "pjTira"), true);
   assert.deepEqual(condicionesHorror({ modo: "pjTira", valiente: true, criterioDJ: "desventaja" }).map((c) => c.tipo), ["desventaja", "ventaja"]);
+});
+
+test("CT-36: recuperar Vida y Voluntad sin pasar del máximo; la herida más grave se reinicia al máximo (M-31)", () => {
+  assert.deepEqual(recuperar({ valor: 5, max: 20, cantidad: 4, heridaMayor: 7 }), { valor: 9, heridaMayor: 7 });
+  assert.deepEqual(recuperar({ valor: 18, max: 20, cantidad: 6, heridaMayor: 7 }), { valor: 20, heridaMayor: 0 });
+  assert.deepEqual(recuperar({ valor: -3, max: 14, cantidad: 2, heridaMayor: 13 }), { valor: -1, heridaMayor: 13 });
+  assert.deepEqual(recuperar({ valor: 11, max: 28, cantidad: 2 }), { valor: 13 }); // ejemplo de Álex (p. 91)
+  assert.deepEqual(recuperar({ valor: 25, max: 20, cantidad: 2 }), { valor: 25 }); // por encima no baja
+  assert.deepEqual(recuperar({ valor: null, max: null, cantidad: 3 }), { sinRecurso: true, valor: null });
 });

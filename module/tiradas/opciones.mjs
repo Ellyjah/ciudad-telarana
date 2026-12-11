@@ -81,6 +81,18 @@ export function aplicarDanio({ recurso, valor, heridaMayor = 0, fisico = null },
 }
 
 /**
+ * Recuperar Vida o Voluntad (CT-36, pp. 88, 91 y 101). Sin pasar del máximo (M-31); un valor ya por encima no baja.
+ * Con `heridaMayor` (Vida del PJ): al volver al máximo, la herida más grave se reinicia a 0 (M-31). Con valor null, nada.
+ */
+export function recuperar({ valor, max = null, cantidad, heridaMayor = null }) {
+  if (valor == null) return { sinRecurso: true, valor };
+  const despues = max == null ? valor + cantidad : Math.max(valor, Math.min(max, valor + cantidad));
+  const r = { valor: despues };
+  if (heridaMayor != null) r.heridaMayor = max != null && despues >= max ? 0 : heridaMayor;
+  return r;
+}
+
+/**
  * Horror (CT-35, pp. 89-90; decisión abierta 1, M-09). Condiciones de la tirada según quién tira: con `horrorTira`,
  * Valiente pone en desventaja la tirada del Horror (CONTRATOS 9.6); con `pjTira`, da ventaja al PJ.
  */
