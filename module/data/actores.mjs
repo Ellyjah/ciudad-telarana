@@ -4,6 +4,7 @@
  */
 import { ATRIBUTOS, HABILIDADES, PODERES, RECUPERACIONES, CATEGORIAS_PNJ, TIPOS_RIVAL, FORMAS } from "./claves.mjs";
 import { entero, enteroNulo, clave, claveNula, formulaNula, texto } from "./campos.mjs";
+import { CT } from "../config.mjs";
 
 const { SchemaField, StringField, BooleanField, HTMLField, ArrayField, SetField, DocumentUUIDField, FilePathField } = foundry.data.fields;
 
@@ -51,15 +52,15 @@ export class PjData extends foundry.abstract.TypeDataModel {
 /** PNJ: Persona no tan Jodida (CONTRATOS 4.2). Valores por defecto: «Humanos», p. 125. */
 export class PnjData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
-    // TODO(CT-12): leer estos valores de CT.pnj al integrar config.mjs.
+    const { defensaFisica, defensaMental, iniciativa, vida, voluntad } = CT.pnj;
     return {
       categoria: clave(CATEGORIAS_PNJ, "humano"),
       tipoRival: claveNula(TIPOS_RIVAL),
-      defensaFisica: entero(14),
-      defensaMental: entero(14),
-      iniciativa: entero(14),
-      vida: new SchemaField({ valor: enteroNulo(18), max: enteroNulo(18) }),
-      voluntad: new SchemaField({ valor: enteroNulo(16), max: enteroNulo(16) }),
+      defensaFisica: entero(defensaFisica),
+      defensaMental: entero(defensaMental),
+      iniciativa: entero(iniciativa),
+      vida: new SchemaField({ valor: enteroNulo(vida), max: enteroNulo(vida) }),
+      voluntad: new SchemaField({ valor: enteroNulo(voluntad), max: enteroNulo(voluntad) }),
       habilidades: new ArrayField(new SchemaField({
         clave: claveNula(Object.keys(HABILIDADES)),
         nombre: texto(),

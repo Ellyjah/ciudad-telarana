@@ -20,7 +20,8 @@ Este repositorio contiene solo el código del sistema. No incluye el manual, sus
 | `system.json` | Manifiesto del sistema |
 | `module/ciudad-telarana.mjs` | Punto de entrada |
 | `module/config.mjs` | Tablas y números del manual, cada uno con su página |
-| `module/rules/` | Reglas puras, probadas con `node --test` |
+| `module/rules/` | Reglas puras sin Foundry: `dice.mjs`, `impacto.mjs` y `salud.mjs` |
+| `tests/` | Pruebas de `config.mjs` y de las reglas: `npm test` (Node 24, sin dependencias) |
 | `module/data/` | Claves del contrato (`claves.mjs`) y modelos de datos de actores e ítems |
 | `module/documents/` | Clases de documento (`CTItem`: qué ítems admite cada actor) |
 | `module/sheets/` | Hojas de actores e ítems |
