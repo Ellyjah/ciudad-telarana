@@ -5,6 +5,7 @@
  */
 import { crearPj } from "./generador.mjs";
 import { alRecibirComoDJ } from "../tiradas/impacto.mjs";
+import { alRecibirConflicto } from "../conflicto/gestor.mjs";
 
 const SISTEMA = "ciudad-telarana";
 const EVENTO = `system.${SISTEMA}`;
@@ -59,7 +60,7 @@ export function registrarAjustesGenerador() {
 
 /** Cliente de la DJ activa: comprueba al remitente y crea el PJ. Cliente del jugador: recibe la respuesta. */
 async function alRecibir(mensaje, remitenteId) {
-  if (alRecibirComoDJ(mensaje, remitenteId)) return; // CT-34: daño y hemorragia
+  if (alRecibirComoDJ(mensaje, remitenteId) || alRecibirConflicto(mensaje, remitenteId)) return; // CT-34: daño y hemorragia
   if (mensaje?.accion === "resultadoCrearPj") {
     const pendiente = pendientes.get(mensaje.id);
     if (!pendiente) return;

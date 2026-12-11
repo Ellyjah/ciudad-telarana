@@ -455,6 +455,10 @@
         "Pista": "La p. 89 hace tirar al Horror contra la Defensa mental; el ejemplo de la p. 90 hace tirar al PJ (Inteligencia + Convicción) contra el Horror (decisión abierta 1, DUDAS-MANUAL M-09).",
         "horrorTira": "Tira el Horror y debe superar la Defensa mental (p. 89)",
         "pjTira": "Tira el PJ (Convicción) y debe superar el Horror (ejemplo de la p. 90)"
+      },
+      "DadoArmaConflicto": {
+        "Nombre": "Usar el dado de arma en conflictos",
+        "Pista": "Si se activa, los ataques físicos de un conflicto pueden usar la fórmula del arma en vez de la progresión (D2; desactivado por defecto)."
       }
     },
     "Generador": {
@@ -575,7 +579,11 @@
         "trastorno": "Trastorno",
         "ciencia": "Efecto de Ciencia",
         "apuestaVoluntad": "Apuesta de Voluntad",
-        "valiente": "Valiente"
+        "valiente": "Valiente",
+        "apoyo": "Apoyo de un aliado",
+        "entorpecido": "Entorpecido por un rival",
+        "ventajista": "Ventajista (última ronda)",
+        "veloz": "Veloz"
       },
       "Tipo": {
         "ventaja": "ventaja",
@@ -723,6 +731,61 @@
         "NoCreado": "No se pudo crear el documento.",
         "DatosCambiaron": "Los datos cambiaron antes de guardar. Revisa la ficha y vuelve a intentarlo.",
         "Reversion": "La operación falló y no pudo deshacerse por completo. Revisa los valores guardados."
+      }
+    },
+    "Conflicto": {
+      "Titulo": "Conflicto",
+      "Nuevo": "Nuevo conflicto",
+      "Abrir": "Abrir conflicto",
+      "Empezar": "Empezar",
+      "Fuera": "Fuera del conflicto",
+      "Bando": {
+        "pj": "PJ",
+        "rival": "Rivales",
+        "tercero": "Tercer bando"
+      },
+      "Principal": "Objetivo principal",
+      "Secundario": "Objetivo secundario",
+      "RondasPjPj": "Rondas (solo PJ contra PJ: número impar)",
+      "Ronda": "Ronda {ronda} de {previstas}",
+      "Victorias": "rondas ganadas: {n}",
+      "Caido": "fuera de combate",
+      "Iniciativa": "Iniciativa",
+      "SinIniciativa": "La DJ debe tirar la iniciativa de esta ronda.",
+      "TirarIniciativa": "Tirar iniciativa",
+      "IniciativaRonda": "Iniciativa de la ronda {ronda}",
+      "CerrarRonda": "Cerrar la ronda",
+      "Sacrificio": "Sacrificio final",
+      "Terminar": "Terminar el conflicto",
+      "TerminarPregunta": "Se borrará el combate con el estado del conflicto. Los mensajes del chat se conservan.",
+      "Impacto": "impacto",
+      "ActuaTurno": "Actuar: {nombre}",
+      "LeToca": "Le toca a {nombre}.",
+      "Turno": "Turno de {nombre}",
+      "Actuar": "Tirar",
+      "TipoAccion": "Acción",
+      "Rival": "Rival (ataque o entorpecer)",
+      "Aliado": "Aliado (apoyar)",
+      "Arma": "Arma",
+      "AyudaAccion": "Los ataques van contra la defensa del rival. Apoyar no se tira: el aliado tirará con dado alto. El impacto se tira solo si la acción tiene éxito.",
+      "Accion": {
+        "accion": "Acción",
+        "ataqueFisico": "Ataque físico",
+        "ataqueMental": "Ataque mental",
+        "apoyar": "Apoyar",
+        "entorpecer": "Entorpecer",
+        "sacrificio": "Sacrificio"
+      },
+      "FinRonda": "Fin de la ronda {ronda}",
+      "GanaRonda": "Gana la ronda: {bando}.",
+      "RondaEmpatada": "Ronda empatada: nadie la gana (D18).",
+      "Gana": "Conflicto terminado: gana {bando}",
+      "GanaSecundario": "objetivo secundario para {bando}",
+      "Error": {
+        "SinTokens": "No hay tokens de PJ o PNJ en la escena.",
+        "Crear": "No se puede crear el conflicto: {error}",
+        "Regla": "El conflicto no admite esa acción: {error}",
+        "SinObjetivo": "Elige el rival o el aliado de la acción."
       }
     }
   }

@@ -28,12 +28,13 @@
     <label class="ct-campo"><span>{{localize "CT.Tirada.Contra"}}</span>
       <select name="contra">
         <option value="dificultad">{{localize "CT.Tirada.ContraDificultad"}}</option>
-        <option value="defensa">{{localize "CT.Tirada.ContraDefensa"}}</option>
+        <option value="defensa" {{#if contraDefensa}}selected{{/if}}>{{localize "CT.Tirada.ContraDefensa"}}</option>
       </select>
     </label>
   </div>
   <fieldset class="ct-condiciones">
     <legend>{{localize "CT.Tirada.Condiciones"}}</legend>
+    {{#each condicionesFijas as |c|}}<p class="ct-condicion-fija"><i class="fa-solid fa-people-arrows"></i> {{c}}</p>{{/each}}
     {{#if virtuoso}}<p class="ct-condicion-fija"><i class="fa-solid fa-arrow-up"></i> {{localize "CT.Tirada.Virtuoso"}}</p>{{/if}}
     <label class="ct-campo"><span>{{localize "CT.Tirada.CriterioDJ"}}</span>
       <select name="criterioDJ">

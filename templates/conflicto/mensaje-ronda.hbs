@@ -1,0 +1,12 @@
+<div class="ct ct-mensaje-tirada">
+  {{#if ronda}}
+  <header class="ct-mensaje-titulo"><i class="fa-solid fa-flag-checkered"></i> {{localize "CT.Conflicto.FinRonda" ronda=ronda.numero}}</header>
+  <p>{{#each ronda.impactos as |i|}}{{i.nombre}}: <strong>{{i.total}}</strong> {{/each}}</p>
+  <p>{{#if ronda.ganador}}{{localize "CT.Conflicto.GanaRonda" bando=ronda.ganador}}{{else}}{{localize "CT.Conflicto.RondaEmpatada"}}{{/if}}</p>
+  {{/if}}
+  <p>{{#each victorias as |v|}}{{v.nombre}}: {{v.n}} {{/each}}</p>
+  {{#if terminado}}
+  <p class="ct-mensaje-veredicto"><strong>{{localize "CT.Conflicto.Gana" bando=ganador}}</strong>{{#if objetivos.principal}} ({{objetivos.principal}}){{/if}}</p>
+  {{#if secundario}}<p>{{localize "CT.Conflicto.GanaSecundario" bando=secundario}}{{#if objetivos.secundario}} ({{objetivos.secundario}}){{/if}}</p>{{/if}}
+  {{/if}}
+</div>

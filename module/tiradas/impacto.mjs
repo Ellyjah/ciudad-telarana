@@ -182,6 +182,7 @@ async function ejecutarComoDJ(accion, datos, usuarioId) {
     resultado: t.resultado, resumen
   });
   await mensaje.update({ content, [`flags.${SISTEMA}.tirada.asignaciones`]: asignaciones });
+  Hooks.callAll("ciudadTelarana.danioAplicado"); // CT-52: ¿ha caído algún bando?
 }
 
 /* -------------------------------------------- */

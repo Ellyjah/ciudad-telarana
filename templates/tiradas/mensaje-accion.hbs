@@ -13,7 +13,7 @@
   <p class="ct-mensaje-total"><strong>{{resultado.total}}</strong> {{localize (concat "CT.Tirada.Comparacion." resultado.comparacion)}} {{resultado.dificultad}}</p>
   <p class="ct-mensaje-veredicto ct-veredicto-{{veredicto}}">{{localize (concat "CT.Tirada.Veredicto." veredicto)}}</p>
   {{#if apuesta}}<p class="ct-mensaje-apuesta"><i class="fa-solid fa-brain"></i> {{localize "CT.Tirada.ApuestaMensaje" coste=apuesta.coste antes=apuesta.antes despues=apuesta.despues}}</p>{{/if}}
-  {{#unless notaAtencion}}<button type="button" class="ct-boton-chat" data-ct-boton="impacto"><i class="fa-solid fa-burst"></i> {{localize "CT.Impacto.Boton"}}</button>{{/unless}}
+  {{#unless (or notaAtencion contexto.conflicto)}}<button type="button" class="ct-boton-chat" data-ct-boton="impacto"><i class="fa-solid fa-burst"></i> {{localize "CT.Impacto.Boton"}}</button>{{/unless}}
   <a class="ct-desglose-alternar"><i class="fa-solid fa-caret-right"></i> {{localize "CT.Tirada.Desglose"}}</a>
   <div class="ct-desglose">
     <p>{{localize "CT.Tirada.DadoObjetivo"}}: <strong>{{localize (concat "CT.Tirada.Objetivo." resultado.objetivo)}}</strong></p>

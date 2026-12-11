@@ -1,0 +1,15 @@
+<div class="ct-tirada-dialogo">
+  {{#each filas as |f|}}
+  <label class="ct-campo"><span>{{f.nombre}}</span>
+    <select name="bando.{{f.n}}">
+      <option value="">{{localize "CT.Conflicto.Fuera"}}</option>
+      <option value="pj" {{#if (eq f.bando "pj")}}selected{{/if}}>{{localize "CT.Conflicto.Bando.pj"}}</option>
+      <option value="rival" {{#if (eq f.bando "rival")}}selected{{/if}}>{{localize "CT.Conflicto.Bando.rival"}}</option>
+      <option value="tercero">{{localize "CT.Conflicto.Bando.tercero"}}</option>
+    </select>
+  </label>
+  {{/each}}
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.Principal"}}</span><input type="text" name="principal"></label>
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.Secundario"}}</span><input type="text" name="secundario"></label>
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.RondasPjPj"}}</span><input type="number" name="rondas" min="1" step="2" placeholder="3"></label>
+</div>

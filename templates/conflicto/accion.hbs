@@ -1,0 +1,21 @@
+<div class="ct-tirada-dialogo">
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.TipoAccion"}}</span>
+    <select name="tipoAccion">{{#each acciones as |a|}}<option value="{{a}}">{{localize (concat "CT.Conflicto.Accion." a)}}</option>{{/each}}</select>
+  </label>
+  <label class="ct-campo"><span>{{localize "CT.Hoja.Habilidad"}}</span>
+    <select name="habilidad">{{#each habilidades as |h|}}<option value="{{h.valor}}">{{h.etiqueta}}</option>{{/each}}</select>
+  </label>
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.Rival"}}</span>
+    <select name="rival"><option value=""></option>{{#each rivales as |r|}}<option value="{{r.uuid}}">{{r.nombre}}</option>{{/each}}</select>
+  </label>
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.Aliado"}}</span>
+    <select name="aliado"><option value=""></option>{{#each aliados as |r|}}<option value="{{r.uuid}}">{{r.nombre}}</option>{{/each}}</select>
+  </label>
+  {{#if armas.length}}
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.Arma"}}</span>
+    <select name="arma"><option value="">{{localize "CT.Impacto.Progresion"}}</option>{{#each armas as |a|}}<option value="{{a.id}}">{{a.nombre}}</option>{{/each}}</select>
+  </label>
+  {{/if}}
+  {{#if esDJ}}<label class="ct-casilla"><input type="checkbox" name="proteccion"> {{localize "CT.Impacto.Proteccion"}}</label>{{/if}}
+  <p class="ct-mensaje-nota">{{localize "CT.Conflicto.AyudaAccion"}}</p>
+</div>

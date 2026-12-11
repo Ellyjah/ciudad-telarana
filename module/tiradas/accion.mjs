@@ -39,9 +39,10 @@ function leerFormulario(form, actor, habilidad, fijado = {}) {
     trastornoId: f.trastorno || null,
     atencion: fijado.atencion ?? null, paciente: fijado.paciente?.uuid ?? null,
     apuesta: !!f.apuesta && actor.system.voluntad.valor != null,
-    condiciones: condicionesAccion({
+    condiciones: [...condicionesAccion({
       habilidad, virtud, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, trastorno: !!f.trastorno, ciencia: f.ciencia || null
-    })
+    }), ...(fijado.condiciones ?? [])], // CT-52: apoyo, entorpecimiento y Ventajista
+    conflicto: fijado.conflicto ?? null
   };
   opciones.objetivo = dadoObjetivo(opciones.apuesta ? [...opciones.condiciones, APUESTA] : opciones.condiciones);
   return opciones;
@@ -60,7 +61,8 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
     virtuoso: virtud?.clave === "virtuoso" && virtud.habilidadElegida === habilidad,
     trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name })),
     voluntad: actor.system.voluntad.valor,
-    dificultadFijada: fijado.dificultad ?? null,
+    dificultadFijada: fijado.dificultad ?? null, contraDefensa: fijado.contra === "defensa",
+    condicionesFijas: (fijado.condiciones ?? []).map((c) => `${game.i18n.localize(`CT.Tirada.Fuente.${c.fuente}`)}: ${game.i18n.localize(`CT.Tirada.Tipo.${c.tipo}`)}`),
     notaAtencion: fijado.atencion ? game.i18n.format(`CT.Atencion.${fijado.atencion}.Dialogo`, { nombre: fijado.paciente.name }) : null
   };
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, contexto);
@@ -92,7 +94,7 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
 }
 
 /** Tirada de una habilidad de la ficha de un PNJ (CT-41): puntuación final de la ficha, sin atributo ni apuesta. */
-export async function dialogoAccionPnj(actor, indice) {
+export async function dialogoAccionPnj(actor, indice, fijado = {}) {
   const CT = CONFIG.CT;
   const fila = actor.system.habilidades[indice];
   if (!fila) return null;
@@ -100,15 +102,17 @@ export async function dialogoAccionPnj(actor, indice) {
   const leer = (form) => {
     const f = new foundry.applications.ux.FormDataExtended(form).object;
     const dificultad = f.dificultad === "libre" ? f.dificultadLibre : Number(f.dificultad);
-    const condiciones = condicionesAccion({ habilidad: fila.clave, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, ciencia: f.ciencia || null });
+    const condiciones = [...condicionesAccion({ habilidad: fila.clave, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, ciencia: f.ciencia || null }), ...(fijado.condiciones ?? [])];
     return {
       habilidad: fila.clave, etiqueta, atributo: null, especialidad: "noHaceFalta", puntuacion: fila.puntuacion,
       dificultad: Number.isInteger(dificultad) ? dificultad : null, comparacion: comparacionAccion(f.contra),
-      condiciones, objetivo: dadoObjetivo(condiciones)
+      condiciones, objetivo: dadoObjetivo(condiciones), conflicto: fijado.conflicto ?? null
     };
   };
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, {
-    pnj: true, dificultades: CT.tablas.dificultad.filas
+    pnj: true, dificultades: CT.tablas.dificultad.filas,
+    dificultadFijada: fijado.dificultad ?? null, contraDefensa: fijado.contra === "defensa",
+    condicionesFijas: (fijado.condiciones ?? []).map((c) => `${game.i18n.localize(`CT.Tirada.Fuente.${c.fuente}`)}: ${game.i18n.localize(`CT.Tirada.Tipo.${c.tipo}`)}`)
   });
   const opciones = await DialogV2.prompt({
     window: { title: game.i18n.format("CT.Tirada.Titulo", { habilidad: etiqueta }), icon: "fa-solid fa-dice-d10" },
@@ -175,7 +179,8 @@ export async function tirarAccion(actor, opciones) {
     habilidad: opciones.habilidad, atributo: opciones.atributo,
     especialidad: ["noHaceFalta", "faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? null : opciones.especialidad,
     sinEspecialidad: ["faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? opciones.especialidad : null,
-    atencion: opciones.atencion ?? null, paciente: opciones.paciente ?? null
+    atencion: opciones.atencion ?? null, paciente: opciones.paciente ?? null,
+    conflicto: opciones.conflicto ?? null
   };
   const desglose = desgloseAccion(resultado);
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {

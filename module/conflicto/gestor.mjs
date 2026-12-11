@@ -1,0 +1,329 @@
+/**
+ * Ciudad Telaraña: gestor de conflicto (CT-52, pp. 93-98). El estado (CONTRATOS 6.6) vive en un Combat de Foundry,
+ * en flags["ciudad-telarana"].conflicto (D24). Solo lo escribe el cliente de la DJ activa; los jugadores tiran en su
+ * cliente y piden por socket que se registre su acción. Las reglas son las de rules/conflicto.mjs.
+ */
+import * as reglas from "../rules/conflicto.mjs";
+import { dadoObjetivo, resolver } from "../rules/dice.mjs";
+import { dadosCritico, formulaProgresion } from "../rules/impacto.mjs";
+import { dialogoAccion, dialogoAccionPnj, lanzar3d10 } from "../tiradas/accion.mjs";
+import { tirarImpacto } from "../tiradas/impacto.mjs";
+import { formulaImpacto } from "../tiradas/opciones.mjs";
+
+const { DialogV2 } = foundry.applications.api;
+const SISTEMA = "ciudad-telarana";
+const EVENTO = `system.${SISTEMA}`;
+const RUTA = "systems/ciudad-telarana/templates/conflicto";
+const ACCIONES_SOCKET = ["conflictoRegistrar", "conflictoError"];
+const render = (plantilla, datos) => foundry.applications.handlebars.renderTemplate(`${RUTA}/${plantilla}`, datos);
+const aviso = (clave, datos) => ui.notifications.warn(game.i18n.format(clave, datos ?? {}));
+
+export const estadoDe = (combat) => combat?.flags?.[SISTEMA]?.conflicto ?? null;
+/** Los UUID llevan puntos: en las flags se guardan como lista de pares, no como claves. */
+export const nombresDe = (combat) => Object.fromEntries(combat?.flags?.[SISTEMA]?.nombres ?? []);
+export const conflictoActivo = () => game.combats.find((c) => estadoDe(c) && !estadoDe(c).terminado) ?? null;
+
+/* -------------------------------------------- */
+/*  Datos de los participantes                  */
+/* -------------------------------------------- */
+
+const tieneVirtud = (actor, clave) => actor?.items.some((i) => i.type === "virtud" && !i.system.negativa && i.system.clave === clave);
+
+/** Vida, Voluntad y Físico de cada participante, para la incapacitación (D4: null no incapacita). */
+export function saludes(estado) {
+  const r = {};
+  for (const uuid of estado.bandos.flatMap((b) => b.participantes)) {
+    const a = fromUuidSync(uuid);
+    if (!a) continue;
+    r[uuid] = { vida: a.system.vida.valor, voluntad: a.system.voluntad.valor, fisico: a.type === "pj" ? a.system.atributos.fisico.valor : null };
+  }
+  return r;
+}
+
+const bandoDe = (estado, uuid) => estado.bandos.find((b) => b.participantes.includes(uuid));
+
+/** El participante al que le toca, como en rules/conflicto (primero de la iniciativa sin actuar ni incapacitar). */
+export function turnoActual(estado, salud = saludes(estado)) {
+  if (estado.terminado) return null;
+  const ronda = estado.rondas.at(-1);
+  const incapacitado = (s) => !!s && ((s.vida != null && s.vida <= CONFIG.CT.salud.vida.umbralInhabilitado) || (s.voluntad != null && s.voluntad <= CONFIG.CT.salud.trastornos.umbralVoluntad));
+  return ronda.iniciativa.find(({ actorUuid }) => !bandoDe(estado, actorUuid)?.eliminado && !incapacitado(salud[actorUuid])
+    && !ronda.acciones.some((a) => a.actorUuid === actorUuid))?.actorUuid ?? null;
+}
+
+/** Fuentes de las condiciones del motor («apoyar:uuid») con nombre traducible. */
+function condicionesDeConflicto(estado, actor) {
+  const c = reglas.condicionesAccion(estado, actor.uuid).map((x) => ({ fuente: x.fuente.startsWith("apoyar") ? "apoyo" : "entorpecido", tipo: x.tipo }));
+  if (tieneVirtud(actor, "ventajista") && reglas.esUltimaRondaPosible(estado)) c.push({ fuente: "ventajista", tipo: "ventaja" }); // D17
+  return c;
+}
+
+/* -------------------------------------------- */
+/*  Crear (DJ)                                  */
+/* -------------------------------------------- */
+
+export async function dialogoCrear() {
+  if (!game.user.isGM) return null;
+  const tokens = canvas.scene ? canvas.tokens.placeables.filter((t) => ["pj", "pnj"].includes(t.actor?.type)) : [];
+  if (!tokens.length) return aviso("CT.Conflicto.Error.SinTokens"), null;
+  const filas = tokens.map((t, n) => ({ n, nombre: t.name, bando: t.actor.type === "pj" ? "pj" : "rival" }));
+  const datos = await DialogV2.prompt({
+    window: { title: "CT.Conflicto.Nuevo", icon: "fa-solid fa-swords" },
+    classes: ["ct", "ct-dialogo-tirada", "ct-dialogo-conflicto"],
+    position: { width: 480 },
+    content: await render("crear.hbs", { filas }),
+    ok: { label: "CT.Conflicto.Empezar", callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object },
+    rejectClose: false
+  });
+  if (!datos) return null;
+  const elegidos = tokens.map((t, n) => ({ t, bando: datos[`bando.${n}`] })).filter((x) => x.bando);
+  const ids = ["pj", "rival", "tercero"].filter((id) => elegidos.some((x) => x.bando === id));
+  const bandos = ids.map((id) => ({ id, nombre: game.i18n.localize(`CT.Conflicto.Bando.${id}`), participantes: elegidos.filter((x) => x.bando === id).map((x) => x.t.actor.uuid) }));
+  const pnj = elegidos.filter((x) => x.t.actor.type === "pnj").map((x) => ({ tipoRival: x.t.actor.system.tipoRival, categoria: x.t.actor.system.categoria }));
+  let estado;
+  try {
+    estado = reglas.crear({ tipoRival: pnj.length ? pnj : "pj", bandos, objetivos: { principal: datos.principal, secundario: datos.secundario }, rondas: Number(datos.rondas) || undefined });
+  } catch (error) {
+    return aviso("CT.Conflicto.Error.Crear", { error: error.message }), null;
+  }
+  const nombres = elegidos.map((x) => [x.t.actor.uuid, x.t.name]);
+  const combat = await Combat.create({ scene: canvas.scene.id, active: true, flags: { [SISTEMA]: { conflicto: estado, nombres } } });
+  await combat.createEmbeddedDocuments("Combatant", elegidos.map((x) => ({ tokenId: x.t.id, sceneId: canvas.scene.id, actorId: x.t.actor.id })));
+  return combat;
+}
+
+/* -------------------------------------------- */
+/*  Iniciativa y cierre de ronda (DJ)           */
+/* -------------------------------------------- */
+
+/** Fusión normal: las listas se sustituyen enteras y el estado nunca pierde claves (recursive: false borraría los nombres). */
+const guardar = (combat, estado) => combat.update({ [`flags.${SISTEMA}.conflicto`]: estado });
+
+/** 1o3d10 + iniciativa de cada participante en pie (D14); Veloz da dado alto. Un mensaje con todas las tiradas. */
+export async function tirarIniciativa(combat) {
+  const estado = estadoDe(combat);
+  if (!game.user.isGM || !estado || estado.terminado || estado.rondas.at(-1).iniciativa.length) return null;
+  const salud = saludes(estado);
+  const lista = [];
+  const rolls = [];
+  for (const bando of estado.bandos.filter((b) => !b.eliminado)) {
+    for (const uuid of bando.participantes) {
+      const a = fromUuidSync(uuid);
+      const s = salud[uuid];
+      if (!a || (s && ((s.vida != null && s.vida <= 0) || (s.voluntad != null && s.voluntad <= 0)))) continue;
+      const condiciones = tieneVirtud(a, "veloz") ? [{ fuente: "veloz", tipo: "ventaja" }] : [];
+      const lanzado = await lanzar3d10(dadoObjetivo(condiciones));
+      rolls.push(...lanzado.rolls);
+      const { total } = resolver({ puntuacion: a.system.iniciativa ?? 0, dificultad: 0, condiciones }, lanzado.rng);
+      lista.push({ actorUuid: uuid, total });
+    }
+  }
+  const siguiente = reglas.iniciarRonda(estado, lista);
+  await guardar(combat, siguiente);
+  const nombres = nombresDe(combat);
+  const orden = siguiente.rondas.at(-1).iniciativa.map((e) => ({ nombre: nombres[e.actorUuid], total: e.total }));
+  for (const c of combat.combatants) {
+    const e = lista.find((x) => x.actorUuid === c.actor?.uuid);
+    if (e) await c.update({ initiative: e.total });
+  }
+  return ChatMessage.create({ content: await render("mensaje-iniciativa.hbs", { ronda: siguiente.ronda, orden }), rolls, sound: CONFIG.sounds.dice });
+}
+
+async function elegir(titulo, candidatos, nombres) {
+  const datos = await DialogV2.prompt({
+    window: { title: titulo },
+    classes: ["ct", "ct-dialogo-tirada"],
+    content: `<select name="id">${candidatos.map((id) => `<option value="${id}">${foundry.utils.escapeHTML(nombres[id] ?? id)}</option>`).join("")}</select>`,
+    ok: { label: "CT.HojaCrisalida.Confirmar", callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object },
+    rejectClose: false
+  });
+  return datos?.id ?? null;
+}
+
+/** Cierra la ronda (impacto por bando, D18, eliminación y desempates); la DJ resuelve los empates que el manual no aclara. */
+export async function cerrarRonda(combat) {
+  const estado = estadoDe(combat);
+  if (!game.user.isGM || !estado || estado.terminado) return null;
+  const salud = saludes(estado);
+  const opciones = { saludes: salud };
+  const bandos = Object.fromEntries(estado.bandos.map((b) => [b.id, b.nombre]));
+  let siguiente;
+  for (;;) {
+    try {
+      siguiente = reglas.cerrarRonda(estado, opciones);
+      break;
+    } catch (error) {
+      if (!error.candidatos) return aviso("CT.Conflicto.Error.Regla", { error: error.message }), null;
+      const id = await elegir(game.i18n.localize(error.clave), error.candidatos, bandos);
+      if (!id) return null;
+      opciones[error.clave === "CT.Avisos.EmpateEliminacion" ? "eliminarEmpatado" : "ganadorPrincipal"] = id;
+    }
+  }
+  siguiente = finalizar(siguiente, salud);
+  await guardar(combat, siguiente);
+  const cerrada = siguiente.rondas.find((r) => r.numero === estado.ronda);
+  return anunciar(combat, siguiente, cerrada);
+}
+
+/** comprobarFin; si todos los bandos caen a la vez, la DJ resuelve a mano (M-29): se deja como está. */
+function finalizar(estado, salud) {
+  try {
+    return reglas.comprobarFin(estado, salud);
+  } catch (error) {
+    aviso("CT.Avisos.ConflictoSinBandosEnPie");
+    return estado;
+  }
+}
+
+async function anunciar(combat, estado, ronda) {
+  const bandos = Object.fromEntries(estado.bandos.map((b) => [b.id, b.nombre]));
+  return ChatMessage.create({
+    content: await render("mensaje-ronda.hbs", {
+      ronda: ronda && { numero: ronda.numero, impactos: Object.entries(ronda.impactoPorBando).map(([id, total]) => ({ nombre: bandos[id], total })), ganador: bandos[ronda.ganador] ?? null },
+      terminado: estado.terminado, ganador: bandos[estado.ganador], secundario: bandos[estado.ganadorSecundario] ?? null,
+      objetivos: { principal: estado.objetivoPrincipal, secundario: estado.objetivoSecundario },
+      victorias: Object.entries(estado.victorias).map(([id, n]) => ({ nombre: bandos[id], n }))
+    })
+  });
+}
+
+/** Tras aplicar daño (o cualquier cambio de salud), la DJ comprueba si algún bando ha quedado fuera. */
+export async function revisarFin() {
+  if (!game.users.activeGM?.isSelf) return;
+  for (const combat of game.combats.filter((c) => estadoDe(c) && !estadoDe(c).terminado)) {
+    const estado = estadoDe(combat);
+    const siguiente = finalizar(estado, saludes(estado));
+    if (siguiente.terminado || JSON.stringify(siguiente.bandos) !== JSON.stringify(estado.bandos)) {
+      await guardar(combat, siguiente);
+      if (siguiente.terminado) await anunciar(combat, siguiente, null);
+    }
+  }
+}
+
+/** Sacrificio final (R-CO-11): la muerte voluntaria de un PJ gana la ronda. La DJ lo registra. */
+export async function registrarSacrificio(combat) {
+  const estado = estadoDe(combat);
+  if (!game.user.isGM || !estado || estado.terminado) return null;
+  const nombres = nombresDe(combat);
+  const pjs = estado.bandos.filter((b) => !b.eliminado).flatMap((b) => b.participantes).filter((u) => fromUuidSync(u)?.type === "pj");
+  const uuid = await elegir(game.i18n.localize("CT.Conflicto.Sacrificio"), pjs, nombres);
+  if (!uuid) return null;
+  try {
+    await guardar(combat, reglas.sacrificio(estado, bandoDe(estado, uuid).id, uuid));
+  } catch (error) {
+    return aviso("CT.Conflicto.Error.Regla", { error: error.message }), null;
+  }
+}
+
+/* -------------------------------------------- */
+/*  El turno (cliente de quien actúa)           */
+/* -------------------------------------------- */
+
+const accionesRonda = ["accion", "ataqueFisico", "ataqueMental", "apoyar", "entorpecer"];
+
+/** Elige la acción y la tira; con éxito tira el impacto (D2) y pide a la DJ que la registre. */
+export async function actuar(combat) {
+  const estado = estadoDe(combat);
+  const uuid = estado && turnoActual(estado);
+  const actor = uuid && fromUuidSync(uuid);
+  if (!actor || !(actor.isOwner || game.user.isGM)) return null;
+  const CT = CONFIG.CT;
+  const nombres = nombresDe(combat);
+  const bando = bandoDe(estado, uuid);
+  const ronda = estado.rondas.at(-1);
+  const otros = (mismo) => estado.bandos.filter((b) => !b.eliminado && (b.id === bando.id) === mismo).flatMap((b) => b.participantes).filter((u) => u !== uuid);
+  const habilidades = actor.type === "pj"
+    ? Object.entries(CT.habilidades).map(([clave, h]) => ({ valor: clave, etiqueta: game.i18n.localize(h.etiqueta) }))
+    : actor.system.habilidades.map((h, n) => ({ valor: String(n), etiqueta: `${h.clave ? game.i18n.localize(CT.habilidades[h.clave].etiqueta) : h.nombre} (${h.puntuacion})` }));
+  const usarArma = game.settings.get(SISTEMA, "dadoArmaConflicto");
+  const armas = usarArma ? actor.items.filter((i) => i.type === "arma").map((i) => ({ id: i.id, nombre: i.name })) : [];
+  const datos = await DialogV2.prompt({
+    window: { title: game.i18n.format("CT.Conflicto.Turno", { nombre: nombres[uuid] }), icon: "fa-solid fa-swords" },
+    classes: ["ct", "ct-dialogo-tirada", "ct-dialogo-conflicto"],
+    position: { width: 440 },
+    content: await render("accion.hbs", {
+      acciones: accionesRonda, habilidades, armas, esDJ: game.user.isGM,
+      rivales: otros(false).map((u) => ({ uuid: u, nombre: nombres[u] })),
+      aliados: otros(true).filter((u) => ronda.iniciativa.some((e) => e.actorUuid === u) && !ronda.acciones.some((a) => a.actorUuid === u)).map((u) => ({ uuid: u, nombre: nombres[u] }))
+    }),
+    ok: { label: "CT.Conflicto.Actuar", callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object },
+    rejectClose: false
+  });
+  if (!datos) return null;
+  const tipoAccion = datos.tipoAccion;
+  const objetivo = tipoAccion === "apoyar" ? datos.aliado : ["ataqueFisico", "ataqueMental", "entorpecer"].includes(tipoAccion) ? datos.rival : null;
+  if (["apoyar", "ataqueFisico", "ataqueMental", "entorpecer"].includes(tipoAccion) && !objetivo) return aviso("CT.Conflicto.Error.SinObjetivo"), null;
+  const pedir = (extra = {}) => solicitar({ combatId: combat.id, actorUuid: uuid, ronda: estado.ronda, tipoAccion, objetivo, ...extra });
+  if (tipoAccion === "apoyar") return pedir();
+
+  // Tirada: contra la defensa del blanco en los ataques (D2, D20); en el resto, la dificultad que diga la DJ
+  const blanco = objetivo && fromUuidSync(objetivo);
+  const defensa = tipoAccion === "ataqueFisico" ? blanco?.system.defensaFisica : tipoAccion === "ataqueMental" ? blanco?.system.defensaMental : null;
+  const fijado = { condiciones: condicionesDeConflicto(estado, actor), conflicto: { combatId: combat.id, ronda: estado.ronda, tipoAccion }, ...(defensa != null ? { dificultad: defensa, contra: "defensa" } : {}) };
+  const mensaje = actor.type === "pj" ? await dialogoAccion(actor, datos.habilidad, fijado) : await dialogoAccionPnj(actor, Number(datos.habilidad), fijado);
+  if (!mensaje) return null;
+  const resultado = mensaje.flags[SISTEMA].tirada.resultado;
+  if (!resultado.exito || tipoAccion === "entorpecer") return pedir({ mensajeId: mensaje.id });
+
+  // Impacto (D2): una sola tirada; progresión para PJ y humanos, ficha para las criaturas; +1d6 por cada 10 de margen
+  const arma = datos.arma && tipoAccion === "ataqueFisico" ? actor.items.get(datos.arma) : null;
+  const humano = actor.type === "pj" || (actor.system.tipoRival ?? CT.categoriasPnj[actor.system.categoria].tipoRival) === "humanos";
+  const formula = arma ? arma.system.formula ?? CT.tablas.armas.filas.find((f) => f.clave === arma.system.categoria)?.formula
+    : humano || !actor.system.impactoAtaque ? formulaProgresion(resultado.puntuacion) : actor.system.impactoAtaque;
+  const calculada = formula ? formulaImpacto({ formula, proteccion: !!datos.proteccion }) : { error: "FormulaInvalida" };
+  if (calculada.error) return aviso(`CT.Impacto.Error.${calculada.error}`), pedir({ mensajeId: mensaje.id });
+  const impacto = await tirarImpacto({ actor, mensajeAccion: mensaje, ...calculada, extra: dadosCritico(resultado.margen) });
+  return pedir({ mensajeId: mensaje.id, impactoId: impacto?.id ?? null });
+}
+
+/* -------------------------------------------- */
+/*  Socket: registro por la DJ                  */
+/* -------------------------------------------- */
+
+function solicitar(datos) {
+  const dj = game.users.activeGM;
+  if (!dj) return aviso("CT.Danio.SinDJ"), null;
+  if (dj.isSelf) return registrar(datos, game.user.id);
+  game.socket.emit(EVENTO, { accion: "conflictoRegistrar", datos }, { recipients: [dj.id] });
+  return null;
+}
+
+export function alRecibirConflicto(mensaje, remitenteId) {
+  if (!ACCIONES_SOCKET.includes(mensaje?.accion)) return false;
+  if (mensaje.accion === "conflictoError") aviso("CT.Conflicto.Error.Regla", { error: mensaje.datos?.error ?? "" });
+  else if (game.users.activeGM?.isSelf) registrar(mensaje.datos, remitenteId);
+  return true;
+}
+
+/** Cliente de la DJ: comprueba quién pide, toma la tirada y el impacto de los mensajes (no del socket) y registra la acción. */
+async function registrar(datos, usuarioId) {
+  const usuario = game.users.get(usuarioId);
+  const combat = game.combats.get(datos?.combatId);
+  const estado = estadoDe(combat);
+  const actor = fromUuidSync(datos?.actorUuid ?? "");
+  const fallo = (error) => {
+    if (usuarioId === game.user.id) return aviso("CT.Conflicto.Error.Regla", { error });
+    game.socket.emit(EVENTO, { accion: "conflictoError", datos: { error } }, { recipients: [usuarioId] });
+  };
+  if (!usuario || !estado || !actor || !(usuario.isGM || actor.testUserPermission(usuario, "OWNER"))) return fallo("permiso");
+  if (datos.ronda !== estado.ronda) return fallo("ronda");
+  const propio = (id) => { const m = game.messages.get(id ?? ""); return m && m.author?.id === usuarioId ? m : null; };
+  const tirada = datos.mensajeId ? propio(datos.mensajeId)?.flags[SISTEMA]?.tirada : null;
+  if (datos.tipoAccion !== "apoyar" && (tirada?.tipo !== "accion" || tirada.actorUuid !== datos.actorUuid || tirada.contexto?.conflicto?.combatId !== combat.id)) return fallo("tirada");
+  const impacto = datos.impactoId ? propio(datos.impactoId)?.flags[SISTEMA]?.tirada : null;
+  if (impacto && impacto.accionId !== datos.mensajeId) return fallo("impacto");
+  const r = tirada?.resultado;
+  const salud = saludes(estado);
+  try {
+    let siguiente = reglas.registrarAccion(estado, {
+      actorUuid: datos.actorUuid, bando: bandoDe(estado, datos.actorUuid)?.id, tipoAccion: datos.tipoAccion, objetivo: datos.objetivo ?? null,
+      resultadoTirada: r ? { exito: r.exito, critico: r.critico, pifia: r.pifia, total: r.total, margen: r.margen, puntuacion: r.puntuacion } : null,
+      impacto: impacto?.resultado.total ?? 0
+    }, salud);
+    siguiente = finalizar(siguiente, salud);
+    await guardar(combat, siguiente);
+    if (siguiente.terminado) await anunciar(combat, siguiente, null);
+  } catch (error) {
+    return fallo(error.message);
+  }
+}

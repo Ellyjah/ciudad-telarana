@@ -13,6 +13,8 @@ import { CTItemSheet, TIPOS_ITEM_CT } from "./sheets/item-sheet.mjs";
 import { GeneradorPj } from "./generador/generador.mjs";
 import { activarSocketGenerador, puedeUsarGenerador, registrarAjustesGenerador } from "./generador/acceso.mjs";
 import { alPintarMensaje } from "./tiradas/accion.mjs";
+import { conflictoActivo, dialogoCrear, estadoDe, revisarFin } from "./conflicto/gestor.mjs";
+import { VentanaConflicto } from "./conflicto/ventana.mjs";
 
 Hooks.once("init", () => {
   CONFIG.CT = CT;
@@ -32,6 +34,10 @@ Hooks.once("init", () => {
     name: "CT.Ajustes.MaximoHabilidad.Nombre", hint: "CT.Ajustes.MaximoHabilidad.Pista",
     scope: "world", config: true, type: String, default: "nivel", requiresReload: true,
     choices: { nivel: "CT.Ajustes.MaximoHabilidad.nivel", puntuacion: "CT.Ajustes.MaximoHabilidad.puntuacion" }
+  });
+  game.settings.register("ciudad-telarana", "dadoArmaConflicto", { // D2: desactivado por defecto
+    name: "CT.Ajustes.DadoArmaConflicto.Nombre", hint: "CT.Ajustes.DadoArmaConflicto.Pista",
+    scope: "world", config: true, type: Boolean, default: false
   });
   game.settings.register("ciudad-telarana", "modoHorror", {
     name: "CT.Ajustes.ModoHorror.Nombre", hint: "CT.Ajustes.ModoHorror.Pista",
@@ -56,6 +62,29 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", activarSocketGenerador);
 Hooks.on("renderChatMessageHTML", alPintarMensaje);
+
+/* CT-52: gestor de conflicto (D24). Botones en el registro de combates, ventana y comprobación tras el daño. */
+Hooks.on("renderCombatTracker", (app, html) => {
+  if (html.querySelector(".ct-conflicto-tracker")) return;
+  const caja = document.createElement("div");
+  caja.className = "ct ct-conflicto-tracker";
+  const boton = (etiqueta, accion) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<i class="fa-solid fa-swords"></i> ${game.i18n.localize(etiqueta)}`;
+    b.addEventListener("click", accion);
+    caja.append(b);
+  };
+  const activo = conflictoActivo() ?? game.combats.find((c) => estadoDe(c));
+  if (activo) boton("CT.Conflicto.Abrir", () => VentanaConflicto.abrir(activo));
+  if (game.user.isGM) boton("CT.Conflicto.Nuevo", async () => { const c = await dialogoCrear(); if (c) VentanaConflicto.abrir(c); });
+  if (caja.children.length) html.prepend(caja);
+});
+Hooks.on("createCombat", (combat) => { if (estadoDe(combat)) VentanaConflicto.abrir(combat); });
+Hooks.on("updateCombat", () => VentanaConflicto.refrescar());
+Hooks.on("deleteCombat", () => VentanaConflicto.refrescar());
+Hooks.on("updateActor", () => VentanaConflicto.refrescar());
+Hooks.on("ciudadTelarana.danioAplicado", revisarFin);
 
 /** Los PJ nacen con el token enlazado: el daño aplicado a su token va a la hoja (CT-34). Se respeta un valor explícito. */
 Hooks.on("preCreateActor", (actor, datos) => {

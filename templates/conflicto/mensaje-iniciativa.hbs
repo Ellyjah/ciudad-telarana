@@ -1,0 +1,4 @@
+<div class="ct ct-mensaje-tirada">
+  <header class="ct-mensaje-titulo"><i class="fa-solid fa-bolt"></i> {{localize "CT.Conflicto.IniciativaRonda" ronda=ronda}}</header>
+  <ol>{{#each orden as |e|}}<li>{{e.nombre}}: <strong>{{e.total}}</strong></li>{{/each}}</ol>
+</div>

@@ -1,0 +1,37 @@
+<div class="ct-conflicto-cuerpo">
+  <p class="ct-conflicto-cabecera"><strong>{{localize tipoRival}}</strong> · {{localize "CT.Conflicto.Ronda" ronda=estado.ronda previstas=estado.rondasPrevistas}}</p>
+  {{#if estado.objetivoPrincipal}}<p>{{localize "CT.Conflicto.Principal"}}: {{estado.objetivoPrincipal}}</p>{{/if}}
+  {{#if estado.objetivoSecundario}}<p>{{localize "CT.Conflicto.Secundario"}}: {{estado.objetivoSecundario}}</p>{{/if}}
+  <div class="ct-conflicto-bandos">
+    {{#each bandos as |b|}}
+    <section class="ct-conflicto-bando{{#if b.eliminado}} ct-eliminado{{/if}}" data-bando="{{b.id}}">
+      <h3 class="ct-titulo">{{b.nombre}} · {{localize "CT.Conflicto.Victorias" n=b.victorias}}</h3>
+      <ul>{{#each b.participantes as |p|}}<li{{#if p.caido}} class="ct-caido"{{/if}}>{{p.nombre}}{{#if p.caido}} ({{localize "CT.Conflicto.Caido"}}){{/if}}</li>{{/each}}</ul>
+    </section>
+    {{/each}}
+  </div>
+  {{#if estado.terminado}}
+  <p class="ct-conflicto-fin"><strong>{{localize "CT.Conflicto.Gana" bando=ganador}}</strong>{{#if secundario}} · {{localize "CT.Conflicto.GanaSecundario" bando=secundario}}{{/if}}</p>
+  {{else}}
+  <h3 class="ct-titulo">{{localize "CT.Conflicto.Iniciativa"}}</h3>
+  {{#if sinIniciativa}}<p>{{localize "CT.Conflicto.SinIniciativa"}}</p>{{/if}}
+  <ol class="ct-conflicto-orden">
+    {{#each iniciativa as |e|}}<li class="{{#if e.turno}}ct-turno{{/if}}{{#if e.actuado}} ct-actuado{{/if}}{{#if e.caido}} ct-caido{{/if}}" data-turno="{{e.turno}}">{{e.nombre}} ({{e.total}}){{#if e.actuado}} ✓{{/if}}</li>{{/each}}
+  </ol>
+  {{#if acciones.length}}
+  <ul class="ct-conflicto-acciones">
+    {{#each acciones as |a|}}<li>{{a.nombre}}: {{localize a.tipo}}{{#if a.objetivo}} → {{a.objetivo}}{{/if}} · {{localize "CT.Conflicto.Impacto"}} {{a.impacto}}</li>{{/each}}
+  </ul>
+  {{/if}}
+  <p class="ct-conflicto-impacto">{{#each impactoRonda as |i|}}<span>{{i.nombre}}: <strong>{{i.total}}</strong></span> {{/each}}</p>
+  <div class="ct-conflicto-botones">
+    {{#if turno}}{{#if puedeActuar}}<button type="button" data-action="actuar"><i class="fa-solid fa-dice-d10"></i> {{localize "CT.Conflicto.ActuaTurno" nombre=turno}}</button>{{else}}<p>{{localize "CT.Conflicto.LeToca" nombre=turno}}</p>{{/if}}{{/if}}
+    {{#if esDJ}}
+    {{#if sinIniciativa}}<button type="button" data-action="iniciativa"><i class="fa-solid fa-bolt"></i> {{localize "CT.Conflicto.TirarIniciativa"}}</button>{{/if}}
+    {{#if puedeCerrar}}<button type="button" data-action="cerrarRonda"><i class="fa-solid fa-flag-checkered"></i> {{localize "CT.Conflicto.CerrarRonda"}}</button>{{/if}}
+    <button type="button" data-action="sacrificio"><i class="fa-solid fa-skull"></i> {{localize "CT.Conflicto.Sacrificio"}}</button>
+    {{/if}}
+  </div>
+  {{/if}}
+  {{#if esDJ}}<button type="button" data-action="terminar" class="ct-conflicto-terminar"><i class="fa-solid fa-xmark"></i> {{localize "CT.Conflicto.Terminar"}}</button>{{/if}}
+</div>

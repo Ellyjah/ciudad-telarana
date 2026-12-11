@@ -968,3 +968,12 @@
   align-self: start;
   object-fit: contain;
 }
+
+/* CT-52: gestor de conflicto */
+.ct-conflicto .ct-conflicto-bandos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.ct-conflicto .ct-eliminado, .ct-conflicto .ct-caido { opacity: 0.5; text-decoration: line-through; }
+.ct-conflicto .ct-turno { font-weight: bold; }
+.ct-conflicto .ct-conflicto-botones { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.ct-conflicto .ct-conflicto-impacto span { margin-right: 12px; }
+.ct-conflicto-tracker { display: flex; gap: 4px; padding: 4px; }
+.ct-conflicto .ct-conflicto-bando h3 { font-size: 1.1em; }
