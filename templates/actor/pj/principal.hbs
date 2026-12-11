@@ -1,4 +1,9 @@
 <section class="tab ct-pestana {{tab.cssClass}}" data-group="primary" data-tab="principal">
+  {{#if avisos.length}}
+  <ul class="ct-avisos">
+    {{#each avisos as |a|}}<li><i class="fa-solid fa-triangle-exclamation"></i> {{a}}</li>{{/each}}
+  </ul>
+  {{/if}}
   <h3 class="ct-titulo">{{localize "CT.Hoja.Atributos"}}</h3>
   <div class="ct-atributos">
     {{#each atributos as |a|}}
@@ -23,5 +28,57 @@
       <span class="ct-separador">/</span>
       <span class="ct-maximo" data-tooltip="{{localize "CT.Hoja.MaximoCalculado"}}">{{#if (eq voluntadMax null)}}—{{else}}{{voluntadMax}}{{/if}}</span>
     </div>
+    {{#if estadoVida}}<div class="ct-estado-vida">{{localize estadoVida}}</div>{{/if}}
   </div>
+
+  <div class="ct-derivados">
+    {{#each derivados as |d|}}
+    <div class="ct-derivado">
+      <span class="ct-derivado-nombre">{{localize (concat "CT.Hoja.Derivado." d.clave)}}</span>
+      <span class="ct-derivado-valor">{{#if (eq d.valor null)}}—{{else}}{{d.valor}}{{/if}}</span>
+    </div>
+    {{/each}}
+  </div>
+
+  <h3 class="ct-titulo">{{localize "CT.Hoja.VirtudYTrastornos"}}</h3>
+  <ul class="ct-lista-items">
+    {{#if virtud}}
+    <li class="ct-item-fila" data-item-id="{{virtud.id}}">
+      <img src="{{virtud.img}}" alt="">
+      <a data-action="abrirItem">{{nombreVirtud}}</a>
+      <span class="ct-item-nota">{{localize "TYPES.Item.virtud"}}</span>
+      {{#if editable}}<a data-action="borrarItem" data-tooltip="{{localize "CT.Hoja.Quitar"}}"><i class="fa-solid fa-trash"></i></a>{{/if}}
+    </li>
+    {{/if}}
+    {{#each trastornos as |t|}}
+    <li class="ct-item-fila ct-trastorno" data-item-id="{{t.id}}">
+      <img src="{{t.img}}" alt="">
+      <a data-action="abrirItem">{{t.name}}</a>
+      <span class="ct-item-nota">{{localize "CT.Hoja.Trastorno"}}{{#if t.system.usadaSesion}} · {{localize "CT.Hoja.UsadoSesion"}}{{/if}}</span>
+      {{#if @root.editable}}<a data-action="borrarItem" data-tooltip="{{localize "CT.Hoja.Quitar"}}"><i class="fa-solid fa-trash"></i></a>{{/if}}
+    </li>
+    {{/each}}
+  </ul>
+  {{#if editable}}
+  <div class="ct-botones">
+    {{#unless virtud}}<button type="button" data-action="crearVirtud" data-negativa="false"><i class="fa-solid fa-plus"></i> {{localize "CT.Hoja.NuevaVirtud"}}</button>{{/unless}}
+    <button type="button" data-action="crearVirtud" data-negativa="true"><i class="fa-solid fa-plus"></i> {{localize "CT.Hoja.NuevoTrastorno"}}</button>
+  </div>
+  {{/if}}
+
+  <div class="ct-fila ct-contadores">
+    <label class="ct-campo">
+      <span>{{localize "CT.Hoja.VecesVoluntadCero"}}</span>
+      <input type="number" name="system.trastornos.veces" value="{{system.trastornos.veces}}" min="0" max="3" step="1"
+        {{#unless esDJ}}readonly{{/unless}} data-tooltip="{{localize "CT.Hoja.VecesVoluntadCeroPista"}}">
+    </label>
+    <label class="ct-campo">
+      <span>{{localize "CT.Hoja.Experiencia"}}</span>
+      <input type="number" name="system.experiencia" value="{{system.experiencia}}" min="0" step="1"
+        {{#unless esDJ}}readonly{{/unless}} data-tooltip="{{localize "CT.Hoja.ExperienciaPista"}}">
+    </label>
+  </div>
+  {{#if system.trastornos.perdido}}
+  <p class="ct-perdido"><i class="fa-solid fa-skull"></i> {{localize "CT.Hoja.Perdido"}}</p>
+  {{/if}}
 </section>

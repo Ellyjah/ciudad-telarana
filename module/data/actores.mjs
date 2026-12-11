@@ -1,10 +1,18 @@
 /**
  * Ciudad Telaraña: modelos de datos de los actores pj, pnj y crisalida (CT-15, CONTRATOS 4).
- * Solo se guardan los datos de base: los derivados los calcula personaje.mjs (CT-16).
+ * Solo se guardan los datos de base: los derivados los calcula personaje.mjs (CT-16) en prepareDerivedData (CT-23).
  */
 import { ATRIBUTOS, HABILIDADES, PODERES, RECUPERACIONES, CATEGORIAS_PNJ, TIPOS_RIVAL, FORMAS } from "./claves.mjs";
 import { entero, enteroNulo, clave, claveNula, formulaNula, texto } from "./campos.mjs";
 import { CT } from "../config.mjs";
+import { derivados } from "../rules/personaje.mjs";
+import { cruzaCero, trasCruzarCero } from "../rules/salud.mjs";
+
+/** Ajustes de mundo que usa personaje.derivados (CONTRATOS 3). Antes de registrarse, los valores por defecto. */
+function ajustesPersonaje() {
+  const leer = (clave) => game.settings?.settings.has(`ciudad-telarana.${clave}`) ? game.settings.get("ciudad-telarana", clave) : undefined;
+  return { especialidadesCienciaTorcida: leer("especialidadesCienciaTorcida"), maximoHabilidad: leer("maximoHabilidad") };
+}
 
 const { SchemaField, StringField, BooleanField, HTMLField, ArrayField, SetField, DocumentUUIDField, FilePathField } = foundry.data.fields;
 
@@ -46,6 +54,40 @@ export class PjData extends foundry.abstract.TypeDataModel {
       experiencia: entero(0, { min: 0 }),
       sesion: new SchemaField({ ultimaTerapia: enteroNulo() })
     };
+  }
+
+  /** Derivados (CONTRATOS 4.1): no se guardan; se recalculan al cambiar atributos, habilidades o virtudes. */
+  prepareDerivedData() {
+    const virtudes = this.parent.items.filter((i) => i.type === "virtud").map((i) => ({ clave: i.system.clave, negativa: i.system.negativa }));
+    const d = derivados(this, virtudes, ajustesPersonaje());
+    for (const [clave, { puntuacion }] of Object.entries(d.habilidades)) this.habilidades[clave].puntuacion = puntuacion;
+    this.vida.max = d.vida.max;
+    this.voluntad.max = d.voluntad.max;
+    this.defensaFisica = d.defensaFisica;
+    this.defensaMental = d.defensaMental;
+    this.iniciativa = d.iniciativa;
+    this.estadoVida = d.estadoVida;
+    this.especialidadesPermitidas = d.especialidadesPermitidas;
+    this.avisos = d.avisos;
+  }
+
+  /** D7: el contador de trastornos sube solo cuando la Voluntad pasa de más de 0 a 0 o menos. */
+  async _preUpdate(changes, options, user) {
+    if ((await super._preUpdate(changes, options, user)) === false) return false;
+    const despues = foundry.utils.getProperty(changes, "system.voluntad.valor");
+    if (despues === undefined || !cruzaCero(this._source.voluntad.valor, despues)) return;
+    const resultado = trasCruzarCero(this._source.trastornos.veces);
+    foundry.utils.setProperty(changes, "system.trastornos.veces", resultado.veces);
+    if (resultado.perdido) foundry.utils.setProperty(changes, "system.trastornos.perdido", true);
+    options.ctCruceVoluntad = resultado;
+  }
+
+  _onUpdate(changed, options, userId) {
+    super._onUpdate(changed, options, userId);
+    const cruce = options.ctCruceVoluntad;
+    if (!cruce || !(game.user.isGM || userId === game.user.id)) return;
+    const clave = cruce.perdido ? "CT.Avisos.PjPerdida" : "CT.Avisos.CruceVoluntad";
+    ui.notifications.warn(game.i18n.format(clave, { nombre: this.parent.name, veces: cruce.veces }));
   }
 }
 

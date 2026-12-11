@@ -152,7 +152,7 @@
 /* CT-22: habilidades */
 .ct-hoja .ct-habilidad {
   display: grid;
-  grid-template-columns: 1fr 9em 4em 3em;
+  grid-template-columns: 1fr 9em 4em 3em 2em;
   align-items: center;
   gap: 4px 8px;
   padding: 4px 0;
@@ -280,4 +280,88 @@
 .ct-hoja-item .ct-item-enlace {
   align-self: start;
   margin-top: 4px;
+}
+
+/* CT-23: derivados, virtud y trastornos, contadores y avisos */
+.ct-hoja .ct-avisos {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 6px 8px;
+  border: 1px solid var(--ct-acento);
+  border-radius: 3px;
+  background: var(--ct-fondo-panel);
+}
+.ct-hoja .ct-derivados {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+.ct-hoja .ct-derivado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px;
+  background: var(--ct-fondo-panel);
+  border-radius: 3px;
+}
+.ct-hoja .ct-derivado-nombre {
+  font-size: 0.85em;
+  color: var(--ct-texto-suave);
+}
+.ct-hoja .ct-derivado-valor {
+  font-size: 1.4em;
+  font-weight: 700;
+  color: var(--ct-acento);
+}
+.ct-hoja .ct-estado-vida,
+.ct-hoja .ct-perdido {
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: var(--ct-pifia-fondo); /* par con contraste comprobado en la paleta */
+  color: var(--ct-pifia-texto);
+}
+.ct-hoja .ct-lista-items {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.ct-hoja .ct-item-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--ct-filete);
+}
+.ct-hoja .ct-item-fila img {
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: var(--ct-musgo);
+}
+.ct-hoja .ct-item-fila > a[data-action="abrirItem"] {
+  flex: 1;
+  font-weight: 600;
+}
+.ct-hoja .ct-item-nota {
+  font-size: 0.85em;
+  color: var(--ct-texto-suave);
+}
+.ct-hoja .ct-botones {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ct-hoja .ct-contadores input[readonly] {
+  opacity: 0.8;
+}
+.ct-hoja .ct-subir button {
+  width: 2em;
+  height: 2em;
+  padding: 0;
+}
+.ct-hoja .ct-permitidas {
+  font-size: 0.85em;
+  color: var(--ct-texto-suave);
 }

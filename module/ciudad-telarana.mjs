@@ -1,6 +1,6 @@
 /**
  * Ciudad Telaraña: punto de entrada del sistema.
- * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42).
+ * Publica la configuración (CT-11), registra los modelos de datos y el documento Item (CT-15) la hoja del PJ (CT-21) y las de ítem (CT-42); ajustes de mundo (CT-23).
  */
 import { CT } from "./config.mjs";
 import { PjData, PnjData, CrisalidaData } from "./data/actores.mjs";
@@ -17,6 +17,17 @@ Hooks.once("init", () => {
     poder: PoderData, ritual: RitualData, nudo: NudoData
   });
   CONFIG.Item.documentClass = CTItem;
+  // Ajustes de mundo de las decisiones abiertas 2 y 3 (CONTRATOS 3); los demás llegan con sus etapas.
+  game.settings.register("ciudad-telarana", "especialidadesCienciaTorcida", {
+    name: "CT.Ajustes.EspecialidadesCienciaTorcida.Nombre", hint: "CT.Ajustes.EspecialidadesCienciaTorcida.Pista",
+    scope: "world", config: true, type: String, default: CT.cienciaTorcida.ajustePorDefecto, requiresReload: true,
+    choices: { cadaTres: "CT.Ajustes.EspecialidadesCienciaTorcida.cadaTres", general: "CT.Ajustes.EspecialidadesCienciaTorcida.general" }
+  });
+  game.settings.register("ciudad-telarana", "maximoHabilidad", {
+    name: "CT.Ajustes.MaximoHabilidad.Nombre", hint: "CT.Ajustes.MaximoHabilidad.Pista",
+    scope: "world", config: true, type: String, default: "nivel", requiresReload: true,
+    choices: { nivel: "CT.Ajustes.MaximoHabilidad.nivel", puntuacion: "CT.Ajustes.MaximoHabilidad.puntuacion" }
+  });
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PjSheet, {
     types: ["pj"], makeDefault: true, label: "CT.Hoja.Pj"
   });

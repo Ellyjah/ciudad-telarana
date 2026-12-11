@@ -5,6 +5,7 @@
       <span>{{localize "CT.Hoja.Atributo"}}</span>
       <span>{{localize "CT.Hoja.Nivel"}}</span>
       <span>{{localize "CT.Hoja.Total"}}</span>
+      <span></span>
     </div>
     {{#each habilidades as |h|}}
     <div class="ct-habilidad" data-habilidad="{{h.clave}}">
@@ -17,8 +18,11 @@
       </select>
       <input type="number" name="system.habilidades.{{h.clave}}.nivel" value="{{h.nivel}}" min="0" max="10" step="1">
       <span class="ct-total" data-tooltip="{{localize "CT.Hoja.TotalCalculado"}}">{{#if (eq h.total null)}}—{{else}}{{h.total}}{{/if}}</span>
+      <span class="ct-subir">{{#if @root.editable}}<button type="button" data-action="subirHabilidad" data-clave="{{h.clave}}" {{#unless h.puedeSubir}}disabled{{/unless}}
+        data-tooltip="{{localize h.motivoSubir coste=h.coste}}" aria-label="{{localize "CT.Hoja.SubirHabilidad"}}"><i class="fa-solid fa-arrow-up"></i></button>{{/if}}</span>
       {{#if h.conEspecialidades}}
       <div class="ct-especialidades">
+        <span class="ct-permitidas" data-tooltip="{{localize "CT.Hoja.EspecialidadesPermitidas"}}">{{h.especialidades.length}}/{{h.permitidas}}</span>
         {{#each h.especialidades as |e|}}
         <span class="ct-especialidad">{{e.etiqueta}}{{#if @root.editable}}<a data-action="quitarEspecialidad" data-clave="{{h.clave}}" data-indice="{{e.indice}}" data-tooltip="{{localize "CT.Hoja.Quitar"}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</span>
         {{/each}}

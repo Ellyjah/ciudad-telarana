@@ -32,7 +32,9 @@
       "CantidadNivelReparto": "Hay {total} habilidades con nivel {nivel}. El reparto requiere {esperado}.",
       "EmpateEliminacion": "Elige qué bando sale del conflicto entre los empatados a menor impacto.",
       "EmpateVictoria": "Varios bandos cumplen la condición de victoria. Elige quién consigue el objetivo principal.",
-      "ConflictoSinBandosEnPie": "Todos los bandos están incapacitados. La DJ debe resolver el conflicto."
+      "ConflictoSinBandosEnPie": "Todos los bandos están incapacitados. La DJ debe resolver el conflicto.",
+      "CruceVoluntad": "{nombre} ha llegado a 0 de Voluntad (vez {veces} de 3): la DJ le asigna un trastorno.",
+      "PjPerdida": "{nombre} ha llegado a 0 de Voluntad por tercera vez: pasa a la DJ al empezar la sesión siguiente."
     },
     "Atributo": {
       "fisico": "Físico",
@@ -290,7 +292,30 @@
       "Especialidades": "Especialidades",
       "NuevaEspecialidad": "Añadir especialidad",
       "NuevoPoder": "Añadir poder",
-      "Quitar": "Quitar"
+      "Quitar": "Quitar",
+      "Derivado": {
+        "defensaFisica": "Defensa física",
+        "defensaMental": "Defensa mental",
+        "iniciativa": "Iniciativa"
+      },
+      "EstadoVida": {
+        "inhabilitado": "Inhabilitada",
+        "muerto": "Muerta"
+      },
+      "VirtudYTrastornos": "Virtud y trastornos",
+      "NuevaVirtud": "Nueva virtud",
+      "NuevoTrastorno": "Nuevo trastorno",
+      "Trastorno": "Trastorno",
+      "UsadoSesion": "usado esta sesión",
+      "VecesVoluntadCero": "Veces con la Voluntad a 0",
+      "VecesVoluntadCeroPista": "Sube solo al llegar a 0 de Voluntad y no baja al borrar un trastorno. Solo lo cambia la DJ.",
+      "Experiencia": "Experiencia",
+      "ExperienciaPista": "La concede la DJ (de 1 a 3 puntos por hora de juego, p. 102).",
+      "Perdido": "Ha llegado a 0 de Voluntad por tercera vez: pasa a la DJ al empezar la sesión siguiente.",
+      "SubirHabilidad": "Subir un nivel ({coste} de experiencia)",
+      "EnLimite": "Ya está en el límite de 10",
+      "ConfirmarSubida": "¿Subir {habilidad} a nivel {nivel} por {coste} puntos de experiencia?",
+      "EspecialidadesPermitidas": "Especialidades anotadas / permitidas por el nivel"
     },
     "HojaItem": {
       "EtiquetaHoja": "Ciudad Telaraña · Hoja de ítem",
@@ -341,6 +366,20 @@
         "personal": "Personal",
         "comun": "Común",
         "reflejo": "Reflejo"
+      }
+    },
+    "Ajustes": {
+      "EspecialidadesCienciaTorcida": {
+        "Nombre": "Especialidades de Ciencia Torcida",
+        "Pista": "La p. 68 da especialidades a los niveles 1, 4 y 8; la p. 113, una con el primer punto y otra por cada 3 puntos (DUDAS-MANUAL M-10).",
+        "cadaTres": "Una más por cada 3 puntos (p. 113)",
+        "general": "Niveles 1, 4 y 8, como las demás (p. 68)"
+      },
+      "MaximoHabilidad": {
+        "Nombre": "Límite de 10 en las habilidades",
+        "Pista": "La p. 102 no aclara si el máximo de 10 se aplica al nivel o a la puntuación total (DUDAS-MANUAL M-11).",
+        "nivel": "Al nivel de la habilidad",
+        "puntuacion": "A la puntuación (atributo + nivel)"
       }
     }
   }
