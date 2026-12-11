@@ -20,6 +20,7 @@ Este repositorio contiene solo el código del sistema. No incluye el manual, sus
 | `system.json` | Manifiesto del sistema |
 | `module/ciudad-telarana.mjs` | Punto de entrada |
 | `module/config.mjs` | Tablas y números del manual, cada uno con su página |
+| `module/generador/` | Generador de personajes: datos y validación sin Foundry (`datos.mjs`) y ventana de pasos (`generador.mjs`) |
 | `module/rules/` | Reglas puras sin Foundry: `dice.mjs`, `impacto.mjs`, `salud.mjs`, `personaje.mjs`, `conflicto.mjs` y `nudos.mjs` |
 | `tests/` | Pruebas de `config.mjs` y de las reglas: `npm test` (Node 24, sin dependencias) |
 | `module/data/` | Claves del contrato (`claves.mjs`) y modelos de datos de actores e ítems |
