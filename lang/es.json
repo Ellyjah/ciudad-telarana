@@ -20,7 +20,19 @@
     "Avisos": {
       "TipoNoPermitido": "Un actor de tipo «{actor}» no puede tener ítems de tipo «{item}».",
       "SoloUnaVirtud": "Un PJ solo puede tener una virtud. Los trastornos (virtudes negativas) no cuentan.",
-      "PoderSinVidente": "Este PJ no tiene la virtud Vidente: sin ella no puede usar poderes de Ciencia Torcida."
+      "PoderSinVidente": "Este PJ no tiene la virtud Vidente: sin ella no puede usar poderes de Ciencia Torcida.",
+      "VariasVirtudesPositivas": "La PJ tiene más de una virtud positiva.",
+      "LimiteHabilidad": "{habilidad} tiene un valor de {valor} y el límite actual es {limite}.",
+      "ExcesoEspecialidades": "{habilidad} admite como máximo {maximo} especialidades.",
+      "AtributoFueraDeRango": "{atributo} debe tener un valor entero entre {minimo} y {maximo}.",
+      "AtributoBajo": "{atributo} está por debajo de {minimo} y requiere el permiso de la DJ.",
+      "TotalAtributos": "Se han repartido {total} puntos entre los atributos. La creación requiere {puntos}.",
+      "NivelRepartoInvalido": "El nivel {nivel} de {habilidad} es inválido para el reparto inicial.",
+      "PasoCienciaTorcida": "Ciencia Torcida solo se puede asignar en los dos últimos pasos del reparto.",
+      "CantidadNivelReparto": "Hay {total} habilidades con nivel {nivel}. El reparto requiere {esperado}.",
+      "EmpateEliminacion": "Elige qué bando sale del conflicto entre los empatados a menor impacto.",
+      "EmpateVictoria": "Varios bandos cumplen la condición de victoria. Elige quién consigue el objetivo principal.",
+      "ConflictoSinBandosEnPie": "Todos los bandos están incapacitados. La DJ debe resolver el conflicto."
     },
     "Atributo": {
       "fisico": "Físico",
