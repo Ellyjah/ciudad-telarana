@@ -7,7 +7,7 @@
     <input type="number" name="cantidad.{{f.n}}" value="{{f.cantidad}}" min="0" step="1">
     <select name="recurso.{{f.n}}">
       <option value="vida">{{localize "CT.Hoja.Vida"}}</option>
-      <option value="voluntad">{{localize "CT.Hoja.Voluntad"}}</option>
+      <option value="voluntad" {{#if (eq f.recurso "voluntad")}}selected{{/if}}>{{localize "CT.Hoja.Voluntad"}}</option>
     </select>
   </div>
   {{/each}}

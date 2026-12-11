@@ -270,7 +270,7 @@ export async function actuar(combat) {
   const habilidades = actor.type === "pj"
     ? Object.entries(CT.habilidades).map(([clave, h]) => ({ valor: clave, etiqueta: game.i18n.localize(h.etiqueta) }))
     : actor.system.habilidades.map((h, n) => ({ valor: String(n), etiqueta: `${h.clave ? game.i18n.localize(CT.habilidades[h.clave].etiqueta) : h.nombre} (${h.puntuacion})` }));
-  const usarArma = game.settings.get(SISTEMA, "dadoArmaConflicto");
+  const usarArma = game.settings.get(SISTEMA, "dadoArmaConflicto") && !estado.curioseo; // en un curioseo no hay ataques
   const armas = usarArma ? actor.items.filter((i) => i.type === "arma").map((i) => ({ id: i.id, nombre: i.name })) : [];
   const datos = await DialogV2.prompt({
     window: { title: game.i18n.format("CT.Conflicto.Turno", { nombre: nombres[uuid] }), icon: "fa-solid fa-swords" },

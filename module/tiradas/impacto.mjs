@@ -102,10 +102,11 @@ export async function tirarImpacto({ actor, mensajeAccion = null, formula, base,
 /*  Aplicar daño                                */
 /* -------------------------------------------- */
 
-/** Blancos: los tokens marcados por el usuario y, para el daño por riesgo, el propio PJ que tiró. */
-async function candidatos(mensaje) {
+/** Blancos: los tokens marcados por el usuario y, para el daño por riesgo, el propio PJ que tiró (no en un ataque de conflicto). */
+async function candidatos(mensaje, ataque) {
   const lista = [];
   for (const token of game.user.targets) if (token.actor) lista.push({ actorUuid: token.actor.uuid, nombre: token.name });
+  if (ataque) return lista;
   const propio = await fromUuid(tiradaDe(mensaje).actorUuid ?? "").catch(() => null);
   if (propio && !lista.some((c) => c.actorUuid === propio.uuid)) lista.push({ actorUuid: propio.uuid, nombre: propio.name, propio: true });
   return lista;
@@ -115,7 +116,9 @@ export async function dialogoDanio(mensaje) {
   const t = tiradaDe(mensaje);
   if (!t || t.asignaciones || !puedeGestionar(mensaje)) return null;
   const total = t.resultado.total;
-  const filas = (await candidatos(mensaje)).map((c, n) => ({ ...c, n, cantidad: n === 0 ? total : 0 }));
+  const ataque = tiradaDe(game.messages.get(t.accionId ?? ""))?.contexto?.conflicto?.tipoAccion; // CT-54: ataque de conflicto
+  const recurso = ataque === "ataqueMental" ? "voluntad" : "vida";
+  const filas = (await candidatos(mensaje, ["ataqueFisico", "ataqueMental"].includes(ataque))).map((c, n) => ({ ...c, n, recurso, cantidad: n === 0 ? total : 0 }));
   const content = await render("dialogo-danio.hbs", { filas, total });
   const datos = await DialogV2.prompt({
     window: { title: "CT.Danio.Titulo", icon: "fa-solid fa-heart-crack" },
