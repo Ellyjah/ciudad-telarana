@@ -1,0 +1,17 @@
+# Compendios LevelDB: se versionan .ldb, CURRENT, MANIFEST-* y *.log; no los temporales
+packs/**/LOCK
+packs/**/LOG
+packs/**/LOG.old
+packs/**/*.dbtmp
+
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Defensa: material del proyecto que nunca debe publicarse
+*.pdf
+manual/
+gestion/
+staging/
+reference/
+exportacion-*/
