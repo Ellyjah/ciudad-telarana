@@ -35,6 +35,11 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: String, default: "nivel", requiresReload: true,
     choices: { nivel: "CT.Ajustes.MaximoHabilidad.nivel", puntuacion: "CT.Ajustes.MaximoHabilidad.puntuacion" }
   });
+  game.settings.register("ciudad-telarana", "temaHojas", { // CT-60: hojas y ventanas del sistema en claro, salvo que cada usuario elija oscuro
+    name: "CT.Ajustes.TemaHojas.Nombre", hint: "CT.Ajustes.TemaHojas.Pista",
+    scope: "client", config: true, type: String, default: "light", requiresReload: true,
+    choices: { light: "CT.Ajustes.TemaHojas.light", dark: "CT.Ajustes.TemaHojas.dark" }
+  });
   game.settings.register("ciudad-telarana", "dadoArmaConflicto", { // D2: desactivado por defecto
     name: "CT.Ajustes.DadoArmaConflicto.Nombre", hint: "CT.Ajustes.DadoArmaConflicto.Pista",
     scope: "world", config: true, type: Boolean, default: false
@@ -62,6 +67,34 @@ Hooks.once("init", () => {
 
 Hooks.once("ready", activarSocketGenerador);
 Hooks.on("renderChatMessageHTML", alPintarMensaje);
+
+/* CT-60: opciones de los desplegables, sacadas de las tablas de config.mjs (nada escrito a mano en las plantillas). */
+const opcionesTabla = {
+  formulas: () => {
+    const porFormula = new Map();
+    for (const tabla of ["armas", "riesgo", "progresion", "horror"]) for (const f of CONFIG.CT.tablas[tabla].filas) {
+      porFormula.set(f.formula, [...(porFormula.get(f.formula) ?? []), game.i18n.localize(f.etiqueta)]);
+    }
+    return [...porFormula].map(([valor, nombres]) => ({ valor, etiqueta: nombres.join(" · ") }));
+  },
+  horror: () => CONFIG.CT.tablas.horror.filas.map((f) => ({ valor: f.horror, etiqueta: `${game.i18n.localize(f.etiqueta)} (${f.formula})` })),
+  dificultad: () => [...CONFIG.CT.tablas.dificultad.filas, ...CONFIG.CT.tablas.distancia.filas]
+    .map((f) => ({ valor: f.dificultad, etiqueta: game.i18n.localize(f.etiqueta) }))
+};
+Hooks.once("init", () => {
+  Handlebars.registerHelper("ctRango", (desde, hasta) => Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i));
+  Handlebars.registerHelper("ctOpciones", (tipo) => opcionesTabla[tipo]());
+});
+
+/* CT-60: las ventanas del sistema (clase «ct») llevan el tema del ajuste temaHojas, sea cual sea el de Foundry. */
+Hooks.on("renderApplicationV2", (app, html) => {
+  const el = app.element;
+  if (!el?.classList.contains("ct")) return;
+  const tema = game.settings.get("ciudad-telarana", "temaHojas");
+  if (el.classList.contains(`theme-${tema}`) && el.classList.contains("themed")) return;
+  el.classList.remove("theme-light", "theme-dark");
+  el.classList.add("themed", `theme-${tema}`);
+});
 
 /* CT-52: gestor de conflicto (D24). Botones en el registro de combates, ventana y comprobación tras el daño. */
 Hooks.on("renderCombatTracker", (app, html) => {

@@ -19,13 +19,13 @@
     {{#if dificultadNumerica}}
     <label class="ct-campo">
       <span>{{localize "CT.HojaItem.ValorDificultad"}}</span>
-      <input type="number" name="system.dificultad.valor" value="{{system.dificultad.valor}}" step="1">
+      <input type="number" name="system.dificultad.valor" value="{{system.dificultad.valor}}" step="1" list="{{partId}}-dificultad"><datalist id="{{partId}}-dificultad">{{#each (ctOpciones "dificultad") as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</datalist>
     </label>
     {{/if}}
     {{#if tieneReflejoAjeno}}
     <label class="ct-campo">
       <span>{{localize "CT.HojaItem.ValorAjeno"}}</span>
-      <input type="number" name="system.dificultad.valorAjeno" value="{{system.dificultad.valorAjeno}}" step="1">
+      <input type="number" name="system.dificultad.valorAjeno" value="{{system.dificultad.valorAjeno}}" step="1" list="{{partId}}-dificultad">
     </label>
     {{/if}}
   </div>

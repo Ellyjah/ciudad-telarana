@@ -6,7 +6,8 @@ import { ATRIBUTOS, HABILIDADES, VIRTUDES } from "../data/claves.mjs";
 import { CT } from "../config.mjs";
 import { derivados, validarAtributos, validarReparto } from "../rules/personaje.mjs";
 
-export const PASOS = ["datos", "atributos", "reparto", "especialidades", "virtud", "nudos", "equipo"];
+/** CT-60: la virtud va antes del reparto (Versátil cambia los huecos y Vidente las especialidades): así no hay que volver atrás. */
+export const PASOS = ["datos", "atributos", "virtud", "reparto", "especialidades", "nudos", "equipo"];
 
 const nudoVacio = () => ({ nombre: "", ubicacion: "", descripcion: "" });
 

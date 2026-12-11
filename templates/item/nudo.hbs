@@ -20,8 +20,10 @@
   <div class="ct-campo">
     <span id="{{partId}}-creador">{{localize "CT.HojaItem.CreadoPor"}}</span>
     {{#if editable}}
-    <document-tags name="system.creadoPor" type="Actor" value="{{system.creadoPor}}" single
-      aria-labelledby="{{partId}}-creador"></document-tags>
+    <select name="system.creadoPor" aria-labelledby="{{partId}}-creador">
+      <option value="">{{localize "CT.HojaItem.Ninguno"}}</option>
+      {{#each pjs as |p|}}<option value="{{p.uuid}}" {{#if (eq p.uuid @root.system.creadoPor)}}selected{{/if}}>{{p.nombre}}</option>{{/each}}
+    </select>
     {{/if}}
     {{#if creador}}
     <a class="content-link ct-item-enlace" href="#" data-link data-uuid="{{creador.uuid}}">{{creador.nombre}}</a>
@@ -31,8 +33,10 @@
   <div class="ct-campo">
     <span id="{{partId}}-peligro">{{localize "CT.HojaItem.DiarioPeligro"}}</span>
     {{#if editable}}
-    <document-tags name="system.peligroUuid" type="JournalEntry" value="{{peligro.uuid}}" single
-      aria-labelledby="{{partId}}-peligro"></document-tags>
+    <select name="system.peligroUuid" aria-labelledby="{{partId}}-peligro">
+      <option value="">{{localize "CT.HojaItem.Ninguno"}}</option>
+      {{#each peligro.diarios as |d|}}<option value="{{d.uuid}}" {{#if (eq d.uuid @root.peligro.uuid)}}selected{{/if}}>{{d.nombre}}</option>{{/each}}
+    </select>
     {{/if}}
     {{#if peligro.enlace}}
     <a class="content-link ct-item-enlace" href="#" data-link data-uuid="{{peligro.enlace.uuid}}">{{peligro.enlace.nombre}}</a>

@@ -2,11 +2,11 @@
   <div class="ct-pnj-cuadricula">
     <label class="ct-campo">
       <span>{{localize "CT.HojaPnj.Horror"}}</span>
-      <input type="number" step="1" name="system.horror.valor" value="{{system.horror.valor}}">
+      <input type="number" step="1" name="system.horror.valor" value="{{system.horror.valor}}" list="{{partId}}-horror"><datalist id="{{partId}}-horror">{{#each (ctOpciones "horror") as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</datalist>
     </label>
     <label class="ct-campo">
       <span>{{localize "CT.HojaPnj.ImpactoHorror"}}</span>
-      <input type="text" spellcheck="false" name="system.horror.impacto" value="{{system.horror.impacto}}">
+      <input type="text" spellcheck="false" name="system.horror.impacto" value="{{system.horror.impacto}}" list="{{partId}}-formulas"><datalist id="{{partId}}-formulas">{{#each (ctOpciones "formulas") as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</datalist>
     </label>
   </div>
   {{#if (and esDJ system.horror.impacto)}}{{#unless (eq system.horror.valor null)}}
@@ -14,7 +14,7 @@
   {{/unless}}{{/if}}
   <label class="ct-campo">
     <span>{{localize "CT.HojaPnj.ImpactoAtaque"}}</span>
-    <input type="text" spellcheck="false" name="system.impactoAtaque" value="{{system.impactoAtaque}}"
+    <input type="text" spellcheck="false" name="system.impactoAtaque" value="{{system.impactoAtaque}}" list="{{partId}}-formulas"
       {{#if usaProgresion}}placeholder="{{localize "CT.HojaPnj.PorProgresion"}}"{{/if}}>
   </label>
   <div class="ct-pnj-editor">

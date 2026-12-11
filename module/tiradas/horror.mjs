@@ -18,7 +18,7 @@ export const modoHorror = () => game.settings.get(SISTEMA, "modoHorror");
 
 /** Orígenes del Horror: tabla de la p. 90, PNJ con Horror en su ficha u otro valor. */
 function origenes() {
-  const tabla = CONFIG.CT.tablas.horror.filas.map((f) => ({ valor: `${f.horror}|${f.formula}`, etiqueta: `${f.horror} (${f.formula})` }));
+  const tabla = CONFIG.CT.tablas.horror.filas.map((f) => ({ valor: `${f.horror}|${f.formula}`, etiqueta: game.i18n.format("CT.Horror.Opcion", { horror: f.horror, formula: f.formula }) }));
   const pnj = game.actors.filter((a) => a.type === "pnj" && a.system.horror.valor != null && a.system.horror.impacto)
     .map((a) => ({ valor: `${a.system.horror.valor}|${a.system.horror.impacto}|${a.id}`, etiqueta: `${a.name} (${a.system.horror.valor}, ${a.system.horror.impacto})` }));
   return { tabla, pnj };

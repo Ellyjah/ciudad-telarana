@@ -99,9 +99,12 @@ export class CTItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         contexto.estados = opciones(ESTADOS_NUDO, opcionesEstado);
         contexto.tiposNudo = opcionesPropias(TIPOS_NUDO, "TipoNudo");
         contexto.creador = await enlaceVisible(system.creadoPor, "Actor");
+        // CT-60: desplegables en vez de escribir UUID. Los PJ que el usuario puede ver; los diarios, solo para la DJ.
+        contexto.pjs = game.actors.filter((a) => a.type === "pj" && a.visible).map((a) => ({ uuid: a.uuid, nombre: a.name }));
         contexto.puedeQuemar = puedeQuemar(item); // CT-36
         if (game.user.isGM) {
-          contexto.peligro = { uuid: peligroUuid, enlace: await enlaceVisible(peligroUuid, "JournalEntry") };
+          contexto.peligro = { uuid: peligroUuid, enlace: await enlaceVisible(peligroUuid, "JournalEntry"),
+            diarios: game.journal.map((j) => ({ uuid: j.uuid, nombre: j.name })) };
         }
         break;
     }

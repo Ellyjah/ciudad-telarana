@@ -91,6 +91,11 @@ export class GeneradorPj extends HandlebarsApplicationMixin(ApplicationV2) {
     const CT = CONFIG.CT;
     const filasReparto = CT.tablas.reparto.filas;
     const versatil = datos.virtud === "versatil";
+    const esperadoDe = (f, i) => versatil && CT.personaje.versatil.pasos.includes(i + 1) ? CT.personaje.versatil.habilidadesPorPaso : f.cantidad;
+    const usados = (nivel) => Object.values(datos.niveles).filter((n) => n === nivel).length;
+    /** CT-60: cada habilidad solo ofrece su nivel actual y los niveles con huecos libres (Ciencia Torcida, solo en sus pasos). */
+    const opcionesNivel = (clave) => [0, ...filasReparto.filter((f, i) => f.nivel === datos.niveles[clave]
+      || ((clave !== "cienciaTorcida" || CT.tablas.reparto.pasosCienciaTorcida.includes(i + 1)) && usados(f.nivel) < esperadoDe(f, i))).map((f) => f.nivel)].sort((a, b) => a - b);
     return Object.assign(context, {
       datos, paso, esDJ: game.user.isGM,
       sinDJ: !game.user.isGM && !game.users.activeGM,
@@ -103,13 +108,8 @@ export class GeneradorPj extends HandlebarsApplicationMixin(ApplicationV2) {
       atributos: ATRIBUTOS.map((k) => ({ clave: k, etiqueta: CT.atributos[k].etiqueta, valor: datos.atributos[k] })),
       totalAtributos: ATRIBUTOS.reduce((s, k) => s + (datos.atributos[k] ?? 0), 0),
       puntosAtributos: CT.personaje.atributos.puntos,
-      reparto: filasReparto.map((f, i) => ({
-        nivel: f.nivel,
-        esperado: versatil && CT.personaje.versatil.pasos.includes(i + 1) ? CT.personaje.versatil.habilidadesPorPaso : f.cantidad,
-        actual: Object.values(datos.niveles).filter((n) => n === f.nivel).length
-      })),
-      niveles: [0, ...filasReparto.map((f) => f.nivel)].sort((a, b) => a - b),
-      habilidades: Object.keys(HABILIDADES).map((k) => ({ clave: k, etiqueta: CT.habilidades[k].etiqueta, nivel: datos.niveles[k], ciencia: k === "cienciaTorcida" })),
+      reparto: filasReparto.map((f, i) => ({ nivel: f.nivel, esperado: esperadoDe(f, i), actual: usados(f.nivel) })),
+      habilidades: Object.keys(HABILIDADES).map((k) => ({ clave: k, etiqueta: CT.habilidades[k].etiqueta, nivel: datos.niveles[k], ciencia: k === "cienciaTorcida", opciones: opcionesNivel(k) })),
       especialidades: Object.keys(HABILIDADES).filter((k) => HABILIDADES[k].especialidades && datos.niveles[k] > 0).map((k) => ({
         clave: k, etiqueta: CT.habilidades[k].etiqueta, nivel: datos.niveles[k],
         permitidas: r.derivados.especialidadesPermitidas[k],

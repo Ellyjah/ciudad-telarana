@@ -9,7 +9,7 @@
     {{#each atributos as |a|}}
     <label class="ct-atributo">
       <span class="ct-atributo-nombre">{{localize a.etiqueta}}</span>
-      <input type="number" name="system.atributos.{{a.clave}}.valor" value="{{a.valor}}" min="1" max="10" step="1" placeholder="—">
+      <select name="system.atributos.{{a.clave}}.valor" data-dtype="Number"><option value="">—</option>{{#each (ctRango 1 10) as |n|}}<option value="{{n}}" {{#if (eq n a.valor)}}selected{{/if}}>{{n}}</option>{{/each}}</select>
     </label>
     {{/each}}
   </div>
@@ -89,8 +89,7 @@
   <div class="ct-fila ct-contadores">
     <label class="ct-campo">
       <span>{{localize "CT.Hoja.VecesVoluntadCero"}}</span>
-      <input type="number" name="system.trastornos.veces" value="{{system.trastornos.veces}}" min="0" max="3" step="1"
-        {{#unless esDJ}}readonly{{/unless}} data-tooltip="{{localize "CT.Hoja.VecesVoluntadCeroPista"}}">
+<select name="system.trastornos.veces" data-dtype="Number" {{#unless esDJ}}disabled{{/unless}} data-tooltip="{{localize "CT.Hoja.VecesVoluntadCeroPista"}}">{{#each (ctRango 0 3) as |n|}}<option value="{{n}}" {{#if (eq n @root.system.trastornos.veces)}}selected{{/if}}>{{n}}</option>{{/each}}</select>
     </label>
     <label class="ct-campo">
       <span>{{localize "CT.Hoja.Experiencia"}}</span>

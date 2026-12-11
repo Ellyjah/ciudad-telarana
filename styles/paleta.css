@@ -18,31 +18,32 @@
   --ct-blanco: #ffffff;       /* manual: papel y texto sobre negro */
   --ct-menta: #d8e8d8;        /* ilustraciones: tono pálido */
   --ct-verde-tinta: #327151;  /* DERIVADO (no está en el manual): el verde oscurecido para texto sobre claro */
+  --ct-verde-hoja: #66a384;   /* manual p. 18 (fondo de la ilustración): verde de las hojas, elegido por el director (CT-60) */
 
   --ct-fuente: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; /* la del manual (OFL) */
 }
 
-/* 2. Roles: tema claro (por defecto) */
-.ct, .theme-light .ct, .ct.theme-light {
+/* 2. Roles: tema claro (por defecto). CT-60: el tema de cada ventana (.themed.theme-*) manda sobre el del interfaz */
+.ct, .theme-light .ct, .ct.theme-light, .ct.themed.theme-light {
   --ct-fondo: var(--ct-blanco);
   --ct-fondo-panel: var(--ct-menta);
   --ct-texto: var(--ct-negro);
   --ct-texto-suave: #4a5753;          /* gris verdoso derivado; ≥ 4,5:1 sobre blanco y menta */
-  --ct-acento: var(--ct-verde-tinta);  /* texto en verde */
-  --ct-acento-fondo: var(--ct-verde);  /* botones, cabeceras, pestaña activa */
+  --ct-acento: var(--ct-verde-hoja);   /* títulos y filetes en verde (CT-60: el de la p. 18; el texto corriente va en negro) */
+  --ct-acento-fondo: var(--ct-verde-hoja);  /* botones, cabeceras, pestaña activa */
   --ct-sobre-acento: var(--ct-negro);  /* texto encima del verde: nunca blanco (2,2:1) */
   --ct-borde: var(--ct-verde-medio);
-  --ct-filete: var(--ct-verde);        /* líneas decorativas, sin texto (2,2:1, como en el manual) */
+  --ct-filete: var(--ct-verde-hoja);   /* líneas decorativas, sin texto */
 }
 
 /* 3. Roles: tema oscuro */
-.theme-dark .ct, .ct.theme-dark {
+.theme-dark .ct, .ct.theme-dark, .ct.themed.theme-dark {
   --ct-fondo: var(--ct-abismo);
   --ct-fondo-panel: var(--ct-noche);
   --ct-texto: var(--ct-blanco);
   --ct-texto-suave: #a9bdb5;          /* gris verdoso derivado; ≥ 4,5:1 sobre abismo y noche */
   --ct-acento: var(--ct-verde);
-  --ct-acento-fondo: var(--ct-verde);
+  --ct-acento-fondo: var(--ct-verde-hoja);
   --ct-sobre-acento: var(--ct-negro);
   --ct-borde: var(--ct-verde-medio);  /* 5,3:1; el musgo (2,3:1) se perdía */
   --ct-filete: var(--ct-verde);
@@ -55,7 +56,7 @@
   --ct-fallo-borde: var(--ct-texto-suave);     --ct-fallo-texto: var(--ct-texto-suave);
   --ct-pifia-fondo: var(--ct-negro);           --ct-pifia-texto: var(--ct-blanco);
 }
-.theme-dark .ct, .ct.theme-dark {
+.theme-dark .ct, .ct.theme-dark, .ct.themed.theme-dark {
   --ct-pifia-fondo: var(--ct-blanco);          --ct-pifia-texto: var(--ct-negro);
 }
 
@@ -70,6 +71,21 @@
   --ct-sobre-acento: var(--ct-negro);
   --ct-borde: var(--ct-verde-medio);
   --ct-filete: var(--ct-verde);
+  --ct-pifia-fondo: var(--ct-negro);
+  --ct-pifia-texto: var(--ct-blanco);
+}
+
+/* 5. CT-60: con el tema claro forzado, los roles claros ganan aunque el interfaz de Foundry sea oscuro */
+.theme-dark .ct.themed.theme-light {
+  --ct-fondo: var(--ct-blanco);
+  --ct-fondo-panel: var(--ct-menta);
+  --ct-texto: var(--ct-negro);
+  --ct-texto-suave: #4a5753;
+  --ct-acento: var(--ct-verde-hoja);
+  --ct-acento-fondo: var(--ct-verde-hoja);
+  --ct-sobre-acento: var(--ct-negro);
+  --ct-borde: var(--ct-verde-medio);
+  --ct-filete: var(--ct-verde-hoja);
   --ct-pifia-fondo: var(--ct-negro);
   --ct-pifia-texto: var(--ct-blanco);
 }

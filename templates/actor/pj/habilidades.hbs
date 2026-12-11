@@ -16,7 +16,7 @@
         <option value="{{o.clave}}" {{#if (eq o.clave h.atributo)}}selected{{/if}}>{{localize o.etiqueta}}</option>
         {{/each}}
       </select>
-      <input type="number" name="system.habilidades.{{h.clave}}.nivel" value="{{h.nivel}}" min="0" max="10" step="1">
+      <select name="system.habilidades.{{h.clave}}.nivel" data-dtype="Number">{{#each (ctRango 0 10) as |n|}}<option value="{{n}}" {{#if (eq n h.nivel)}}selected{{/if}}>{{n}}</option>{{/each}}</select>
       <span class="ct-total" data-tooltip="{{localize "CT.Hoja.TotalCalculado"}}">{{#if (eq h.total null)}}—{{else}}{{h.total}}{{/if}}</span>
       <span class="ct-subir">{{#if @root.editable}}<button type="button" data-action="subirHabilidad" data-clave="{{h.clave}}" {{#unless h.puedeSubir}}disabled{{/unless}}
         data-tooltip="{{localize h.motivoSubir coste=h.coste}}" aria-label="{{localize "CT.Hoja.SubirHabilidad"}}"><i class="fa-solid fa-arrow-up"></i></button>{{/if}}</span>

@@ -6,8 +6,9 @@
     </label>
     <label class="ct-campo">
       <span>{{localize "CT.HojaItem.Formula"}}</span>
-      <input type="text" name="system.formula" value="{{system.formula}}" placeholder="{{formulaCategoria}}"
+      <input type="text" name="system.formula" value="{{system.formula}}" placeholder="{{formulaCategoria}}" list="{{partId}}-formulas"
         aria-describedby="{{partId}}-formula" spellcheck="false">
+      <datalist id="{{partId}}-formulas">{{#each (ctOpciones "formulas") as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</datalist>
       <small id="{{partId}}-formula">{{localize "CT.HojaItem.FormulaCategoria" formula=formulaCategoria}}</small>
     </label>
     <label class="ct-campo">

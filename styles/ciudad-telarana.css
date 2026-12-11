@@ -46,7 +46,7 @@
   height: 96px;
   object-fit: cover;
   border: 1px solid var(--ct-borde);
-  background: var(--ct-musgo); /* el icono por defecto es blanco: se ve en los dos temas */
+  background: var(--ct-verde-hoja); /* el icono por defecto es blanco: se ve en los dos temas */
   cursor: pointer;
 }
 .ct-hoja .ct-identidad {
@@ -310,7 +310,7 @@
   width: 2rem;
   height: 2rem;
   object-fit: cover;
-  background: var(--ct-musgo);
+  background: var(--ct-verde-hoja);
 }
 
 .ct-hoja-pnj .ct-pnj-abrir-item {
@@ -463,7 +463,7 @@
   width: 24px;
   height: 24px;
   border: none;
-  background: var(--ct-musgo);
+  background: var(--ct-verde-hoja);
 }
 .ct-hoja .ct-item-fila > a[data-action="abrirItem"] {
   flex: 1;
@@ -934,7 +934,7 @@
   width: 2rem;
   height: 2rem;
   object-fit: cover;
-  background: var(--ct-musgo);
+  background: var(--ct-verde-hoja);
 }
 
 .ct-hoja-crisalida .ct-crisalida-recursos {
@@ -977,3 +977,9 @@
 .ct-conflicto .ct-conflicto-impacto span { margin-right: 12px; }
 .ct-conflicto-tracker { display: flex; gap: 4px; padding: 4px; }
 .ct-conflicto .ct-conflicto-bando h3 { font-size: 1.1em; }
+
+/* CT-60: todas las ventanas del sistema (hojas, diálogos, conflicto y generador) con el fondo y el texto del tema elegido */
+.application.ct .window-content {
+  background: var(--ct-fondo);
+  color: var(--ct-texto);
+}
