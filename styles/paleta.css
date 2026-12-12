@@ -19,16 +19,18 @@
   --ct-menta: #d8e8d8;        /* ilustraciones: tono pálido */
   --ct-verde-tinta: #327151;  /* DERIVADO (no está en el manual): el verde oscurecido para texto sobre claro */
   --ct-verde-hoja: #66a384;   /* manual p. 18 (fondo de la ilustración): verde de las hojas, elegido por el director (CT-60) */
+  --ct-papel: #dcecd2;        /* CT-60: fondo de los documentos en claro; el #d6e9ca del director, un 15 % más claro */
+  --ct-papel-panel: #f0f7eb;  /* CT-60: recuadros sobre el papel, más pálidos para que se distingan */
 
   --ct-fuente: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; /* la del manual (OFL) */
 }
 
 /* 2. Roles: tema claro (por defecto). CT-60: el tema de cada ventana (.themed.theme-*) manda sobre el del interfaz */
 .ct, .theme-light .ct, .ct.theme-light, .ct.themed.theme-light {
-  --ct-fondo: var(--ct-blanco);
-  --ct-fondo-panel: var(--ct-menta);
+  --ct-fondo: var(--ct-papel);
+  --ct-fondo-panel: var(--ct-papel-panel);
   --ct-texto: var(--ct-negro);
-  --ct-texto-suave: #4a5753;          /* gris verdoso derivado; ≥ 4,5:1 sobre blanco y menta */
+  --ct-texto-suave: #4a5753;          /* gris verdoso derivado; ≥ 4,5:1 sobre el papel y sus recuadros */
   --ct-acento: var(--ct-verde-hoja);   /* títulos y filetes en verde (CT-60: el de la p. 18; el texto corriente va en negro) */
   --ct-acento-fondo: var(--ct-verde-hoja);  /* botones, cabeceras, pestaña activa */
   --ct-sobre-acento: var(--ct-negro);  /* texto encima del verde: nunca blanco (2,2:1) */
@@ -77,8 +79,8 @@
 
 /* 5. CT-60: con el tema claro forzado, los roles claros ganan aunque el interfaz de Foundry sea oscuro */
 .theme-dark .ct.themed.theme-light {
-  --ct-fondo: var(--ct-blanco);
-  --ct-fondo-panel: var(--ct-menta);
+  --ct-fondo: var(--ct-papel);
+  --ct-fondo-panel: var(--ct-papel-panel);
   --ct-texto: var(--ct-negro);
   --ct-texto-suave: #4a5753;
   --ct-acento: var(--ct-verde-hoja);

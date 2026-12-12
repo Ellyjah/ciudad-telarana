@@ -463,8 +463,8 @@
       },
       "TemaHojas": {
       "Nombre": "Tema de las hojas",
-      "Pista": "Las hojas y ventanas de Ciudad Telaraña se ven en claro (fondo blanco y texto negro) aunque Foundry esté en oscuro. Cada usuario puede elegir el oscuro.",
-      "light": "Claro (fondo blanco)",
+      "Pista": "Las hojas, ventanas y diarios de Ciudad Telaraña se ven en claro (fondo verde pálido y texto negro) aunque Foundry esté en oscuro. Cada usuario puede elegir el oscuro.",
+      "light": "Claro (fondo verde pálido)",
       "dark": "Oscuro"
     },
     "DadoArmaConflicto": {

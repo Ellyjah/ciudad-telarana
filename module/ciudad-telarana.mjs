@@ -86,10 +86,11 @@ Hooks.once("init", () => {
   Handlebars.registerHelper("ctOpciones", (tipo) => opcionesTabla[tipo]());
 });
 
-/* CT-60: las ventanas del sistema (clase «ct») llevan el tema del ajuste temaHojas, sea cual sea el de Foundry. */
+/* CT-60: las ventanas del sistema (clase «ct») y los diarios llevan el tema del ajuste temaHojas, sea cual sea el de Foundry. */
 Hooks.on("renderApplicationV2", (app, html) => {
   const el = app.element;
-  if (!el?.classList.contains("ct")) return;
+  if (el?.classList.contains("journal-sheet")) el.classList.add("ct-diario");
+  else if (!el?.classList.contains("ct")) return;
   // CT-60: cada hoja de actor elige al abrirse dónde va su telaraña de fondo; el elemento se conserva entre renders
   if (!el.dataset.ctTelarana && el.matches(".ct-hoja-pj, .ct-hoja-pnj, .ct-hoja-crisalida")) {
     const posiciones = ["inf-izq", "inf-der", "inf-centro", "sup-der"];

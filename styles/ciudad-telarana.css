@@ -1017,3 +1017,14 @@
   background-image: url("../assets/telarana-sup-der.svg");
   background-position: right -10px top -10px;
 }
+
+/* CT-60: los diarios (de Foundry) siguen el ajuste temaHojas; en claro, sobre el mismo papel verde que las hojas */
+.application.ct-diario.theme-light .journal-entry-content,
+.application.ct-diario.theme-light .journal-sidebar,
+.application.ct-diario.theme-light .window-content {
+  background: var(--ct-papel);
+}
+/* El índice de páginas de Foundry usa texto claro aunque el diario esté en claro: en el papel verde, negro */
+.application.ct-diario.theme-light .journal-sidebar :is(.page-title, .heading-link, button) {
+  color: var(--ct-negro);
+}
