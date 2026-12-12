@@ -85,14 +85,14 @@ test("T-SA-05: solo se cuentan los cruces desde un valor positivo (pp. 90-91, D4
   assert.deepEqual(trasCruzarCero(3), { veces: 3, trastorno: false, perdido: true });
 });
 
-test("T-SA-06: terapia 14 contra Voluntad 11, fallo y crítico (p. 91)", () => {
+test("T-SA-06: terapia 14 contra Voluntad 11, empate y crítico (pp. 91 y 157)", () => {
   const dados = d10(3, 6, 7);
   const { resultado, recuperacion } = terapia({ puntuacion: 8, voluntad: 11 }, dados.rng);
   dados.comprobar();
   assert.equal(resultado.total, 14);
   assert.equal(recuperacion, 2);
   const empate = d10(1, 3, 6);
-  assert.equal(terapia({ puntuacion: 8, voluntad: 11 }, empate.rng).recuperacion, 2);
+  assert.equal(terapia({ puntuacion: 8, voluntad: 11 }, empate.rng).recuperacion, 0); // M-32: igualar no basta
   empate.comprobar();
   const critico = d10(2, 8, 9);
   assert.equal(terapia({ puntuacion: 13, voluntad: 11 }, critico.rng).recuperacion, 3);

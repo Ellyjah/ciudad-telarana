@@ -680,7 +680,7 @@
       },
       "terapia": {
         "Boton": "Terapia (dificultad {dificultad})",
-        "Dialogo": "Terapia de {nombre}: Inteligencia + Salud contra su Voluntad actual; con éxito, +2 de Voluntad (+3 con crítico). Una vez al principio de la sesión (p. 91).",
+        "Dialogo": "Terapia de {nombre}: Inteligencia + Salud, hay que superar su Voluntad actual; con éxito, +2 de Voluntad (+3 con crítico). Una vez al principio de la sesión (p. 91).",
         "Mensaje": "Terapia de {nombre}"
       },
       "Descanso": "Descanso diario",

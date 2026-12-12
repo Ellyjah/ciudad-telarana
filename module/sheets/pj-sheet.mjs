@@ -184,15 +184,15 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (!game.user.isGM) return ui.notifications.warn("CT.Atencion.TerapiaHecha", { localize: true });
       ui.notifications.info("CT.Atencion.TerapiaRepetida", { localize: true });
     }
-    return this.#atender("terapia", this.actor.system.voluntad.valor);
+    return this.#atender("terapia", this.actor.system.voluntad.valor, "defensa"); // M-32: superar la Voluntad (pp. 91 y 157)
   }
 
   /** Tira Salud quien atiende: el PJ del usuario si lo tiene (y no es el paciente); si no, el propio paciente. */
-  #atender(atencion, dificultad) {
+  #atender(atencion, dificultad, contra) {
     if (dificultad == null) return ui.notifications.warn("CT.Tirada.SinDificultad", { localize: true });
     const propio = game.user.character;
     const quien = propio?.type === "pj" && propio !== this.actor ? propio : this.actor;
-    return dialogoAccion(quien, "salud", { dificultad, atencion, paciente: this.actor });
+    return dialogoAccion(quien, "salud", { dificultad, atencion, paciente: this.actor, ...(contra ? { contra } : {}) });
   }
 
   /** CT-36: recuperación diaria de Vida (R-IM-09, p. 88): 1 por día, 2 si solo descansa. */

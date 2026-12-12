@@ -52,7 +52,8 @@ export function derivados(system, virtudes = [], ajustes = {}) {
     }
   }
 
-  const derivada = ({ habilidad, bono }) => puntuacion(habilidades[habilidad].puntuacion, bono);
+  // M-30: el cambio de atributo es solo para una tirada (p. 69); los derivados usan el atributo habitual (pp. 71 y 153)
+  const derivada = ({ habilidad, bono }) => puntuacion(puntuacion(atributos[HABILIDADES[habilidad].atributo], nivelHabilidad(system.habilidades?.[habilidad])), bono);
   const fisico = atributos[vida.atributo];
   const inteligencia = atributos[voluntad.atributo];
   const bonoVida = esVirtud("vital") ? vida.bonoVital : vida.bono;

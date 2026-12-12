@@ -90,7 +90,8 @@ El manual es una versión preliminar. Donde no dice algo o se contradice, el sis
 - **Ventajista:** vale en la ronda que, al empezar, es la última posible.
 - **Empate de impacto en una ronda:** nadie la gana. Si con eso el conflicto no se decide, se juega otra ronda.
 - **Empates que el manual no resuelve:** los resuelve la DJ. Por ejemplo, entre bandos empatados a menor impacto o en un curioseo.
-- **Superar o igualar:** contra las defensas y en el Horror hay que superar; contra las dificultades y las distancias basta igualar.
+- **Superar o igualar:** contra las defensas, en el Horror y en la terapia (que debe superar la Voluntad actual, pp. 91 y 157) hay que superar; contra las demás dificultades y las distancias basta igualar.
+- **Atributo de una habilidad:** cambiarlo vale para las tiradas; la Defensa física, la Defensa mental y la Iniciativa se calculan siempre con el atributo habitual (pp. 69 y 71).
 - **Recuperar Vida y Voluntad:** no se pasa del máximo.
 - **La casilla «Equipación»** de la hoja es un campo libre, sin efecto.
 - **Especialidades de Atletismo:** el manual no las enumera; son un campo libre y opcional.

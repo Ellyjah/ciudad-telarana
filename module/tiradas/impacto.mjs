@@ -235,6 +235,7 @@ async function atender(accion, t, mensaje, usuario) {
   const s = paciente.system;
   const minimo = { hemorragia: CONFIG.CT.salud.hemorragia.dificultadBase + s.salud.heridaMayor, curacion: s.vida.valor, terapia: s.voluntad.valor }[accion];
   if (minimo == null || t.resultado.dificultad < minimo) return console.warn(`Ciudad Telaraña | ${accion}: dificultad insuficiente`);
+  if (accion === "terapia" && t.resultado.total <= minimo) return console.warn("Ciudad Telaraña | terapia: hay que superar la Voluntad (M-32)");
   // H08: la terapia, una vez por sesión, se revalida aquí (dos terapeutas pudieron abrir el diálogo a la vez); la DJ puede repetirla
   const sesion = sesionDe(paciente);
   if (accion === "terapia" && !usuario.isGM && sesion != null && s.sesion.ultimaTerapia === sesion) return console.warn("Ciudad Telaraña | terapia ya hecha en esta sesión");

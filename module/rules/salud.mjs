@@ -40,8 +40,9 @@ export function resultadoTerapia(resultado) {
   return resultado.critico ? CT.salud.terapia.critico : CT.salud.terapia.normal;
 }
 
+/** Terapia (pp. 91 y 157): hay que superar la Voluntad actual, no basta igualarla (M-32). */
 export function terapia({ puntuacion, voluntad, condiciones = [] }, rng) {
-  const resultado = resolver({ puntuacion, dificultad: voluntad, condiciones }, rng);
+  const resultado = resolver({ puntuacion, dificultad: voluntad, comparacion: "superar", condiciones }, rng);
   return { resultado, recuperacion: resultadoTerapia(resultado) };
 }
 

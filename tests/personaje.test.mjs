@@ -55,9 +55,11 @@ test("T-PJ-03: suma y atributo alternativo, incluida una ficha parcial (pp. 67 y
   assert.equal(puntuacion(7, 0), 7);
   assert.equal(puntuacion(null, 3), null);
   const system = ficha();
+  const habitual = derivados(system).iniciativa;
   system.habilidades.atletismo.atributo = "destreza";
   assert.equal(derivados(system).habilidades.atletismo.puntuacion, 12);
-  assert.equal(derivados(system).iniciativa, 17);
+  assert.equal(derivados(system).iniciativa, habitual); // M-30: la Iniciativa sigue con el Físico (pp. 69 y 71)
+  assert.notEqual(habitual, 17);
 });
 
 test("T-PJ-04: especialidades al nivel inicial, 4 y 8, incluido Atletismo (pp. 68-69)", () => {
