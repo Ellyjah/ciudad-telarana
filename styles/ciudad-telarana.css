@@ -993,8 +993,8 @@
   --color-shadow-highlight: var(--ct-verde);
 }
 
-/* CT-60: telaraña de esquina en la hoja del PJ (dibujo propio, assets/telarana.svg). Es fondo: no tapa campos ni recibe clics,
+/* CT-60: telaraña en la esquina inferior izquierda de la hoja del PJ (dibujo propio, assets/telarana.svg). Es fondo: no tapa campos ni recibe clics,
    y queda fija en la esquina porque se desplaza la pestaña, no la ventana. */
 .application.ct.ct-hoja-pj .window-content {
-  background: url("../assets/telarana.svg") no-repeat right -10px bottom -10px / 280px 280px, var(--ct-fondo);
+  background: url("../assets/telarana.svg") no-repeat left -10px bottom -10px / 280px 280px, var(--ct-fondo);
 }
