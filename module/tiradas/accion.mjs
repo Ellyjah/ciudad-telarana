@@ -245,6 +245,8 @@ export async function dialogoGastoCiencia(mensaje) {
 
 /** Gancho de los mensajes de tirada (CT-32): despliega o pliega el desglose. */
 export function alPintarMensaje(message, html) {
+  const totales = message.flags["ciudad-telarana"]?.totales; // D26: la DJ ve los totales privados del resumen de la ronda
+  if (totales && game.user.isGM) html.querySelectorAll(".ct-ronda-total").forEach((el, i) => { if (el.textContent === "?" && totales[i] != null) el.textContent = `? (${totales[i]})`; });
   if (!message.flags["ciudad-telarana"]?.tirada) return;
   botonesMensaje(message, html); // CT-34: «Tirar impacto» y «Aplicar daño»
   html.querySelector(".ct-desglose-alternar")?.addEventListener("click", (event) => {

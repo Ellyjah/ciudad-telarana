@@ -124,7 +124,9 @@ Hooks.on("renderCombatTracker", (app, html) => {
 Hooks.on("createCombat", (combat) => { if (estadoDe(combat)) VentanaConflicto.abrir(combat); });
 Hooks.on("updateCombat", () => VentanaConflicto.refrescar());
 Hooks.on("deleteCombat", () => VentanaConflicto.refrescar());
-Hooks.on("updateActor", () => VentanaConflicto.refrescar());
+Hooks.on("updateActor", (actor, cambios) => { // H19: solo si cambia lo que enseña la ventana (nombre, Vida o Voluntad)
+  if ("name" in cambios || cambios.system?.vida || cambios.system?.voluntad) VentanaConflicto.refrescar(actor);
+});
 Hooks.on("ciudadTelarana.danioAplicado", revisarFin);
 
 /** Los PJ nacen con el token enlazado: el daño aplicado a su token va a la hoja (CT-34). Se respeta un valor explícito. */

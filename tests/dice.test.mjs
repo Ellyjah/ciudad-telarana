@@ -110,3 +110,14 @@ test("T-TI-07: una ventaja de apuesta y coste normal, crítico o pifia (p. 83)",
 test("Un dado inyectado fuera de rango falla de inmediato", () => {
   assert.throws(() => tirada1o3d10(() => 11), RangeError);
 });
+
+test("H20: condiciones sin fuente o con un tipo inventado se rechazan", () => {
+  assert.throws(() => dadoObjetivo([{ tipo: "ventaja" }]), TypeError);
+  assert.throws(() => dadoObjetivo([{ fuente: "dj", tipo: "doble" }]), TypeError);
+  assert.throws(() => resolver({ puntuacion: 5, dificultad: 10, condiciones: [{ fuente: "dj", tipo: "alto" }] }, d10(5, 5, 5).rng), TypeError);
+});
+
+test("H20: una comparación que no es igualar ni superar se rechaza", () => {
+  assert.throws(() => resolver({ puntuacion: 5, dificultad: 10, comparacion: "mayor" }, d10(5, 5, 5).rng), RangeError);
+  assert.throws(() => resolver({ puntuacion: 5.5, dificultad: 10 }, d10(5, 5, 5).rng), TypeError);
+});

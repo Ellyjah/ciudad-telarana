@@ -63,14 +63,25 @@ async function alRecibir(mensaje, remitenteId) {
   if (alRecibirComoDJ(mensaje, remitenteId) || alRecibirConflicto(mensaje, remitenteId)) return; // CT-34: daño y hemorragia
   if (mensaje?.accion === "resultadoCrearPj") {
     const pendiente = pendientes.get(mensaje.id);
-    if (!pendiente) return;
+    if (!pendiente || !game.users.get(remitenteId)?.isGM) return; // H12: solo vale la respuesta de una DJ
     pendientes.delete(mensaje.id);
     clearTimeout(pendiente.temporizador);
     return pendiente.resolver(mensaje);
   }
   if (mensaje?.accion !== "crearPj" || !game.users.activeGM?.isSelf) return;
+  // H12: una creación cada vez (cada una revalida la Crisálida) y, si el jugador reintenta la misma, la respuesta de la primera
+  const clave = `${remitenteId}.${mensaje.id}`;
+  if (!atendidas.has(clave)) { colaCreacion = colaCreacion.then(() => crearSolicitado(mensaje, remitenteId)); atendidas.set(clave, colaCreacion); }
+  const resultado = await atendidas.get(clave);
+  game.socket.emit(EVENTO, { accion: "resultadoCrearPj", id: mensaje.id, ...resultado }, { recipients: [remitenteId] });
+}
 
-  const responder = (resultado) => game.socket.emit(EVENTO, { accion: "resultadoCrearPj", id: mensaje.id, ...resultado }, { recipients: [remitenteId] });
+const atendidas = new Map();
+let colaCreacion = Promise.resolve();
+
+/** Cliente de la DJ: crea el PJ pedido y devuelve la respuesta para el jugador. */
+async function crearSolicitado(mensaje, remitenteId) {
+  const responder = (resultado) => resultado;
   const usuario = game.users.get(remitenteId);
   if (!usuario || !puedeUsarGenerador(usuario)) return responder({ ok: false, motivo: "CT.Generador.Error.NoAutorizado" });
   const datos = mensaje.datos;
@@ -93,16 +104,22 @@ async function alRecibir(mensaje, remitenteId) {
 export function solicitarCreacion(datos) {
   const dj = game.users.activeGM;
   if (!dj) return Promise.resolve({ ok: false, motivo: "CT.Generador.SinDJ" });
-  const id = foundry.utils.randomID();
+  // H12: si la petición anterior con los mismos datos quedó sin respuesta, se reintenta con el mismo identificador
+  const firma = JSON.stringify(datos);
+  const id = ultimaSinRespuesta?.firma === firma ? ultimaSinRespuesta.id : foundry.utils.randomID();
+  ultimaSinRespuesta = null;
   return new Promise((resolver) => {
     const temporizador = setTimeout(() => {
       pendientes.delete(id);
+      ultimaSinRespuesta = { firma, id };
       resolver({ ok: false, motivo: "CT.Generador.Error.SinRespuesta" });
     }, ESPERA_MS);
     pendientes.set(id, { resolver, temporizador });
     game.socket.emit(EVENTO, { accion: "crearPj", id, datos }, { recipients: [dj.id] });
   });
 }
+
+let ultimaSinRespuesta = null;
 
 export function activarSocketGenerador() {
   game.socket.on(EVENTO, alRecibir);

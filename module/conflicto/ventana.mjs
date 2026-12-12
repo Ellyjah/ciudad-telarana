@@ -25,11 +25,13 @@ export class VentanaConflicto extends HandlebarsApplicationMixin(ApplicationV2) 
     return ventana.render({ force: true });
   }
 
-  /** Redibuja las ventanas abiertas (ganchos updateCombat y updateActor). */
-  static refrescar() {
+  /** Redibuja las ventanas abiertas (ganchos updateCombat y updateActor). Con un actor, solo las de los conflictos en que participa (H19). */
+  static refrescar(actor) {
     for (const [id, v] of abiertas) {
       v.combat = game.combats.get(id);
-      if (!v.combat) { v.close(); abiertas.delete(id); } else if (v.rendered) v.render();
+      if (!v.combat) { v.close(); abiertas.delete(id); continue; }
+      if (actor && !estadoDe(v.combat)?.bandos.some((b) => b.participantes.includes(actor.uuid))) continue;
+      if (v.rendered) v.render();
     }
   }
 

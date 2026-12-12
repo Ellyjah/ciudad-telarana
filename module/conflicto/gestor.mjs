@@ -127,7 +127,18 @@ export async function dialogoCrear() {
 const guardar = (combat, estado) => combat.update({ [`flags.${SISTEMA}.conflicto`]: estado });
 
 /** 1o3d10 + iniciativa de cada participante en pie (D14); Veloz da dado alto. Un mensaje con todas las tiradas. */
-export async function tirarIniciativa(combat) {
+/** H10: las escrituras de un mismo conflicto se hacen de una en una (cada operación relee el estado al empezar). */
+const colas = new Map();
+function enCola(id, fn) {
+  const turno = (colas.get(id) ?? Promise.resolve()).then(fn);
+  const fin = turno.catch(() => {});
+  colas.set(id, fin);
+  fin.then(() => { if (colas.get(id) === fin) colas.delete(id); });
+  return turno;
+}
+
+export const tirarIniciativa = (combat) => enCola(combat?.id, () => tirarIniciativaAhora(combat));
+async function tirarIniciativaAhora(combat) {
   const estado = estadoDe(combat);
   if (!game.user.isGM || !estado || estado.terminado || estado.rondas.at(-1).iniciativa.length) return null;
   const salud = saludes(estado);
@@ -175,7 +186,8 @@ async function elegir(titulo, candidatos, nombres) {
 }
 
 /** Cierra la ronda (impacto por bando, D18, eliminación y desempates); la DJ resuelve los empates que el manual no aclara. */
-export async function cerrarRonda(combat) {
+export const cerrarRonda = (combat) => enCola(combat?.id, () => cerrarRondaAhora(combat));
+async function cerrarRondaAhora(combat) {
   const estado = estadoDe(combat);
   if (!game.user.isGM || !estado || estado.terminado) return null;
   const salud = saludes(estado);
@@ -238,32 +250,38 @@ export const sinSecundario = (estado) => !!estado.curioseo && !estado.objetivoSe
 
 async function anunciar(combat, estado, ronda, rolls = []) {
   const bandos = Object.fromEntries(estado.bandos.map((b) => [b.id, b.nombre]));
+  // D26: si un bando tiene tiradas privadas, su total sale como «?»; la DJ lo ve con la flag totales (alPintarMensaje)
+  const privado = (id) => !!ronda?.acciones?.some((a) => a.bando === id && a.resultadoTirada?.privada);
+  const impactos = ronda ? Object.entries(ronda.impactoPorBando) : [];
   return ChatMessage.create({
     content: await render("mensaje-ronda.hbs", {
-      ronda: ronda && { numero: ronda.numero, impactos: Object.entries(ronda.impactoPorBando).map(([id, total]) => ({ nombre: bandos[id], total })), ganador: bandos[ronda.ganador] ?? null },
+      ronda: ronda && { numero: ronda.numero, impactos: impactos.map(([id, total]) => ({ nombre: bandos[id], total: privado(id) ? "?" : total })), ganador: bandos[ronda.ganador] ?? null },
       terminado: estado.terminado, ganador: bandos[estado.ganador], secundario: sinSecundario(estado) ? null : bandos[estado.ganadorSecundario] ?? null,
       objetivos: { principal: estado.objetivoPrincipal, secundario: estado.objetivoSecundario },
       victorias: Object.entries(estado.victorias).map(([id, n]) => ({ nombre: bandos[id], n }))
     }),
-    rolls, ...(rolls.length ? { sound: CONFIG.sounds.dice } : {})
+    rolls, ...(rolls.length ? { sound: CONFIG.sounds.dice } : {}),
+    ...(impactos.some(([id]) => privado(id)) ? { flags: { [SISTEMA]: { totales: impactos.map(([, total]) => total) } } } : {})
   });
 }
 
 /** Tras aplicar daño (o cualquier cambio de salud), la DJ comprueba si algún bando ha quedado fuera. */
 export async function revisarFin() {
   if (!game.users.activeGM?.isSelf) return;
-  for (const combat of game.combats.filter((c) => estadoDe(c) && !estadoDe(c).terminado)) {
+  for (const combat of game.combats.filter((c) => estadoDe(c) && !estadoDe(c).terminado)) await enCola(combat.id, async () => {
     const estado = estadoDe(combat);
+    if (!estado || estado.terminado) return;
     const siguiente = finalizar(estado, saludes(estado));
     if (siguiente.terminado || JSON.stringify(siguiente.bandos) !== JSON.stringify(estado.bandos)) {
       await guardar(combat, siguiente);
       if (siguiente.terminado) await anunciar(combat, siguiente, null), await cambiarNudo(combat, siguiente);
     }
-  }
+  });
 }
 
 /** Sacrificio final (R-CO-11): la muerte voluntaria de un PJ gana la ronda. La DJ lo registra y el PJ muere (H03). */
-export async function registrarSacrificio(combat) {
+export const registrarSacrificio = (combat) => enCola(combat?.id, () => registrarSacrificioAhora(combat));
+async function registrarSacrificioAhora(combat) {
   const estado = estadoDe(combat);
   if (!game.user.isGM || !estado || estado.terminado) return null;
   const nombres = nombresDe(combat);
@@ -373,7 +391,7 @@ export async function actuar(combat) {
 function solicitar(datos) {
   const dj = game.users.activeGM;
   if (!dj) return aviso("CT.Conflicto.Error.SinDJ"), null;
-  if (dj.isSelf) return registrar(datos, game.user.id);
+  if (dj.isSelf) return enCola(datos.combatId, () => registrar(datos, game.user.id));
   game.socket.emit(EVENTO, { accion: "conflictoRegistrar", datos }, { recipients: [dj.id] });
   return null;
 }
@@ -381,7 +399,7 @@ function solicitar(datos) {
 export function alRecibirConflicto(mensaje, remitenteId) {
   if (!ACCIONES_SOCKET.includes(mensaje?.accion)) return false;
   if (mensaje.accion === "conflictoError") aviso("CT.Conflicto.Error.Regla", { error: detalleRegla(mensaje.datos?.error) });
-  else if (game.users.activeGM?.isSelf) registrar(mensaje.datos, remitenteId);
+  else if (game.users.activeGM?.isSelf) enCola(mensaje.datos?.combatId, () => registrar(mensaje.datos, remitenteId));
   return true;
 }
 
@@ -402,9 +420,13 @@ async function registrar(datos, usuarioId) {
   const horror = !!datos.horror; // H02: la tirada es de Horror, de la criatura que actúa contra el PJ objetivo
   const deQuien = horror ? tirada?.tipo === "horror" && datos.tipoAccion === "ataqueMental" && tirada.contexto?.fuenteUuid === datos.actorUuid && tirada.actorUuid === datos.objetivo
     : tirada?.tipo === "accion" && tirada.actorUuid === datos.actorUuid;
-  if (datos.tipoAccion !== "apoyar" && (!deQuien || tirada.contexto?.conflicto?.combatId !== combat.id)) return fallo("CT.Conflicto.Motivo.TiradaNoValida");
+  // H10: la tirada es de este combate, de esta ronda y de este tipo de acción
+  const enContexto = (c) => c?.combatId === combat.id && c.ronda === estado.ronda && c.tipoAccion === datos.tipoAccion;
+  if (datos.tipoAccion !== "apoyar" && (!deQuien || !enContexto(tirada.contexto?.conflicto))) return fallo("CT.Conflicto.Motivo.TiradaNoValida");
+  if (datos.tipoAccion === "apoyar" && (datos.mensajeId || datos.impactoId)) return fallo("CT.Conflicto.Motivo.TiradaNoValida");
   const impacto = datos.impactoId ? propio(datos.impactoId)?.flags[SISTEMA]?.tirada : null;
-  if (impacto && impacto.accionId !== datos.mensajeId) return fallo("CT.Conflicto.Motivo.ImpactoNoValido");
+  if (datos.impactoId && (!impacto || impacto.tipo !== "impacto" || impacto.accionId !== datos.mensajeId)) return fallo("CT.Conflicto.Motivo.ImpactoNoValido");
+  if (impacto && (!tirada?.resultado?.exito || datos.tipoAccion === "entorpecer")) return fallo("CT.Conflicto.Motivo.ImpactoNoValido");
   const r = tirada?.resultado;
   const origen = game.messages.get(datos.mensajeId ?? "");
   const privada = !!origen && (origen.blind || origen.whisper.length > 0); // D26: la ventana no enseña su resultado a los jugadores
