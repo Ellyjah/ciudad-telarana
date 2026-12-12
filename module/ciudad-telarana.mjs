@@ -90,6 +90,11 @@ Hooks.once("init", () => {
 Hooks.on("renderApplicationV2", (app, html) => {
   const el = app.element;
   if (!el?.classList.contains("ct")) return;
+  // CT-60: cada hoja de actor elige al abrirse dónde va su telaraña de fondo; el elemento se conserva entre renders
+  if (!el.dataset.ctTelarana && el.matches(".ct-hoja-pj, .ct-hoja-pnj, .ct-hoja-crisalida")) {
+    const posiciones = ["inf-izq", "inf-der", "inf-centro", "sup-der"];
+    el.dataset.ctTelarana = posiciones[Math.floor(Math.random() * posiciones.length)];
+  }
   const tema = game.settings.get("ciudad-telarana", "temaHojas");
   if (el.classList.contains(`theme-${tema}`) && el.classList.contains("themed")) return;
   el.classList.remove("theme-light", "theme-dark");
