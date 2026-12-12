@@ -13,6 +13,11 @@
   <label class="ct-campo"><span>{{localize "CT.Conflicto.Aliado"}}</span>
     <select name="aliado"><option value=""></option>{{#each aliados as |r|}}<option value="{{r.uuid}}">{{r.nombre}}</option>{{/each}}</select>
   </label>
+  {{#unless curioseo}}
+  <label class="ct-campo"><span>{{localize "CT.Conflicto.ContraFisico"}}</span>
+    <select name="contraFisico"><option value="defensa">{{localize "CT.Conflicto.DefensaBlanco"}}</option>{{#each distancias as |d|}}<option value="{{d.clave}}">{{localize d.etiqueta}} ({{d.dificultad}})</option>{{/each}}</select>
+  </label>
+  {{/unless}}
   {{#if armas.length}}
   <label class="ct-campo"><span>{{localize "CT.Conflicto.Arma"}}</span>
     <select name="arma"><option value="">{{localize "CT.Impacto.Progresion"}}</option>{{#each armas as |a|}}<option value="{{a.id}}">{{a.nombre}}</option>{{/each}}</select>

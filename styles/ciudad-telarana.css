@@ -994,7 +994,7 @@
 }
 
 /* CT-60: telaraña de fondo en las hojas de actor (dibujos propios, assets/telarana-*.svg). Cada hoja elige al abrirse
-   una de cuatro posiciones (data-ct-telarana, en ciudad-telarana.mjs) y solo descarga ese dibujo.
+   una de seis posiciones (data-ct-telarana, en ciudad-telarana.mjs) y solo descarga ese dibujo.
    Alto: el 60 % de la ventana, sin deformarse. Es fondo: no tapa campos ni recibe clics,
    y queda fija en su sitio porque se desplaza la pestaña, no la ventana. */
 .application.ct[data-ct-telarana] .window-content {
@@ -1016,6 +1016,14 @@
 .application.ct[data-ct-telarana="sup-der"] .window-content {
   background-image: url("../assets/telarana-sup-der.svg");
   background-position: right -10px top -10px;
+}
+.application.ct[data-ct-telarana="med-izq"] .window-content {
+  background-image: url("../assets/telarana-med-izq.svg");
+  background-position: left -10px center;
+}
+.application.ct[data-ct-telarana="med-der"] .window-content {
+  background-image: url("../assets/telarana-med-der.svg");
+  background-position: right -10px center;
 }
 
 /* CT-60: los diarios (de Foundry) siguen el ajuste temaHojas; en claro, sobre el mismo papel verde que las hojas */

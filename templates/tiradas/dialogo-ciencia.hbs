@@ -1,0 +1,9 @@
+<div class="ct-tirada-dialogo">
+  <label class="ct-campo"><span>{{localize "CT.Ciencia.Efecto"}}</span>
+    <select name="efecto">{{#each efectos as |e|}}<option value="{{e.n}}">{{localize "CT.Ciencia.Opcion" gasto=e.gasto dificultad=e.dificultad}}</option>{{/each}}<option value="libre">{{localize "CT.Tirada.Libre"}}</option></select>
+  </label>
+  <label class="ct-campo"><span>{{localize "CT.Ciencia.GastoLibre"}}</span><input type="number" name="libre" value="1" min="0" step="1" data-dtype="Number"></label>
+  <label class="ct-campo"><span>{{localize "CT.HojaItem.Recupera"}}</span>
+    <select name="recupera">{{#each recuperaciones as |r|}}<option value="{{r.clave}}">{{localize r.etiqueta}}</option>{{/each}}</select>
+  </label>
+</div>

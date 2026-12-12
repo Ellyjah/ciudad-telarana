@@ -7,9 +7,11 @@ import * as reglas from "../rules/conflicto.mjs";
 import { dadoObjetivo, resolver } from "../rules/dice.mjs";
 import { dadosCritico, formulaProgresion } from "../rules/impacto.mjs";
 import { rivalCurioseo, trasCurioseo } from "../rules/nudos.mjs";
+import { estadoVida } from "../rules/salud.mjs";
 import { dialogoAccion, dialogoAccionPnj, lanzar3d10 } from "../tiradas/accion.mjs";
 import { lanzarImpacto, tirarImpacto } from "../tiradas/impacto.mjs";
 import { formulaImpacto } from "../tiradas/opciones.mjs";
+import { tirarHorror } from "../tiradas/horror.mjs";
 
 const { DialogV2 } = foundry.applications.api;
 const SISTEMA = "ciudad-telarana";
@@ -61,9 +63,15 @@ export function turnoActual(estado, salud = saludes(estado)) {
     && !ronda.acciones.some((a) => a.actorUuid === actorUuid))?.actorUuid ?? null;
 }
 
-/** Fuentes de las condiciones del motor («apoyar:uuid») con nombre traducible. */
+/** Fuentes de las condiciones del motor («apoyar:uuid»): cada aliado cuenta por separado (H07, D15) y Valioso suma otra (D25). */
 function condicionesDeConflicto(estado, actor) {
-  const c = reglas.condicionesAccion(estado, actor.uuid).map((x) => ({ fuente: x.fuente.startsWith("apoyar") ? "apoyo" : "entorpecido", tipo: x.tipo }));
+  const c = reglas.condicionesAccion(estado, actor.uuid).flatMap((x) => {
+    const [tipoFuente, quien] = x.fuente.split(":");
+    if (tipoFuente !== "apoyar") return [{ fuente: `entorpecido:${quien}`, tipo: x.tipo }];
+    const apoyo = [{ fuente: `apoyo:${quien}`, tipo: x.tipo }];
+    if (tieneVirtud(fromUuidSync(quien), "valioso")) apoyo.push({ fuente: `valioso:${quien}`, tipo: "ventaja" });
+    return apoyo;
+  });
   if (tieneVirtud(actor, "ventajista") && reglas.esUltimaRondaPosible(estado)) c.push({ fuente: "ventajista", tipo: "ventaja" }); // D17
   return c;
 }
@@ -102,9 +110,12 @@ export async function dialogoCrear() {
   } catch (error) {
     return avisoDeError(error, "CT.Conflicto.Error.Crear"), null;
   }
-  const nombres = elegidos.map((x) => [x.t.actor.uuid, x.t.name]);
-  const combat = await Combat.create({ scene: canvas.scene.id, active: true, flags: { [SISTEMA]: { conflicto: estado, nombres } } });
-  await combat.createEmbeddedDocuments("Combatant", elegidos.map((x) => ({ tokenId: x.t.id, sceneId: canvas.scene.id, actorId: x.t.actor.id })));
+  // D26 (H16): los tokens ocultos entran con un alias; su nombre real no se guarda en el Combat, que leen todos
+  let n = 0;
+  const nombres = elegidos.map((x) => [x.t.actor.uuid, x.t.document.hidden ? game.i18n.format("CT.Conflicto.Oculto", { n: ++n }) : x.t.name]);
+  const ocultos = elegidos.filter((x) => x.t.document.hidden).map((x) => x.t.actor.uuid);
+  const combat = await Combat.create({ scene: canvas.scene.id, active: true, flags: { [SISTEMA]: { conflicto: estado, nombres, ocultos } } });
+  await combat.createEmbeddedDocuments("Combatant", elegidos.map((x) => ({ tokenId: x.t.id, sceneId: canvas.scene.id, actorId: x.t.actor.id, hidden: x.t.document.hidden })));
   return combat;
 }
 
@@ -147,7 +158,9 @@ export async function tirarIniciativa(combat) {
     const e = lista.find((x) => x.actorUuid === c.actor?.uuid);
     if (e) await c.update({ initiative: e.total });
   }
-  return ChatMessage.create({ content: await render("mensaje-iniciativa.hbs", { ronda: siguiente.ronda, orden }), rolls, sound: CONFIG.sounds.dice });
+  const mensaje = { content: await render("mensaje-iniciativa.hbs", { ronda: siguiente.ronda, orden }), rolls, sound: CONFIG.sounds.dice };
+  ChatMessage.applyRollMode(mensaje, game.settings.get("core", "rollMode")); // D26
+  return ChatMessage.create(mensaje);
 }
 
 async function elegir(titulo, candidatos, nombres) {
@@ -249,19 +262,29 @@ export async function revisarFin() {
   }
 }
 
-/** Sacrificio final (R-CO-11): la muerte voluntaria de un PJ gana la ronda. La DJ lo registra. */
+/** Sacrificio final (R-CO-11): la muerte voluntaria de un PJ gana la ronda. La DJ lo registra y el PJ muere (H03). */
 export async function registrarSacrificio(combat) {
   const estado = estadoDe(combat);
   if (!game.user.isGM || !estado || estado.terminado) return null;
   const nombres = nombresDe(combat);
-  const pjs = estado.bandos.filter((b) => !b.eliminado).flatMap((b) => b.participantes).filter((u) => fromUuidSync(u)?.type === "pj");
+  const vivo = (a) => a?.type === "pj" && estadoVida(a.system.vida.valor, a.system.atributos.fisico.valor) !== "muerto";
+  const pjs = estado.bandos.filter((b) => !b.eliminado).flatMap((b) => b.participantes).filter((u) => vivo(fromUuidSync(u)));
   const uuid = await elegir(game.i18n.localize("CT.Conflicto.Sacrificio"), pjs, nombres);
   if (!uuid) return null;
+  let siguiente;
   try {
-    await guardar(combat, reglas.sacrificio(estado, bandoDe(estado, uuid).id, uuid));
+    siguiente = reglas.sacrificio(estado, bandoDe(estado, uuid).id, uuid);
   } catch (error) {
     return avisoDeError(error), null;
   }
+  const actor = fromUuidSync(uuid);
+  const confirmado = await DialogV2.confirm({ window: { title: "CT.Conflicto.Sacrificio" }, yes: { label: "CT.Si" }, no: { label: "CT.No" },
+    content: `<p>${game.i18n.format("CT.Conflicto.SacrificioConfirmar", { nombre: foundry.utils.escapeHTML(nombres[uuid] ?? actor.name) })}</p>`, rejectClose: false });
+  if (!confirmado || !vivo(actor)) return null;
+  // Muere al llegar a −Físico (p. 87); con el Físico en blanco, a −1
+  const muerte = -Math.max(1, actor.system.atributos.fisico.valor ?? 1);
+  await actor.update({ "system.vida.valor": Math.min(actor.system.vida.valor ?? muerte, muerte) });
+  await guardar(combat, siguiente);
 }
 
 /* -------------------------------------------- */
@@ -285,13 +308,16 @@ export async function actuar(combat) {
     ? Object.entries(CT.habilidades).map(([clave, h]) => ({ valor: clave, etiqueta: game.i18n.localize(h.etiqueta) }))
     : actor.system.habilidades.map((h, n) => ({ valor: String(n), etiqueta: `${h.clave ? game.i18n.localize(CT.habilidades[h.clave].etiqueta) : h.nombre} (${h.puntuacion})` }));
   const usarArma = game.settings.get(SISTEMA, "dadoArmaConflicto") && !estado.curioseo; // en un curioseo no hay ataques
+  // H02: una criatura con Horror en su ficha puede usarlo como ataque en su turno (solo la DJ, p. 98)
+  const conHorror = game.user.isGM && actor.type === "pnj" && actor.system.horror?.valor != null && !!actor.system.horror?.impacto;
   const armas = usarArma ? actor.items.filter((i) => i.type === "arma").map((i) => ({ id: i.id, nombre: i.name })) : [];
   const datos = await DialogV2.prompt({
     window: { title: game.i18n.format("CT.Conflicto.Turno", { nombre: nombres[uuid] }), icon: "fa-solid fa-swords" },
     classes: ["ct", "ct-dialogo-tirada", "ct-dialogo-conflicto"],
     position: { width: 440 },
     content: await render("accion.hbs", {
-      acciones: estado.curioseo ? ["accion", "apoyar"] : accionesRonda, habilidades, armas, esDJ: game.user.isGM, curioseo: !!estado.curioseo,
+      acciones: estado.curioseo ? ["accion", "apoyar"] : [...accionesRonda, ...(conHorror ? ["horror"] : [])], habilidades, armas, esDJ: game.user.isGM, curioseo: !!estado.curioseo,
+      distancias: CT.tablas.distancia.filas,
       rivales: otros(false).map((u) => ({ uuid: u, nombre: nombres[u] })),
       aliados: otros(true).filter((u) => ronda.iniciativa.some((e) => e.actorUuid === u) && !ronda.acciones.some((a) => a.actorUuid === u)).map((u) => ({ uuid: u, nombre: nombres[u] }))
     }),
@@ -300,8 +326,17 @@ export async function actuar(combat) {
   });
   if (!datos) return null;
   const tipoAccion = datos.tipoAccion;
-  const objetivo = tipoAccion === "apoyar" ? datos.aliado : ["ataqueFisico", "ataqueMental", "entorpecer"].includes(tipoAccion) ? datos.rival : null;
-  if (["apoyar", "ataqueFisico", "ataqueMental", "entorpecer"].includes(tipoAccion) && !objetivo) return aviso("CT.Conflicto.Error.SinObjetivo"), null;
+  const objetivo = tipoAccion === "apoyar" ? datos.aliado : ["ataqueFisico", "ataqueMental", "entorpecer", "horror"].includes(tipoAccion) ? datos.rival : null;
+  if (["apoyar", "ataqueFisico", "ataqueMental", "entorpecer", "horror"].includes(tipoAccion) && !objetivo) return aviso("CT.Conflicto.Error.SinObjetivo"), null;
+  if (tipoAccion === "horror") { // H02: la tirada de Horror descuenta la Voluntad una vez y su impacto cuenta para la ronda como ataque mental
+    const victima = fromUuidSync(objetivo);
+    if (victima?.type !== "pj") return aviso("CT.Conflicto.Error.HorrorSoloPj"), null;
+    const valiente = victima.items.some((i) => i.type === "virtud" && !i.system.negativa && i.system.clave === "valiente");
+    const mensaje = await tirarHorror(victima, { horror: actor.system.horror.valor, formula: actor.system.horror.impacto, fuente: nombres[uuid], valiente,
+      fuenteUuid: uuid, conflicto: { combatId: combat.id, ronda: estado.ronda, tipoAccion: "ataqueMental" } });
+    if (!mensaje) return null;
+    return solicitar({ combatId: combat.id, actorUuid: uuid, ronda: estado.ronda, tipoAccion: "ataqueMental", objetivo, mensajeId: mensaje.id, horror: true });
+  }
   const pedir = (extra = {}) => solicitar({ combatId: combat.id, actorUuid: uuid, ronda: estado.ronda, tipoAccion, objetivo, ...extra });
   if (tipoAccion === "apoyar") return pedir();
 
@@ -309,6 +344,9 @@ export async function actuar(combat) {
   const blanco = objetivo && fromUuidSync(objetivo);
   const defensa = tipoAccion === "ataqueFisico" ? blanco?.system.defensaFisica : tipoAccion === "ataqueMental" ? blanco?.system.defensaMental : null;
   const fijado = { condiciones: condicionesDeConflicto(estado, actor), conflicto: { combatId: combat.id, ronda: estado.ronda, tipoAccion }, ...(defensa != null ? { dificultad: defensa, contra: "defensa" } : {}) };
+  // H04: el ataque físico va contra la Defensa física del blanco o contra una distancia (p. 85); contra la distancia basta igualar (D20)
+  const distancia = tipoAccion === "ataqueFisico" && CT.tablas.distancia.filas.find((d) => d.clave === datos.contraFisico);
+  if (distancia) Object.assign(fijado, { dificultad: distancia.dificultad, contra: "dificultad" });
   if (estado.curioseo) fijado.dificultad = rivalCurioseo(estado.curioseo.estadoInicial).dificultad; // p. 101: la del Nudo, basta igualar (D20)
   const mensaje = actor.type === "pj" ? await dialogoAccion(actor, datos.habilidad, fijado) : await dialogoAccionPnj(actor, Number(datos.habilidad), fijado);
   if (!mensaje) return null;
@@ -320,7 +358,9 @@ export async function actuar(combat) {
   const humano = actor.type === "pj" || (actor.system.tipoRival ?? CT.categoriasPnj[actor.system.categoria].tipoRival) === "humanos";
   const formula = arma ? arma.system.formula ?? CT.tablas.armas.filas.find((f) => f.clave === arma.system.categoria)?.formula
     : humano || !actor.system.impactoAtaque ? formulaProgresion(resultado.puntuacion) : actor.system.impactoAtaque;
-  const calculada = formula ? formulaImpacto({ formula, proteccion: !!datos.proteccion }) : { error: "FormulaInvalida" };
+  // H06: la protección baja la fórmula en su propia tabla (el hacha 1d6+2 es de Armas, no de Riesgo)
+  const tabla = arma ? "armas" : humano || !actor.system.impactoAtaque ? "progresion" : null;
+  const calculada = formula ? formulaImpacto({ formula, tabla, proteccion: !!datos.proteccion }) : { error: "FormulaInvalida" };
   if (calculada.error) return aviso(`CT.Impacto.Error.${calculada.error}`), pedir({ mensajeId: mensaje.id });
   const impacto = await tirarImpacto({ actor, mensajeAccion: mensaje, ...calculada, extra: dadosCritico(resultado.margen) });
   return pedir({ mensajeId: mensaje.id, impactoId: impacto?.id ?? null });
@@ -359,16 +399,23 @@ async function registrar(datos, usuarioId) {
   if (datos.ronda !== estado.ronda) return fallo("CT.Conflicto.Motivo.RondaCambiada");
   const propio = (id) => { const m = game.messages.get(id ?? ""); return m && m.author?.id === usuarioId ? m : null; };
   const tirada = datos.mensajeId ? propio(datos.mensajeId)?.flags[SISTEMA]?.tirada : null;
-  if (datos.tipoAccion !== "apoyar" && (tirada?.tipo !== "accion" || tirada.actorUuid !== datos.actorUuid || tirada.contexto?.conflicto?.combatId !== combat.id)) return fallo("CT.Conflicto.Motivo.TiradaNoValida");
+  const horror = !!datos.horror; // H02: la tirada es de Horror, de la criatura que actúa contra el PJ objetivo
+  const deQuien = horror ? tirada?.tipo === "horror" && datos.tipoAccion === "ataqueMental" && tirada.contexto?.fuenteUuid === datos.actorUuid && tirada.actorUuid === datos.objetivo
+    : tirada?.tipo === "accion" && tirada.actorUuid === datos.actorUuid;
+  if (datos.tipoAccion !== "apoyar" && (!deQuien || tirada.contexto?.conflicto?.combatId !== combat.id)) return fallo("CT.Conflicto.Motivo.TiradaNoValida");
   const impacto = datos.impactoId ? propio(datos.impactoId)?.flags[SISTEMA]?.tirada : null;
   if (impacto && impacto.accionId !== datos.mensajeId) return fallo("CT.Conflicto.Motivo.ImpactoNoValido");
   const r = tirada?.resultado;
+  const origen = game.messages.get(datos.mensajeId ?? "");
+  const privada = !!origen && (origen.blind || origen.whisper.length > 0); // D26: la ventana no enseña su resultado a los jugadores
   const salud = saludes(estado);
   try {
     let siguiente = reglas.registrarAccion(estado, {
       actorUuid: datos.actorUuid, bando: bandoDe(estado, datos.actorUuid)?.id, tipoAccion: datos.tipoAccion, objetivo: datos.objetivo ?? null,
-      resultadoTirada: r ? { exito: r.exito, critico: r.critico, pifia: r.pifia, total: r.total, margen: r.margen, puntuacion: r.puntuacion } : null,
-      impacto: impacto?.resultado.total ?? 0
+      resultadoTirada: privada && r ? { exito: horror ? !!tirada.impacto : r.exito, privada } // D26: sin cifras en el estado compartido
+        : horror ? { exito: !!tirada.impacto, total: r.total }
+        : r ? { exito: r.exito, critico: r.critico, pifia: r.pifia, total: r.total, margen: r.margen, puntuacion: r.puntuacion } : null,
+      impacto: horror ? tirada.impacto?.total ?? 0 : impacto?.resultado.total ?? 0
     }, salud);
     siguiente = finalizar(siguiente, salud);
     await guardar(combat, siguiente);

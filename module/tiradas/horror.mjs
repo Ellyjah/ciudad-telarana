@@ -61,7 +61,7 @@ export async function horrorDesdePnj(pnj) {
   }
 }
 
-export async function tirarHorror(victima, { horror, formula, fuente = null, criterioDJ = null, valiente = false, modo = modoHorror() }) {
+export async function tirarHorror(victima, { horror, formula, fuente = null, criterioDJ = null, valiente = false, modo = modoHorror(), fuenteUuid = null, conflicto = null }) {
   const system = victima.system;
   const pjTira = modo === "pjTira";
   const puntuacionPj = system.habilidades.conviccion.puntuacion;
@@ -84,7 +84,7 @@ export async function tirarHorror(victima, { horror, formula, fuente = null, cri
     speaker: ChatMessage.getSpeaker({ actor: victima }),
     content: await render("mensaje-horror.hbs", { resultado, impacto, gana, modo, fuente, horror, victima: victima.name, desglose: desgloseAccion(resultado) }),
     rolls, sound: CONFIG.sounds.dice,
-    flags: { [SISTEMA]: { tirada: { tipo: "horror", actorUuid: victima.uuid, resultado, contexto: { modo, horror, formula, fuente }, impacto } } }
+    flags: { [SISTEMA]: { tirada: { tipo: "horror", actorUuid: victima.uuid, resultado, contexto: { modo, horror, formula, fuente, fuenteUuid, conflicto }, impacto } } }
   };
   ChatMessage.applyRollMode(datos, game.settings.get("core", "rollMode"));
   return ChatMessage.create(datos);

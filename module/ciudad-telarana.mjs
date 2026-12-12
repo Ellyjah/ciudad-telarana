@@ -82,6 +82,8 @@ const opcionesTabla = {
     .map((f) => ({ valor: f.dificultad, etiqueta: game.i18n.localize(f.etiqueta) }))
 };
 Hooks.once("init", () => {
+  // H07: las fuentes llevan a veces «:uuid» para no fundir dos apoyos distintos; se traduce la parte base
+  Handlebars.registerHelper("ctFuente", (fuente) => game.i18n.localize(`CT.Tirada.Fuente.${String(fuente).split(":")[0]}`));
   Handlebars.registerHelper("ctRango", (desde, hasta) => Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i));
   Handlebars.registerHelper("ctOpciones", (tipo) => opcionesTabla[tipo]());
 });
@@ -93,7 +95,7 @@ Hooks.on("renderApplicationV2", (app, html) => {
   else if (!el?.classList.contains("ct")) return;
   // CT-60: cada hoja de actor elige al abrirse dónde va su telaraña de fondo; el elemento se conserva entre renders
   if (!el.dataset.ctTelarana && el.matches(".ct-hoja-pj, .ct-hoja-pnj, .ct-hoja-crisalida")) {
-    const posiciones = ["inf-izq", "inf-der", "inf-centro", "sup-der"];
+    const posiciones = ["inf-izq", "inf-der", "inf-centro", "sup-der", "med-izq", "med-der"];
     el.dataset.ctTelarana = posiciones[Math.floor(Math.random() * posiciones.length)];
   }
   const tema = game.settings.get("ciudad-telarana", "temaHojas");

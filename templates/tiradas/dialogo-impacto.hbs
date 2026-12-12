@@ -10,6 +10,6 @@
     </select>
   </label>
   <label class="ct-campo"><span>{{localize "CT.Impacto.FormulaLibre"}}</span><input type="text" name="formulaLibre" placeholder="{{localize "CT.Impacto.EjemploFormula"}}" list="ct-dialogo-impacto-formulas"><datalist id="ct-dialogo-impacto-formulas">{{#each (ctOpciones "formulas") as |o|}}<option value="{{o.valor}}">{{o.etiqueta}}</option>{{/each}}</datalist></label>
-  <label class="ct-casilla"><input type="checkbox" name="proteccion"> {{localize "CT.Impacto.Proteccion"}}</label>
+  {{#if esDJ}}<label class="ct-casilla"><input type="checkbox" name="proteccion"> {{localize "CT.Impacto.Proteccion"}}</label>{{/if}}
   {{#if extraPosible}}<label class="ct-casilla"><input type="checkbox" name="extra"> {{localize "CT.Impacto.Extra"}}</label>{{/if}}
 </div>

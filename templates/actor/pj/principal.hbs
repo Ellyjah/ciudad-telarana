@@ -81,7 +81,8 @@
   </ul>
   {{#if editable}}
   <div class="ct-botones">
-    {{#unless virtud}}<button type="button" data-action="crearVirtud" data-negativa="false"><i class="fa-solid fa-plus"></i> {{localize "CT.Hoja.NuevaVirtud"}}</button>{{/unless}}
+    {{#unless virtud}}{{#if esDJ}}<button type="button" data-action="crearVirtud" data-negativa="false"><i class="fa-solid fa-plus"></i> {{localize "CT.Hoja.NuevaVirtud"}}</button>{{/if}}{{/unless}}
+    <button type="button" data-action="cambiarVirtud"><i class="fa-solid fa-rotate"></i> {{localize "CT.Hoja.CambiarVirtud" coste=10}}</button>
     <button type="button" data-action="crearVirtud" data-negativa="true"><i class="fa-solid fa-plus"></i> {{localize "CT.Hoja.NuevoTrastorno"}}</button>
   </div>
   {{/if}}

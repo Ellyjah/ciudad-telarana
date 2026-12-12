@@ -41,6 +41,9 @@ export class VentanaConflicto extends HandlebarsApplicationMixin(ApplicationV2) 
   async _prepareContext() {
     const estado = estadoDe(this.combat);
     const nombres = nombresDe(this.combat);
+    // D26: la DJ ve el nombre real de los ocultos; los jugadores, el alias
+    if (game.user.isGM) for (const u of this.combat.flags["ciudad-telarana"]?.ocultos ?? []) nombres[u] = `${fromUuidSync(u)?.name ?? nombres[u]} (${nombres[u]})`;
+    const oculto = (a) => !game.user.isGM && !!a.resultadoTirada?.privada;
     const salud = saludes(estado);
     const turno = turnoActual(estado, salud);
     const ronda = estado.rondas.at(-1);
@@ -54,8 +57,9 @@ export class VentanaConflicto extends HandlebarsApplicationMixin(ApplicationV2) 
         dificultad: CONFIG.CT.tablas.curioseo.filas.find((f) => f.clave === estado.curioseo.estadoInicial)?.dificultad }) : tipo?.etiqueta,
       bandos: estado.bandos.map((b) => ({ ...b, victorias: estado.victorias[b.id], participantes: b.participantes.map((u) => ({ nombre: nombres[u], caido: caido(u) })) })),
       iniciativa: ronda.iniciativa.map((e) => ({ nombre: nombres[e.actorUuid], total: e.total, turno: e.actorUuid === turno, actuado: ronda.acciones.some((a) => a.actorUuid === e.actorUuid), caido: caido(e.actorUuid) })),
-      acciones: ronda.acciones.map((a) => ({ nombre: nombres[a.actorUuid] ?? bandos[a.bando], tipo: `CT.Conflicto.Accion.${a.tipoAccion}`, objetivo: nombres[a.objetivo] ?? null, impacto: a.impacto, exito: a.resultadoTirada?.exito })),
-      impactoRonda: estado.bandos.map((b) => ({ nombre: b.nombre, total: ronda.acciones.filter((a) => a.bando === b.id).reduce((s, a) => s + a.impacto, 0) })),
+      acciones: ronda.acciones.map((a) => ({ nombre: nombres[a.actorUuid] ?? bandos[a.bando], tipo: `CT.Conflicto.Accion.${a.tipoAccion}`, objetivo: nombres[a.objetivo] ?? null, impacto: oculto(a) ? "?" : a.impacto, exito: a.resultadoTirada?.exito })),
+      impactoRonda: estado.bandos.map((b) => { const suyas = ronda.acciones.filter((a) => a.bando === b.id);
+        return { nombre: b.nombre, total: suyas.some(oculto) ? "?" : suyas.reduce((s, a) => s + a.impacto, 0) }; }),
       sinIniciativa: !ronda.iniciativa.length, puedeCerrar: ronda.iniciativa.length > 0 || ronda.acciones.length > 0, // con un sacrificio no hace falta iniciativa
       puedeActuar: !!actor && (actor.isOwner || game.user.isGM), turno: turno && nombres[turno],
       ganador: bandos[estado.ganador], secundario: sinSecundario(estado) ? null : bandos[estado.ganadorSecundario] ?? null

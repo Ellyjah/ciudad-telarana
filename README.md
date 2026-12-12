@@ -20,13 +20,14 @@ El manual no se incluye: hace falta tenerlo para jugar.
 - **Hoja de personaje.**
   - Atributos, las 19 habilidades con su puntuación, especialidades y poderes de Ciencia Torcida.
   - Vida, Voluntad, defensas e Iniciativa calculadas solas.
-  - Virtud, trastornos, equipo y experiencia.
+  - Virtud, trastornos, equipo y experiencia. Subir habilidades y cambiar o recuperar la virtud (10 PX) cobran la experiencia solos.
+  - Ciencia Torcida: un poder fallado cuesta 1 de Voluntad; con éxito, la DJ fija el gasto desde el mensaje. Lo gastado queda anotado para recuperarlo según el poder.
 - **Tiradas.**
   - Desde la hoja: 3d10 con el dado medio, alto o bajo según las condiciones, más la puntuación, y apuesta de Voluntad.
   - El mensaje del chat muestra los dados, el dado elegido, las explosiones, el crítico y la pifia.
 - **Impacto y daño.**
-  - El impacto se tira desde el mensaje de la acción, con armas, riesgo, progresión o una fórmula libre, y protección opcional.
-  - El daño se aplica desde el chat y se reparte entre los blancos marcados.
+  - El impacto se tira desde el mensaje de la acción, con armas, riesgo, progresión o una fórmula libre. La casilla de protección solo la ve la DJ.
+  - El daño se reparte desde el chat entre los blancos marcados. Pueden repartirlo quien tiró y la DJ; lo aplica siempre el cliente de la DJ, que debe estar conectada.
   - El sistema marca solo cuándo un personaje queda inhabilitado o muere y la hemorragia.
 - **Horror y Voluntad:** tirada de Horror; con la Voluntad a 0, trastornos y, la tercera vez, el aviso de que el personaje pasa a la DJ.
 - **Recuperación:**
@@ -45,9 +46,11 @@ El manual no se incluye: hace falta tenerlo para jugar.
 - **Conflictos** (pp. 93-98), desde el registro de combates:
   - bandos y objetivos;
   - Iniciativa cada ronda;
-  - turnos en los que cada jugador actúa desde su cliente;
-  - apoyar y entorpecer;
-  - impacto por bando, tipos de rival, tres o más bandos y sacrificio final.
+  - turnos en los que cada jugador actúa desde su cliente; la DJ conectada registra cada acción;
+  - ataque físico contra la Defensa física del rival o contra una distancia; el Horror de una criatura como ataque mental;
+  - apoyar (con Valioso) y entorpecer;
+  - impacto por bando, tipos de rival, tres o más bandos y sacrificio final (el personaje muere y su bando gana la ronda);
+  - las tiradas privadas y los tokens ocultos no se muestran a los jugadores.
 - **Curioseos** (p. 101): conflicto contra un Nudo, que cambia de estado al terminar.
 
 ## Ajustes del mundo
@@ -59,6 +62,7 @@ El manual no se incluye: hace falta tenerlo para jugar.
 | Límite de 10 en las habilidades | Al nivel | La p. 102 no aclara si es el nivel o la puntuación total |
 | Usar el dado de arma en conflictos | Desactivado | Si se activa, los ataques físicos de un conflicto pueden usar la fórmula del arma en lugar de la progresión |
 | Generador de personajes | Solo la DJ | Activarlo para jugadores y elegir quiénes pueden usarlo |
+| Tema de las hojas (de cada usuario) | Claro | Hojas, ventanas y diarios en claro aunque Foundry esté en oscuro; se puede elegir el oscuro |
 
 ## Criterios propios
 
@@ -68,6 +72,7 @@ El manual es una versión preliminar. Donde no dice algo o se contradice, el sis
 
 - **Pifia con el dado alto.** Si el dado alto es un 1, los tres dados son 1: es pifia. El manual solo explica la pifia con el dado medio y el bajo.
 - **Contador de trastornos.** Cuenta las veces que la Voluntad llega a 0. Borrar un trastorno no lo hace bajar.
+- **Valioso.** Al apoyar, da al aliado una fuente más de dado alto.
 
 **Lecturas de huecos o contradicciones del manual:**
 
@@ -88,6 +93,8 @@ El manual es una versión preliminar. Donde no dice algo o se contradice, el sis
 - **Superar o igualar:** contra las defensas y en el Horror hay que superar; contra las dificultades y las distancias basta igualar.
 - **Recuperar Vida y Voluntad:** no se pasa del máximo.
 - **La casilla «Equipación»** de la hoja es un campo libre, sin efecto.
+- **Especialidades de Atletismo:** el manual no las enumera; son un campo libre y opcional.
+- **Curación:** una vez al día; el sistema no lleva la cuenta de los días de juego, así que lo vigila la DJ.
 
 ## Créditos
 
@@ -100,7 +107,7 @@ Este repositorio contiene solo el código del sistema. No incluye el manual, sus
 
 ## Licencia
 
-[Creative Commons Reconocimiento-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/deed.es), la misma licencia que *Ciudad Telaraña* y Rápido y Fácil. Ver `LICENSE`.
+[Creative Commons Reconocimiento-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)](https://creativecommons.org/licenses/by-sa/4.0/deed.es). Ver `LICENSE`. El manual preliminar de *Ciudad Telaraña* se publica bajo CC BY-SA sin indicar versión (p. 6); este sistema usa la 4.0.
 
 ## Para desarrollar
 

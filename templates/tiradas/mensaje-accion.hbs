@@ -13,13 +13,15 @@
   <p class="ct-mensaje-total"><strong>{{resultado.total}}</strong> {{localize (concat "CT.Tirada.Comparacion." resultado.comparacion)}} {{resultado.dificultad}}</p>
   <p class="ct-mensaje-veredicto ct-veredicto-{{veredicto}}">{{localize (concat "CT.Tirada.Veredicto." veredicto)}}</p>
   {{#if apuesta}}<p class="ct-mensaje-apuesta"><i class="fa-solid fa-brain"></i> {{localize "CT.Tirada.ApuestaMensaje" coste=apuesta.coste antes=apuesta.antes despues=apuesta.despues}}</p>{{/if}}
+  {{#if ciencia}}<p class="ct-mensaje-apuesta"><i class="fa-solid fa-atom"></i> {{localize "CT.Ciencia.Fallo" antes=ciencia.antes despues=ciencia.despues}}</p>{{/if}}
+  {{#if cienciaPendiente}}<button type="button" class="ct-boton-chat" data-ct-boton="ciencia"><i class="fa-solid fa-atom"></i> {{localize "CT.Ciencia.Boton"}}</button>{{/if}}
   {{#unless (or notaAtencion contexto.conflicto)}}<button type="button" class="ct-boton-chat" data-ct-boton="impacto"><i class="fa-solid fa-burst"></i> {{localize "CT.Impacto.Boton"}}</button>{{/unless}}
   <a class="ct-desglose-alternar"><i class="fa-solid fa-caret-right"></i> {{localize "CT.Tirada.Desglose"}}</a>
   <div class="ct-desglose">
     <p>{{localize "CT.Tirada.DadoObjetivo"}}: <strong>{{localize (concat "CT.Tirada.Objetivo." resultado.objetivo)}}</strong></p>
     {{#if resultado.condiciones.length}}
     <ul class="ct-desglose-condiciones">
-      {{#each resultado.condiciones as |c|}}<li>{{localize (concat "CT.Tirada.Fuente." c.fuente)}}: {{localize (concat "CT.Tirada.Tipo." c.tipo)}}</li>{{/each}}
+      {{#each resultado.condiciones as |c|}}<li>{{ctFuente c.fuente}}: {{localize (concat "CT.Tirada.Tipo." c.tipo)}}</li>{{/each}}
     </ul>
     {{else}}<p>{{localize "CT.Tirada.SinCondiciones"}}</p>{{/if}}
     <p>{{suma}}</p>

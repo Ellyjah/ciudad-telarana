@@ -16,6 +16,6 @@
   </p>
   {{/if}}
   {{#if resultado.condiciones.length}}
-  <ul class="ct-desglose-condiciones">{{#each resultado.condiciones as |c|}}<li>{{localize (concat "CT.Tirada.Fuente." c.fuente)}}: {{localize (concat "CT.Tirada.Tipo." c.tipo)}}</li>{{/each}}</ul>
+  <ul class="ct-desglose-condiciones">{{#each resultado.condiciones as |c|}}<li>{{ctFuente c.fuente}}: {{localize (concat "CT.Tirada.Tipo." c.tipo)}}</li>{{/each}}</ul>
   {{/if}}
 </div>

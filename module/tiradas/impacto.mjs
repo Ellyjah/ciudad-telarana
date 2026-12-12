@@ -48,7 +48,7 @@ export async function dialogoImpacto(mensajeAccion) {
   if (!t || !puedeGestionar(mensajeAccion)) return null;
   const actor = await fromUuid(t.actorUuid).catch(() => null);
   const resultado = t.resultado;
-  const content = await render("dialogo-impacto.hbs", { ...origenes(actor, resultado), extraPosible: resultado.critico || resultado.pifia });
+  const content = await render("dialogo-impacto.hbs", { ...origenes(actor, resultado), extraPosible: resultado.critico || resultado.pifia, esDJ: game.user.isGM });
   const opciones = await DialogV2.prompt({
     window: { title: "CT.Impacto.Titulo", icon: "fa-solid fa-burst" },
     classes: ["ct", "ct-dialogo-tirada", "ct-dialogo-impacto"],
@@ -66,7 +66,7 @@ export async function dialogoImpacto(mensajeAccion) {
   if (!opciones) return null;
   const [tabla, valor] = opciones.origen.split("|");
   const formula = valor === "libre" ? String(opciones.formulaLibre ?? "").replace(/\s+/g, "") : valor;
-  const calculada = formulaImpacto({ formula, tabla: tabla || null, proteccion: !!opciones.proteccion });
+  const calculada = formulaImpacto({ formula, tabla: tabla || null, proteccion: game.user.isGM && !!opciones.proteccion }); // D5 y H05: la protección es de la DJ
   if (calculada.error) return ui.notifications.warn(`CT.Impacto.Error.${calculada.error}`, { localize: true }), null;
   return tirarImpacto({ actor, mensajeAccion, ...calculada, extra: opciones.extra ? CONFIG.CT.impacto.dadosExtraFueraConflicto : 0 });
 }
@@ -151,18 +151,30 @@ export function alRecibirComoDJ(mensaje, remitenteId) {
   return true;
 }
 
+/** H11: mensajes cuyo daño se está aplicando ahora mismo; una segunda confirmación seguida se rechaza. */
+const aplicando = new Set();
+
 async function ejecutarComoDJ(accion, datos, usuarioId) {
   const usuario = game.users.get(usuarioId);
   const mensaje = game.messages.get(datos?.mensajeId);
   const t = tiradaDe(mensaje);
   if (!usuario || !t || !puedeGestionar(mensaje, usuario)) return console.warn(`Ciudad Telaraña | ${accion} rechazada`, datos);
-  if (ATENCIONES.includes(accion)) return atender(accion, t, mensaje);
+  if (ATENCIONES.includes(accion)) return atender(accion, t, mensaje, usuario);
   if (t.tipo !== "impacto" || t.asignaciones) return console.warn("Ciudad Telaraña | daño ya aplicado o mensaje no válido");
   const valida = validarAsignaciones(datos.asignaciones, t.resultado.total);
   if (!valida.ok) return console.warn("Ciudad Telaraña | reparto no válido", valida);
+  if (aplicando.has(mensaje.id)) return console.warn("Ciudad Telaraña | daño ya en curso");
+  aplicando.add(mensaje.id);
+  try {
+    await aplicarReparto(mensaje, t, datos.asignaciones);
+  } finally {
+    aplicando.delete(mensaje.id);
+  }
+}
 
+async function aplicarReparto(mensaje, t, asignaciones) {
   const resumen = [];
-  for (const a of datos.asignaciones) {
+  for (const a of asignaciones) {
     const actor = await fromUuid(a.actorUuid).catch(() => null);
     if (!actor || !["pj", "pnj"].includes(actor.type)) continue;
     const system = actor.system;
@@ -180,7 +192,6 @@ async function ejecutarComoDJ(accion, datos, usuarioId) {
     if (!pj) delete fila.hemorragia;
     resumen.push(fila);
   }
-  const asignaciones = datos.asignaciones;
   const content = await render("mensaje-impacto.hbs", {
     resultado: t.resultado, resumen
   });
@@ -206,10 +217,10 @@ export function trasTiradaAtencion(mensaje) {
   solicitarComoDJ(t.contexto.atencion, { mensajeId: mensaje.id });
 }
 
-/** Mensaje con lo recuperado, a nombre del paciente. */
-async function mensajeRecupera(paciente, clave, datos, rolls = []) {
+/** Mensaje con lo recuperado, a nombre del paciente, con la misma privacidad que la tirada que lo origina (D26). */
+async function mensajeRecupera(origen, paciente, clave, datos, rolls = []) {
   const texto = game.i18n.format(clave, { nombre: paciente.name, ...datos });
-  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: paciente }), rolls, content: `<div class="ct ct-mensaje-tirada"><p class="ct-mensaje-nota"><i class="fa-solid fa-heart-pulse"></i> ${texto}</p></div>` });
+  return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: paciente }), rolls, whisper: origen.whisper, blind: origen.blind, content: `<div class="ct ct-mensaje-tirada"><p class="ct-mensaje-nota"><i class="fa-solid fa-heart-pulse"></i> ${texto}</p></div>` });
 }
 
 /**
@@ -217,13 +228,16 @@ async function mensajeRecupera(paciente, clave, datos, rolls = []) {
  * Hemorragia (R-IM-08, p. 87): deja de sangrar. Curación (R-IM-09, p. 88): +1d6 de Vida. Terapia (R-IM-13, p. 91): +2 o +3
  * de Voluntad y anota la sesión.
  */
-async function atender(accion, t, mensaje) {
+async function atender(accion, t, mensaje, usuario) {
   if (t.tipo !== "accion" || !t.resultado.exito || t.contexto?.atencion !== accion || t.atendido) return;
   const paciente = await fromUuid(t.contexto.paciente).catch(() => null);
   if (paciente?.type !== "pj") return;
   const s = paciente.system;
   const minimo = { hemorragia: CONFIG.CT.salud.hemorragia.dificultadBase + s.salud.heridaMayor, curacion: s.vida.valor, terapia: s.voluntad.valor }[accion];
   if (minimo == null || t.resultado.dificultad < minimo) return console.warn(`Ciudad Telaraña | ${accion}: dificultad insuficiente`);
+  // H08: la terapia, una vez por sesión, se revalida aquí (dos terapeutas pudieron abrir el diálogo a la vez); la DJ puede repetirla
+  const sesion = sesionDe(paciente);
+  if (accion === "terapia" && !usuario.isGM && sesion != null && s.sesion.ultimaTerapia === sesion) return console.warn("Ciudad Telaraña | terapia ya hecha en esta sesión");
   await mensaje.update({ [`flags.${SISTEMA}.tirada.atendido`]: true });
 
   if (accion === "hemorragia") {
@@ -234,12 +248,12 @@ async function atender(accion, t, mensaje) {
     const roll = await new Roll(`1d${CONFIG.CT.salud.curacion.caras}`).evaluate();
     const r = recuperar({ valor: s.vida.valor, max: s.vida.max, cantidad: roll.total, heridaMayor: s.salud.heridaMayor });
     await paciente.update({ "system.vida.valor": r.valor, "system.salud.heridaMayor": r.heridaMayor });
-    return mensajeRecupera(paciente, "CT.Atencion.RecuperaVida", { cantidad: roll.total, antes: s.vida.valor, despues: r.valor }, [roll]);
+    return mensajeRecupera(mensaje, paciente, "CT.Atencion.RecuperaVida", { cantidad: roll.total, antes: s.vida.valor, despues: r.valor }, [roll]);
   }
   const cantidad = resultadoTerapia(t.resultado);
   const r = recuperar({ valor: s.voluntad.valor, max: s.voluntad.max, cantidad });
-  await paciente.update({ "system.voluntad.valor": r.valor, "system.sesion.ultimaTerapia": sesionDe(paciente) });
-  return mensajeRecupera(paciente, "CT.Atencion.RecuperaVoluntad", { cantidad, antes: s.voluntad.valor, despues: r.valor });
+  await paciente.update({ "system.voluntad.valor": r.valor, "system.sesion.ultimaTerapia": sesion });
+  return mensajeRecupera(mensaje, paciente, "CT.Atencion.RecuperaVoluntad", { cantidad, antes: s.voluntad.valor, despues: r.valor });
 }
 
 /* -------------------------------------------- */
@@ -249,7 +263,8 @@ async function atender(accion, t, mensaje) {
 /** Gancho renderChatMessageHTML: conecta los botones y los quita a quien no puede usarlos (D19). */
 export function botonesMensaje(mensaje, html) {
   for (const boton of html.querySelectorAll("[data-ct-boton]")) {
-    if (!puedeGestionar(mensaje) || (boton.dataset.ctBoton === "danio" && tiradaDe(mensaje)?.asignaciones)) {
+    if (!puedeGestionar(mensaje) || (boton.dataset.ctBoton === "danio" && tiradaDe(mensaje)?.asignaciones)
+      || (boton.dataset.ctBoton === "ciencia" && (!game.user.isGM || tiradaDe(mensaje)?.ciencia))) { // H01: el gasto lo fija la DJ, una vez
       boton.remove();
       continue;
     }
@@ -257,6 +272,7 @@ export function botonesMensaje(mensaje, html) {
       event.preventDefault();
       if (boton.dataset.ctBoton === "impacto") dialogoImpacto(mensaje);
       else if (boton.dataset.ctBoton === "danio") dialogoDanio(mensaje);
+      else if (boton.dataset.ctBoton === "ciencia") import("./accion.mjs").then((m) => m.dialogoGastoCiencia(mensaje));
     });
   }
 }

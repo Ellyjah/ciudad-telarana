@@ -5,7 +5,7 @@
  * Sale en blanco (D22): con un atributo vacío, lo que depende de él se muestra como «—».
  */
 import { ATRIBUTOS, HABILIDADES, PODERES } from "../data/claves.mjs";
-import { costeSubida } from "../rules/personaje.mjs";
+import { costeSubida, costeVirtud } from "../rules/personaje.mjs";
 import { dificultadHemorragia } from "../rules/salud.mjs";
 import { dialogoAccion } from "../tiradas/accion.mjs";
 import { dialogoHorror } from "../tiradas/horror.mjs";
@@ -26,6 +26,7 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       quitarEspecialidad: PjSheet.#quitarEspecialidad,
       subirHabilidad: PjSheet.#subirHabilidad,
       crearVirtud: PjSheet.#crearVirtud,
+      cambiarVirtud: PjSheet.#cambiarVirtud,
       abrirItem: PjSheet.#abrirItem,
       borrarItem: PjSheet.#borrarItem,
       tirarHabilidad: PjSheet.#tirarHabilidad,
@@ -231,6 +232,37 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       [`system.habilidades.${clave}.nivel`]: nivel + 1,
       "system.experiencia": this.actor.system.experiencia - coste
     });
+  }
+
+  /**
+   * D27 (R-EX-03, p. 103): cambiar o recuperar la virtud cuesta 10 PX. Se elige una que no tenga otro miembro de la Crisálida;
+   * la anterior se borra y la nueva se crea en el mismo paso.
+   */
+  static async #cambiarVirtud() {
+    const actor = this.actor;
+    const coste = costeVirtud();
+    if (actor.system.experiencia < coste) return ui.notifications.warn(game.i18n.format("CT.Hoja.SinPX", { coste }));
+    const CT = CONFIG.CT;
+    const actual = actor.items.find((i) => i.type === "virtud" && !i.system.negativa);
+    const crisalida = game.actors.find((a) => a.type === "crisalida" && a.system.miembros.has(actor.uuid));
+    const ocupadas = [...(crisalida?.system.miembros ?? [])].filter((u) => u !== actor.uuid).flatMap((u) => fromUuidSync(u)?.items?.contents ?? [])
+      .filter((i) => i.type === "virtud" && !i.system.negativa).map((i) => i.system.clave);
+    const virtudes = Object.entries(CT.virtudes).filter(([clave]) => clave !== actual?.system.clave && !ocupadas.includes(clave))
+      .map(([clave, v]) => ({ valor: clave, etiqueta: game.i18n.localize(v.etiqueta) }));
+    const habilidades = Object.entries(CT.habilidades).map(([clave, h]) => ({ valor: clave, etiqueta: game.i18n.localize(h.etiqueta) }));
+    const opciones = (lista) => lista.map((o) => `<option value="${o.valor}">${o.etiqueta}</option>`).join("");
+    const datos = await foundry.applications.api.DialogV2.prompt({
+      window: { title: "CT.Hoja.CambiarVirtudTitulo" }, classes: ["ct", "ct-dialogo-tirada"], position: { width: 420 },
+      content: `<div class="ct-tirada-dialogo"><p>${game.i18n.format("CT.Hoja.CambiarVirtudAyuda", { coste, experiencia: actor.system.experiencia })}</p>
+        <label class="ct-campo"><span>${game.i18n.localize("CT.Hoja.Virtud")}</span><select name="virtud">${opciones(virtudes)}</select></label>
+        <label class="ct-campo"><span>${game.i18n.localize("CT.Hoja.HabilidadVirtuoso")}</span><select name="habilidad">${opciones(habilidades)}</select></label></div>`,
+      ok: { label: "CT.Si", callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false
+    });
+    if (!datos?.virtud || actor.system.experiencia < coste) return;
+    if (actual) await actual.delete();
+    await actor.createEmbeddedDocuments("Item", [{ type: "virtud", name: game.i18n.localize(CT.virtudes[datos.virtud].etiqueta),
+      system: { clave: datos.virtud, habilidadElegida: datos.virtud === "virtuoso" ? datos.habilidad : null } }]);
+    return actor.update({ "system.experiencia": actor.system.experiencia - coste });
   }
 
   /** Crea una virtud (en blanco, para elegirla en su hoja) o un trastorno (D7) y abre su hoja. */

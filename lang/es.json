@@ -17,6 +17,17 @@
   },
   "CT": {
     "Sistema": "Ciudad Telaraña",
+    "Ciencia": {
+      "Titulo": "Gasto de Ciencia Torcida",
+      "Boton": "Gastar Voluntad (Ciencia Torcida)",
+      "Gastar": "Gastar",
+      "Efecto": "Efecto",
+      "Opcion": "Gasto {gasto} · dificultad {dificultad}",
+      "GastoLibre": "Gasto libre",
+      "Fallo": "Fallo con Ciencia Torcida: 1 de Voluntad ({antes} → {despues}).",
+      "Mensaje": "{nombre} gasta {cantidad} de Voluntad en {poder} ({antes} → {despues}).",
+      "Error": "El gasto debe ser un número entero."
+    },
     "Si": "Sí",
     "No": "No",
     "HojaPnj": {
@@ -373,6 +384,12 @@
       },
       "VirtudYTrastornos": "Virtud y trastornos",
       "NuevaVirtud": "Nueva virtud",
+      "CambiarVirtud": "Cambiar o recuperar virtud · {coste} PX",
+      "CambiarVirtudTitulo": "Cambiar o recuperar la virtud",
+      "Virtud": "Virtud",
+      "CambiarVirtudAyuda": "Cuesta {coste} PX (tienes {experiencia}). La virtud actual, si la hay, se sustituye. No se ofrecen las de otros miembros de la Crisálida.",
+      "SinPX": "No hay PX suficientes: hacen falta {coste}.",
+      "HabilidadVirtuoso": "Habilidad (solo para Virtuoso)",
       "NuevoTrastorno": "Nuevo trastorno",
       "Trastorno": "Trastorno",
       "UsadoSesion": "usado esta sesión",
@@ -585,6 +602,7 @@
       "SinCondiciones": "Sin ventaja ni desventaja: dado medio",
       "Fuente": {
         "virtuoso": "Virtuoso",
+        "valioso": "Valioso (apoyo)",
         "criterioDJ": "Criterio de la DJ",
         "accionEquipo": "Acción en equipo",
         "trastorno": "Trastorno",
@@ -770,6 +788,8 @@
       "IniciativaRonda": "Iniciativa de la ronda {ronda}",
       "CerrarRonda": "Cerrar la ronda",
       "Sacrificio": "Sacrificio final",
+      "Oculto": "Desconocido {n}",
+      "SacrificioConfirmar": "{nombre} muere de forma voluntaria y su bando gana esta ronda. ¿Lo confirmas?",
       "Terminar": "Terminar el conflicto",
       "TerminarPregunta": "Se borrará el combate con el estado del conflicto. Los mensajes del chat se conservan.",
       "Impacto": "impacto",
@@ -781,14 +801,17 @@
       "Rival": "Rival (ataque o entorpecer)",
       "Aliado": "Aliado (apoyar)",
       "Arma": "Arma",
-      "AyudaAccion": "Los ataques van contra la defensa del rival. Apoyar no se tira: el aliado tirará con dado alto. El impacto se tira solo si la acción tiene éxito.",
+      "ContraFisico": "Ataque físico contra",
+      "DefensaBlanco": "Defensa física del rival",
+      "AyudaAccion": "Los ataques van contra la defensa del rival o, en el físico, contra la distancia. Apoyar no se tira: el aliado tirará con dado alto. El impacto se tira solo si la acción tiene éxito.",
       "Accion": {
         "accion": "Acción",
         "ataqueFisico": "Ataque físico",
         "ataqueMental": "Ataque mental",
         "apoyar": "Apoyar",
         "entorpecer": "Entorpecer",
-        "sacrificio": "Sacrificio"
+        "sacrificio": "Sacrificio",
+        "horror": "Horror (ataque mental)"
       },
       "FinRonda": "Fin de la ronda {ronda}",
       "GanaRonda": "Gana la ronda: {bando}.",
@@ -833,6 +856,7 @@
         "Crear": "No se puede crear el conflicto. {error}",
         "Regla": "No se puede completar la acción. {error}",
         "SinObjetivo": "Elige el rival o el aliado de la acción.",
+        "HorrorSoloPj": "El Horror solo se tira contra un PJ.",
         "SinDJ": "La DJ no está conectada. La acción no se puede registrar."
       }
     }

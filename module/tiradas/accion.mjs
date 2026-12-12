@@ -62,7 +62,7 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
     trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name })),
     voluntad: actor.system.voluntad.valor,
     dificultadFijada: fijado.dificultad ?? null, contraDefensa: fijado.contra === "defensa",
-    condicionesFijas: (fijado.condiciones ?? []).map((c) => `${game.i18n.localize(`CT.Tirada.Fuente.${c.fuente}`)}: ${game.i18n.localize(`CT.Tirada.Tipo.${c.tipo}`)}`),
+    condicionesFijas: (fijado.condiciones ?? []).map((c) => `${game.i18n.localize(`CT.Tirada.Fuente.${c.fuente.split(":")[0]}`)}: ${game.i18n.localize(`CT.Tirada.Tipo.${c.tipo}`)}`),
     notaAtencion: fijado.atencion ? game.i18n.format(`CT.Atencion.${fijado.atencion}.Dialogo`, { nombre: fijado.paciente.name }) : null
   };
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, contexto);
@@ -112,7 +112,7 @@ export async function dialogoAccionPnj(actor, indice, fijado = {}) {
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-accion.hbs`, {
     pnj: true, dificultades: CT.tablas.dificultad.filas,
     dificultadFijada: fijado.dificultad ?? null, contraDefensa: fijado.contra === "defensa",
-    condicionesFijas: (fijado.condiciones ?? []).map((c) => `${game.i18n.localize(`CT.Tirada.Fuente.${c.fuente}`)}: ${game.i18n.localize(`CT.Tirada.Tipo.${c.tipo}`)}`)
+    condicionesFijas: (fijado.condiciones ?? []).map((c) => `${game.i18n.localize(`CT.Tirada.Fuente.${c.fuente.split(":")[0]}`)}: ${game.i18n.localize(`CT.Tirada.Tipo.${c.tipo}`)}`)
   });
   const opciones = await DialogV2.prompt({
     window: { title: game.i18n.format("CT.Tirada.Titulo", { habilidad: etiqueta }), icon: "fa-solid fa-dice-d10" },
@@ -175,6 +175,9 @@ export async function tirarAccion(actor, opciones) {
   }
 
   const CT = CONFIG.CT;
+  // H01 (p. 113): un poder fallado cuesta 1 de Voluntad; con éxito, la DJ fija el gasto desde el mensaje. Se anota en cienciaGastada.
+  const poder = opciones.habilidad === "cienciaTorcida" && CT.poderes[opciones.especialidad] ? opciones.especialidad : null;
+  const ciencia = poder && !resultado.exito ? await gastarCiencia(actor, poder, 1) : null;
   const contexto = {
     habilidad: opciones.habilidad, atributo: opciones.atributo,
     especialidad: ["noHaceFalta", "faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? null : opciones.especialidad,
@@ -185,9 +188,9 @@ export async function tirarAccion(actor, opciones) {
   const desglose = desgloseAccion(resultado);
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {
     habilidad: opciones.etiqueta ?? CT.habilidades[opciones.habilidad].etiqueta, atributo: opciones.atributo ? CT.atributos[opciones.atributo].etiqueta : null,
-    resultado, contexto, apuesta,
+    resultado, contexto, apuesta, ciencia, cienciaPendiente: poder && resultado.exito,
     notaAtencion: opciones.atencion ? game.i18n.format(`CT.Atencion.${opciones.atencion}.Mensaje`, { nombre: fromUuidSync(opciones.paciente)?.name }) : null,
-    especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? CT.poderes[contexto.especialidad]?.etiqueta : contexto.especialidad,
+    especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? game.i18n.localize(CT.poderes[contexto.especialidad]?.etiqueta ?? contexto.especialidad) : contexto.especialidad,
     veredicto: resultado.pifia ? "pifia" : resultado.critico ? "critico" : resultado.exito ? "exito" : "fallo",
     desglose,
     suma: game.i18n.format("CT.Tirada.Suma", { dados: desglose.suma, puntuacion: resultado.puntuacion, total: resultado.total }),
@@ -195,12 +198,49 @@ export async function tirarAccion(actor, opciones) {
   });
   const datos = {
     speaker: ChatMessage.getSpeaker({ actor }), content, rolls, sound: CONFIG.sounds.dice,
-    flags: { "ciudad-telarana": { tirada: { tipo: "accion", actorUuid: actor.uuid, resultado, contexto, apuesta } } }
+    flags: { "ciudad-telarana": { tirada: { tipo: "accion", actorUuid: actor.uuid, resultado, contexto, apuesta, poder, ciencia } } }
   };
   ChatMessage.applyRollMode(datos, game.settings.get("core", "rollMode"));
   const mensaje = await ChatMessage.create(datos);
   if (mensaje) trasTiradaAtencion(mensaje);
   return mensaje;
+}
+
+/** H01: descuenta Voluntad por un poder de Ciencia Torcida y la anota para recuperarla según el poder (CONTRATOS 9.5). */
+export async function gastarCiencia(actor, poder, cantidad, recupera = CONFIG.CT.poderes[poder]?.recupera) {
+  const antes = actor.system.voluntad.valor;
+  if (antes == null) return null;
+  const modo = typeof recupera === "string" ? recupera : Object.values(recupera ?? {})[0] ?? "inicioSesion";
+  await actor.update({ "system.voluntad.valor": antes - cantidad, "system.cienciaGastada": [...actor.system.toObject().cienciaGastada, { poder, cantidad, recupera: modo, nota: "" }] });
+  return { cantidad, antes, despues: antes - cantidad, recupera: modo };
+}
+
+/** H01: con éxito, la DJ elige el efecto (o un gasto libre) y su recuperación; se descuenta una sola vez. */
+export async function dialogoGastoCiencia(mensaje) {
+  const t = mensaje.flags["ciudad-telarana"]?.tirada;
+  if (!game.user.isGM || !t?.poder || t.ciencia || !t.resultado.exito) return null;
+  const actor = await fromUuid(t.actorUuid).catch(() => null);
+  if (!actor) return null;
+  const CT = CONFIG.CT;
+  const p = CT.poderes[t.poder];
+  const recuperaciones = typeof p.recupera === "string" ? [p.recupera] : Object.values(p.recupera);
+  const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-ciencia.hbs`, {
+    efectos: p.efectos.map((e, n) => ({ n, gasto: e.gasto, dificultad: e.dificultad.tipo === "numero" ? e.dificultad.valor : "—" })),
+    recuperaciones: recuperaciones.map((r) => ({ clave: r, etiqueta: `CT.HojaItem.Recuperacion.${r}` }))
+  });
+  const datos = await DialogV2.prompt({
+    window: { title: "CT.Ciencia.Titulo", icon: "fa-solid fa-atom" }, classes: ["ct", "ct-dialogo-tirada"], position: { width: 420 }, content,
+    ok: { label: "CT.Ciencia.Gastar", callback: (e, b) => new foundry.applications.ux.FormDataExtended(b.form).object }, rejectClose: false
+  });
+  if (!datos) return null;
+  const cantidad = datos.efecto === "libre" ? Number(datos.libre) : p.efectos[Number(datos.efecto)]?.gasto;
+  if (!Number.isSafeInteger(cantidad) || cantidad < 0) return ui.notifications.warn("CT.Ciencia.Error", { localize: true }), null;
+  const actual = game.messages.get(mensaje.id)?.flags["ciudad-telarana"]?.tirada;
+  if (actual?.ciencia) return null; // ya se gastó
+  await mensaje.update({ "flags.ciudad-telarana.tirada.ciencia": { cantidad } });
+  const ciencia = await gastarCiencia(actor, t.poder, cantidad, datos.recupera);
+  const texto = game.i18n.format("CT.Ciencia.Mensaje", { nombre: actor.name, cantidad, poder: game.i18n.localize(p.etiqueta), antes: ciencia?.antes ?? "—", despues: ciencia?.despues ?? "—" });
+  return ChatMessage.create({ speaker: mensaje.speaker, whisper: mensaje.whisper, blind: mensaje.blind, content: `<div class="ct ct-mensaje-tirada"><p class="ct-mensaje-nota"><i class="fa-solid fa-atom"></i> ${texto}</p></div>` });
 }
 
 /** Gancho de los mensajes de tirada (CT-32): despliega o pliega el desglose. */
