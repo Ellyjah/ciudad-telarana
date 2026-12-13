@@ -11,7 +11,7 @@
   <label class="ct-campo"><span>{{localize "CT.Tirada.Especialidad"}}</span>
     <select name="especialidad">
       <option value="noHaceFalta">{{localize "CT.Tirada.NoHaceFalta"}}</option>
-      {{#each especialidades as |e|}}<option value="{{e.valor}}">{{localize e.etiqueta}}</option>{{/each}}
+      {{#each especialidades as |e|}}<option value="{{e.valor}}" {{#if (eq e.valor @root.especialidadElegida)}}selected{{/if}}>{{localize e.etiqueta}}</option>{{/each}}
       <option value="faltaAtributo">{{localize "CT.Tirada.FaltaAtributo"}}</option>
       <option value="faltaCero">{{localize "CT.Tirada.FaltaCero"}}</option>
     </select>

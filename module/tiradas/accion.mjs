@@ -58,6 +58,7 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
     conEspecialidades: HABILIDADES[habilidad].especialidades,
     especialidades: datos.especialidades.map((e) => ({ valor: e, etiqueta: habilidad === "cienciaTorcida" ? CT.poderes[e]?.etiqueta ?? e : e })),
     dificultades: CT.tablas.dificultad.filas,
+    especialidadElegida: fijado.especialidad ?? null,
     virtuoso: virtud?.clave === "virtuoso" && virtud.habilidadElegida === habilidad,
     trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name })),
     voluntad: actor.system.voluntad.valor,

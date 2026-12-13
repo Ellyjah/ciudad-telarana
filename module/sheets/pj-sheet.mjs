@@ -10,6 +10,30 @@ import { dificultadHemorragia } from "../rules/salud.mjs";
 import { dialogoAccion } from "../tiradas/accion.mjs";
 import { dialogoHorror } from "../tiradas/horror.mjs";
 import { solicitarCambioNivel } from "./nivel.mjs";
+
+/**
+ * Efectos de cada poder de Ciencia Torcida (cuatro por poder), leídos de los compendios de objetos que el usuario puede ver
+ * (el de Ciencia Torcida es público, director 2026-12-13). Se guardan para la sesión.
+ */
+const efectosPoder = new Map();
+async function cargarEfectos(claves) {
+  const faltan = claves.filter((clave) => !efectosPoder.has(clave));
+  if (!faltan.length) return;
+  for (const clave of faltan) efectosPoder.set(clave, []);
+  for (const pack of game.packs) {
+    if (pack.documentName !== "Item" || !pack.testUserPermission(game.user, "OBSERVER")) continue;
+    const indice = await pack.getIndex({ fields: ["system.poder"] });
+    const ids = indice.filter((e) => e.type === "poder" && faltan.includes(e.system?.poder)).map((e) => e._id);
+    if (!ids.length) continue;
+    for (const item of await pack.getDocuments({ _id__in: ids })) efectosPoder.get(item.system.poder).push(item);
+  }
+  for (const clave of faltan) efectosPoder.get(clave).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+}
+
+function textoDificultad({ tipo, valor, valorAjeno } = {}) {
+  if (tipo !== "numero") return game.i18n.localize(`CT.HojaItem.Dificultad.${tipo}`);
+  return valorAjeno == null ? `${valor ?? "—"}` : game.i18n.format("CT.Hoja.DificultadAjena", { valor: valor ?? "—", ajeno: valorAjeno });
+}
 import { sesionDe } from "../tiradas/impacto.mjs";
 import { recuperar } from "../tiradas/opciones.mjs";
 
@@ -32,6 +56,7 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       abrirItem: PjSheet.#abrirItem,
       borrarItem: PjSheet.#borrarItem,
       tirarHabilidad: PjSheet.#tirarHabilidad,
+      tirarPoder: PjSheet.#tirarPoder,
       cortarHemorragia: PjSheet.#cortarHemorragia,
       curar: PjSheet.#curar,
       terapia: PjSheet.#terapia,
@@ -130,6 +155,16 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.columnasHabilidades = [generales.slice(0, 9), generales.slice(9)];
     context.ciencia = context.habilidades.find((h) => h.esCiencia);
     context.ciencia.sinVidente = context.virtud?.system.clave !== "vidente"; // sin Vidente no hay poderes (p. 72)
+    const poderes = system.habilidades.cienciaTorcida.especialidades;
+    await cargarEfectos(poderes);
+    context.ciencia.poderes = await Promise.all(poderes.map(async (clave, indice) => ({
+      clave, indice, abierto: this.#poderesAbiertos.has(clave),
+      etiqueta: CONFIG.CT.poderes[clave] ? game.i18n.localize(CONFIG.CT.poderes[clave].etiqueta) : clave,
+      efectos: await Promise.all((efectosPoder.get(clave) ?? []).map(async (item) => ({
+        nombre: item.name, gasto: item.system.gasto, dificultad: textoDificultad(item.system.dificultad),
+        efecto: await enriquecer(item.system.efecto)
+      })))
+    })));
     return context;
   }
 
@@ -159,9 +194,28 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   #especialidadesAbiertas = new Set();
+  #poderesAbiertos = new Set();
 
   async _onFirstRender(context, options) {
     await super._onFirstRender?.(context, options);
+    // Poderes: clic derecho despliega u oculta sus efectos; Intro o espacio, tira.
+    this.element.addEventListener("contextmenu", (event) => {
+      const linea = event.target.closest?.(".ct-pnj-capacidad-tirar[data-poder]");
+      if (!linea) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const clave = linea.dataset.poder;
+      if (this.#poderesAbiertos.has(clave)) this.#poderesAbiertos.delete(clave); else this.#poderesAbiertos.add(clave);
+      const elemento = linea.closest(".ct-pnj-capacidad");
+      elemento.classList.toggle("abierta", this.#poderesAbiertos.has(clave));
+      elemento.querySelector(".ct-pnj-capacidad-descripcion").hidden = !this.#poderesAbiertos.has(clave);
+    });
+    this.element.addEventListener("keydown", (event) => {
+      if ((event.key === "Enter" || event.key === " ") && event.target.matches?.(".ct-pnj-capacidad-tirar[data-poder]")) {
+        event.preventDefault();
+        event.target.click();
+      }
+    });
     this.element.addEventListener("contextmenu", (event) => {
       const fila = event.target.closest?.(".ct-habilidad[data-habilidad]");
       if (!fila || event.target.closest("input, select, .ct-especialidades") || !fila.querySelector(".ct-especialidades")) return;
@@ -205,6 +259,11 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** CT-31: tirada de acción de una habilidad. */
   static #tirarHabilidad(event, target) {
     return dialogoAccion(this.actor, target.dataset.clave);
+  }
+
+  /** Clic en un poder: tirada de Ciencia Torcida con ese poder ya elegido. */
+  static #tirarPoder(event, target) {
+    return dialogoAccion(this.actor, "cienciaTorcida", { especialidad: target.dataset.poder });
   }
 
   /** Tirada de Horror (CT-35): solo la DJ. */

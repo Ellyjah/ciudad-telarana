@@ -353,7 +353,7 @@
   font-size: 0.85em;
 }
 
-.ct-hoja-pnj .ct-pnj-icono {
+.ct-hoja .ct-pnj-icono {
   width: 2rem;
 }
 
@@ -1074,14 +1074,14 @@
 
 /* Capacidades especiales del PNJ (D35): una línea con nombre y valor; clic tira, clic derecho despliega la descripción. */
 .ct-hoja-pnj .ct-pnj-capacidades-titulo { font-size: 1em; font-weight: 700; margin: 12px 0 4px; padding-bottom: 2px; border-bottom: 1px solid var(--ct-filete); }
-.ct-hoja-pnj .ct-pnj-capacidades { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.ct-hoja-pnj .ct-pnj-capacidad { border-bottom: 1px solid var(--ct-filete); padding-bottom: 4px; }
-.ct-hoja-pnj .ct-pnj-capacidad-linea { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
-.ct-hoja-pnj .ct-pnj-capacidad-tirar { display: flex; justify-content: space-between; gap: 8px; cursor: pointer; padding: 2px 4px; border-radius: 3px; }
-.ct-hoja-pnj .ct-pnj-capacidad-tirar:hover, .ct-hoja-pnj .ct-pnj-capacidad-tirar:focus-visible { background: var(--ct-papel-panel); }
-.ct-hoja-pnj .ct-pnj-capacidad-valor { font-weight: 600; min-width: 2.5ch; text-align: right; }
-.ct-hoja-pnj .ct-pnj-capacidad.abierta .ct-pnj-capacidad-nombre::after { content: " ▾"; }
-.ct-hoja-pnj .ct-pnj-capacidad-descripcion { padding: 4px 4px 0; font-size: 0.95em; }
+.ct-hoja .ct-pnj-capacidades { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ct-hoja .ct-pnj-capacidad { border-bottom: 1px solid var(--ct-filete); padding-bottom: 4px; }
+.ct-hoja .ct-pnj-capacidad-linea { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.ct-hoja .ct-pnj-capacidad-tirar { display: flex; justify-content: space-between; gap: 8px; cursor: pointer; padding: 2px 4px; border-radius: 3px; }
+.ct-hoja .ct-pnj-capacidad-tirar:hover, .ct-hoja .ct-pnj-capacidad-tirar:focus-visible { background: var(--ct-papel-panel); }
+.ct-hoja .ct-pnj-capacidad-valor { font-weight: 600; min-width: 2.5ch; text-align: right; }
+.ct-hoja .ct-pnj-capacidad.abierta .ct-pnj-capacidad-nombre::after { content: " ▾"; }
+.ct-hoja .ct-pnj-capacidad-descripcion { padding: 4px 4px 0; font-size: 0.95em; }
 
 /* Editores siempre abiertos de las hojas: sin barra de herramientas (casi siempre es texto simple; siguen Ctrl+B, Ctrl+I, «- »…). */
 .ct-hoja prose-mirror:not([toggled]) .editor-menu { display: none; }
@@ -1103,3 +1103,9 @@
 .ct-hoja .ct-ciencia .ct-habilidad { grid-template-columns: minmax(0, 1fr) 5em 3.4em 2em; }
 .ct-hoja .ct-ciencia .ct-permitidas { text-align: center; }
 .ct-hoja .ct-poderes .ct-pnj-ayuda { margin: 0; font-style: italic; }
+/* Poderes de Ciencia Torcida del PJ: líneas como las capacidades; clic derecho, los cuatro efectos. */
+.ct-hoja .ct-poderes { display: block; padding-left: 1.4em; }
+.ct-hoja .ct-poderes .ct-pnj-capacidades { margin-bottom: 4px; }
+.ct-hoja .ct-poder-efecto { margin: 0 0 8px; }
+.ct-hoja .ct-poder-efecto h4 { margin: 4px 0 2px; font-size: 1em; display: flex; justify-content: space-between; gap: 8px; border: none; }
+.ct-hoja .ct-poder-efecto h4 span { font-weight: 400; font-size: 0.9em; color: var(--ct-texto-suave); }
