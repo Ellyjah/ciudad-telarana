@@ -54,7 +54,7 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
   const { datos, virtud, trastornos } = datosDelActor(actor, habilidad);
   const contexto = {
     habilidad: CT.habilidades[habilidad].etiqueta,
-    atributos: Object.entries(CT.atributos).map(([clave, a]) => ({ clave, etiqueta: a.etiqueta, valor: actor.system.atributos[clave].valor, elegido: clave === datos.atributo })),
+    atributos: Object.entries(CT.atributos).map(([clave, a]) => ({ clave, etiqueta: a.etiqueta, valor: actor.system.atributos[clave].valor, elegido: clave === HABILIDADES[habilidad].atributo })), // el habitual; otro solo para esta tirada (p. 69)
     conEspecialidades: HABILIDADES[habilidad].especialidades,
     especialidades: datos.especialidades.map((e) => ({ valor: e, etiqueta: habilidad === "cienciaTorcida" ? CT.poderes[e]?.etiqueta ?? e : e })),
     dificultades: CT.tablas.dificultad.filas,

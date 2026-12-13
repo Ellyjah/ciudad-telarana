@@ -19,7 +19,7 @@ const RUTA = "systems/ciudad-telarana/templates/actor/pj";
 export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["ct", "ct-hoja", "ct-hoja-pj"],
-    position: { width: 660, height: 720 },
+    position: { width: 600, height: 720 },
     window: { resizable: true },
     form: { submitOnChange: true },
     actions: {
@@ -76,7 +76,6 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         abreviatura: CONFIG.CT.atributos[clave].abreviatura,
         valor: system.atributos[clave].valor
       })),
-      opcionesAtributo: ATRIBUTOS.map((clave) => ({ clave, etiqueta: CONFIG.CT.atributos[clave].etiqueta })),
       habilidades: Object.entries(HABILIDADES).map(([clave, base]) => {
         const datos = system.habilidades[clave];
         const esCiencia = clave === "cienciaTorcida";
@@ -86,10 +85,7 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         return {
           clave,
           etiqueta: CONFIG.CT.habilidades[clave].etiqueta,
-          atributo: datos.atributo,
-          habitual: datos.atributo === base.atributo ? null : CONFIG.CT.atributos[base.atributo].etiqueta,
           nivel: datos.nivel,
-          total: datos.puntuacion,
           coste,
           puedeSubir: !enLimite && system.experiencia >= coste,
           motivoSubir: enLimite ? "CT.Hoja.EnLimite" : "CT.Hoja.SubirHabilidad",

@@ -155,7 +155,7 @@
 /* CT-22: habilidades */
 .ct-hoja .ct-habilidad {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 3.4em 8.4em 4.2em 2.2em 2em; /* una sola línea por habilidad; especialidades desplegables */
+  grid-template-columns: minmax(0, 1fr) 3.4em 3.4em 2em; /* nombre, especialidades x/y, nivel y flecha de subida */
   align-items: center;
   gap: 2px 6px;
   padding: 1px 0;
@@ -1093,3 +1093,7 @@
 .ct-dialogo-habilidad prose-mirror .editor-container { flex: 1; min-height: 0; height: 100%; overflow-y: auto; }
 .ct-dialogo-habilidad prose-mirror .editor-content { min-height: 100%; }
 .ct-hoja .ct-especialidades-etiqueta { font-weight: 600; margin-right: 4px; user-select: none; }
+/* Nivel del PJ: se lee como número; al pasar o con el foco se ve que se puede corregir (sin gastar experiencia). */
+.ct-hoja .ct-habilidad input.ct-nivel { border-color: transparent; background: transparent; font-weight: 700; color: var(--ct-acento); padding: 0; }
+.ct-hoja .ct-habilidad input.ct-nivel:hover, .ct-hoja .ct-habilidad input.ct-nivel:focus { border-color: var(--ct-borde); }
+.ct-hoja .ct-habilidad input.ct-nivel::-webkit-inner-spin-button, .ct-hoja .ct-habilidad input.ct-nivel::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

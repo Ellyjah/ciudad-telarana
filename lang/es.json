@@ -376,6 +376,7 @@
       "Habilidad": "Habilidad",
       "Atributo": "Atributo",
       "Nivel": "Nivel",
+      "NivelAyuda": "Clic para corregir el nivel a mano (no gasta experiencia). La flecha lo sube pagando experiencia.",
       "Total": "Total",
       "TotalCalculado": "Atributo + nivel",
       "AtributoHabitual": "Atributo habitual: {atributo}",
