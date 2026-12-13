@@ -411,6 +411,10 @@
       "EnLimite": "Ya está en el límite de 10",
       "ConfirmarSubida": "¿Subir {habilidad} a nivel {nivel} por {coste} puntos de experiencia?",
       "EspecialidadesPermitidas": "Especialidades anotadas / permitidas por el nivel",
+      "EspecialidadesAyuda": "Especialidades anotadas / permitidas por el nivel. Clic derecho en la fila: verlas y añadir",
+      "EspecialidadesCorto": "Esp.",
+      "AnadirEspecialidad": "Añadir especialidad",
+      "EspecialidadesCompletas": "Ya tiene todas las especialidades que permite su nivel",
       "HeridaMayor": "Herida más grave",
       "HeridaMayorPista": "Vida perdida en la herida más grave: fija la dificultad para cortar la hemorragia (p. 87). La edita la DJ.",
       "Sangrando": "Sangrando (lo marca la DJ)"

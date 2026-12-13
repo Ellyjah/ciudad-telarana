@@ -155,7 +155,7 @@
 /* CT-22: habilidades */
 .ct-hoja .ct-habilidad {
   display: grid;
-  grid-template-columns: 11em minmax(0, 1fr) 8.4em 4.2em 2.2em 2em; /* una sola línea por habilidad */
+  grid-template-columns: minmax(0, 1fr) 3.4em 8.4em 4.2em 2.2em 2em; /* una sola línea por habilidad; especialidades desplegables */
   align-items: center;
   gap: 2px 6px;
   padding: 1px 0;
@@ -198,14 +198,18 @@
   color: var(--ct-acento);
 }
 .ct-hoja .ct-especialidades {
+  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   gap: 4px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  padding: 2px 0 4px 1.4em;
 }
+.ct-hoja .ct-especialidades[hidden] { display: none; }
+.ct-hoja .ct-permitidas.abierta { font-weight: 700; color: var(--ct-acento); }
+.ct-hoja .ct-habilidad[data-habilidad] .ct-permitidas { cursor: context-menu; text-align: center; }
+.ct-hoja .ct-anadir-especialidad { width: 1.9em; flex: 0 0 auto; padding: 0; color: var(--ct-sobre-acento); background: var(--ct-acento-fondo); border-color: var(--ct-acento-fondo); }
+.ct-hoja .ct-anadir-especialidad:disabled { color: var(--ct-texto-suave); background: transparent; border-color: var(--ct-filete); opacity: 0.6; }
 .ct-hoja .ct-especialidad {
   white-space: nowrap;
   flex: 0 0 auto;
@@ -224,9 +228,8 @@
 }
 .ct-hoja .ct-especialidades input,
 .ct-hoja .ct-especialidades select {
-  width: 8em;
-  min-width: 5em;
-  flex: 1 1 8em;
+  width: 14em;
+  flex: 0 1 14em;
 }
 
 /* CT-41: hoja de PNJ. */

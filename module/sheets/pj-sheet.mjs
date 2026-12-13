@@ -24,6 +24,7 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { submitOnChange: true },
     actions: {
       quitarEspecialidad: PjSheet.#quitarEspecialidad,
+      anadirEspecialidad: PjSheet.#anadirEspecialidadAccion,
       subirHabilidad: PjSheet.#subirHabilidad,
       crearVirtud: PjSheet.#crearVirtud,
       cambiarVirtud: PjSheet.#cambiarVirtud,
@@ -100,7 +101,11 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           })),
           poderesLibres: esCiencia
             ? PODERES.filter((p) => !datos.especialidades.includes(p)).map((p) => ({ clave: p, etiqueta: CONFIG.CT.poderes[p].etiqueta }))
-            : []
+            : [],
+          // Con clic derecho en la fila se despliegan las especialidades; «+» solo si caben más.
+          abierta: this.#especialidadesAbiertas.has(clave),
+          puedeAnadir: datos.especialidades.length < system.especialidadesPermitidas[clave]
+            && (!esCiencia || PODERES.some((p) => !datos.especialidades.includes(p)))
         };
       }),
       vidaMax: system.vida.max,
@@ -147,6 +152,29 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (valor) this.#anadirEspecialidad(campo.dataset.nuevaEspecialidad, valor);
       });
     }
+  }
+
+  #especialidadesAbiertas = new Set();
+
+  async _onFirstRender(context, options) {
+    await super._onFirstRender?.(context, options);
+    this.element.addEventListener("contextmenu", (event) => {
+      const fila = event.target.closest?.(".ct-habilidad[data-habilidad]");
+      if (!fila || event.target.closest("input, select, .ct-especialidades") || !fila.querySelector(".ct-especialidades")) return;
+      event.preventDefault();
+      const clave = fila.dataset.habilidad;
+      if (this.#especialidadesAbiertas.has(clave)) this.#especialidadesAbiertas.delete(clave); else this.#especialidadesAbiertas.add(clave);
+      const abierta = this.#especialidadesAbiertas.has(clave);
+      fila.querySelector(".ct-especialidades").hidden = !abierta;
+      fila.querySelector(".ct-permitidas")?.classList.toggle("abierta", abierta);
+    });
+  }
+
+  static #anadirEspecialidadAccion(event, target) {
+    const campo = target.closest(".ct-especialidades")?.querySelector("[data-nueva-especialidad]");
+    const valor = campo?.value.trim();
+    if (valor) return this.#anadirEspecialidad(target.dataset.clave, valor);
+    campo?.focus();
   }
 
   #anadirEspecialidad(clave, valor) {
