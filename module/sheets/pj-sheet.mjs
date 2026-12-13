@@ -129,6 +129,8 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       dificultadHemorragia: dificultadHemorragia(system.salud.heridaMayor),
       enriquecido: {
         descripcion: await enriquecer(system.descripcion),
+        notas: await enriquecer(system.notas),
+        notasDJ: game.user.isGM ? await enriquecer(system.notasDJ) : "",
         equipoPersonal: await enriquecer(system.equipoPersonal)
       }
     });

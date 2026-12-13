@@ -31,6 +31,8 @@ export class PjData extends foundry.abstract.TypeDataModel {
       concepto: texto(),
       ocupacion: texto(),
       descripcion: new HTMLField(),
+      notas: new HTMLField(),
+      notasDJ: new HTMLField(),
       equipoPersonal: new HTMLField(),
       equipacion: texto(),
       atributos: new SchemaField(atributos),
