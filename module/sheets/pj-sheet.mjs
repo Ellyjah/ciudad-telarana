@@ -242,9 +242,9 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return dialogoAccion(this.actor, target.dataset.clave);
   }
 
-  /** Clic en un poder: tirada de Ciencia Torcida con ese poder ya elegido. */
+  /** Clic en un poder: su ventana propia (efecto, que fija la dificultad, y tirada de Ciencia Torcida). */
   static #tirarPoder(event, target) {
-    return dialogoAccion(this.actor, "cienciaTorcida", { especialidad: target.dataset.poder });
+    return dialogoAccion(this.actor, "cienciaTorcida", { poder: target.dataset.poder });
   }
 
   /** Tirada de Horror (CT-35): solo la DJ. */

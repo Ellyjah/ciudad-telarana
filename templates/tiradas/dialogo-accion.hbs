@@ -1,5 +1,11 @@
 <div class="ct-tirada-dialogo">
   {{#if notaAtencion}}<p class="ct-condicion-fija"><i class="fa-solid fa-kit-medical"></i> {{notaAtencion}}</p>{{/if}}
+  {{#if efectosPoder}}
+  <label class="ct-campo"><span>{{localize "CT.Ciencia.Efecto"}}</span>
+    <select name="efecto">{{#each efectosPoder as |e|}}<option value="{{e.valor}}">{{e.etiqueta}}</option>{{/each}}</select>
+  </label>
+  <p class="ct-condicion-fija"><i class="fa-solid fa-crosshairs"></i> {{notaObjetivo}}</p>
+  {{/if}}
   {{#unless pnj}}
   <label class="ct-campo"><span>{{localize "CT.Hoja.Atributo"}}</span>
     <select name="atributo">
@@ -11,19 +17,21 @@
   <label class="ct-campo"><span>{{localize "CT.Tirada.Especialidad"}}</span>
     <select name="especialidad">
       <option value="noHaceFalta">{{localize "CT.Tirada.NoHaceFalta"}}</option>
-      {{#each especialidades as |e|}}<option value="{{e.valor}}" {{#if (eq e.valor @root.especialidadElegida)}}selected{{/if}}>{{localize e.etiqueta}}</option>{{/each}}
+      {{#each especialidades as |e|}}<option value="{{e.valor}}">{{localize e.etiqueta}}</option>{{/each}}
       <option value="faltaAtributo">{{localize "CT.Tirada.FaltaAtributo"}}</option>
       <option value="faltaCero">{{localize "CT.Tirada.FaltaCero"}}</option>
     </select>
   </label>
   {{/if}}
   <div class="ct-fila">
+    {{#unless efectosPoder}}
     <label class="ct-campo"><span>{{localize "CT.Tirada.Dificultad"}}</span>
       <select name="dificultad">
         {{#each dificultades as |d|}}<option value="{{d.dificultad}}" {{#if (and (eq d.clave "normal") (not @root.dificultadFijada))}}selected{{/if}}>{{localize d.etiqueta}} ({{d.dificultad}})</option>{{/each}}
         <option value="libre" {{#if dificultadFijada}}selected{{/if}}>{{localize "CT.Tirada.Libre"}}</option>
       </select>
     </label>
+    {{/unless}}
     <label class="ct-campo"><span>{{localize "CT.Tirada.Valor"}}</span><input type="number" name="dificultadLibre" value="{{#if dificultadFijada}}{{dificultadFijada}}{{else}}18{{/if}}" step="1"></label>
     <label class="ct-campo"><span>{{localize "CT.Tirada.Contra"}}</span>
       <select name="contra">

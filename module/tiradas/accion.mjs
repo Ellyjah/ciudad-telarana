@@ -5,6 +5,7 @@
  * da ventaja y descuenta solo su coste (1, o 3 con crítico o pifia).
  */
 import { HABILIDADES } from "../data/claves.mjs";
+import { EFECTOS_PODERES } from "../data/efectos-poderes.mjs";
 import { dadoObjetivo, resolver } from "../rules/dice.mjs";
 
 const APUESTA = { fuente: "apuestaVoluntad", tipo: "ventaja" }; // la añade dice.resolver; aquí solo para el dado objetivo
@@ -25,15 +26,47 @@ function datosDelActor(actor, habilidad) {
   };
 }
 
+/**
+ * Efectos de un poder para su ventana propia (p. 113): el efecto se elige antes de tirar y fija la dificultad.
+ * Contra la Defensa mental o el Horror de un blanco, se toma del token marcado como objetivo; si no hay, se escribe.
+ */
+function opcionesEfecto(poder, objetivo) {
+  const CT = CONFIG.CT;
+  const defensa = objetivo?.system.defensaMental ?? null;
+  const horror = objetivo?.system.horror?.valor ?? null;
+  const opciones = [];
+  CT.poderes[poder].efectos.forEach((efecto, n) => {
+    const nombre = EFECTOS_PODERES[poder]?.[n]?.nombre ?? `${game.i18n.localize(CT.poderes[poder].etiqueta)} ${n + 1}`;
+    const { tipo, valor, valorAjeno } = efecto.dificultad;
+    const anadir = (clave, etiqueta, dificultad, contra, texto) => opciones.push({ valor: clave, dificultad, contra, gasto: efecto.gasto,
+      etiqueta: game.i18n.format("CT.Ciencia.OpcionEfecto", { nombre: etiqueta, gasto: efecto.gasto, dificultad: texto ?? dificultad ?? "—" }) });
+    const tipoTexto = (d) => `${game.i18n.localize(`CT.HojaItem.Dificultad.${tipo}`)}${d == null ? "" : ` (${d})`}`;
+    if (tipo === "numero") {
+      anadir(`${n}`, nombre, valor, "dificultad");
+      if (valorAjeno != null) anadir(`${n}:ajeno`, `${nombre} (${game.i18n.localize("CT.Ciencia.ReflejoAjeno")})`, valorAjeno, "dificultad");
+    } else if (tipo === "defensaMental") anadir(`${n}`, nombre, defensa, "defensa", tipoTexto(defensa));
+    else if (tipo === "horror") anadir(`${n}`, nombre, horror, "dificultad", tipoTexto(horror));
+    else if (tipo === "mayorDefensaHorror") {
+      const mayor = [defensa, horror].filter((v) => v != null).reduce((a, b) => Math.max(a, b), -Infinity);
+      const d = Number.isFinite(mayor) ? mayor : null;
+      anadir(`${n}`, nombre, d, "defensa", tipoTexto(d));
+    } else anadir(`${n}`, nombre, null, "dificultad", tipoTexto(null));
+  });
+  opciones.push({ valor: "libre", dificultad: null, contra: "dificultad", gasto: null, etiqueta: game.i18n.localize("CT.Ciencia.EfectoPropio") });
+  return opciones;
+}
+
 /** Lee el formulario del diálogo y lo convierte en las opciones de la tirada. */
 function leerFormulario(form, actor, habilidad, fijado = {}) {
   const f = new foundry.applications.ux.FormDataExtended(form).object;
   const { datos, virtud } = datosDelActor(actor, habilidad);
   const atributo = f.atributo;
-  const dificultad = f.dificultad === "libre" ? f.dificultadLibre : Number(f.dificultad);
+  const poder = fijado.poder ?? null; // ventana propia de un poder: el poder es la especialidad y el efecto fija la dificultad
+  const especialidad = poder ?? f.especialidad ?? "noHaceFalta";
+  const dificultad = poder || f.dificultad === "libre" ? f.dificultadLibre : Number(f.dificultad);
   const opciones = {
-    habilidad, atributo, especialidad: f.especialidad ?? "noHaceFalta",
-    puntuacion: puntuacionAccion({ atributo: actor.system.atributos[atributo].valor, nivel: datos.nivel, especialidad: f.especialidad }),
+    habilidad, atributo, especialidad, efecto: poder ? f.efecto ?? null : null,
+    puntuacion: puntuacionAccion({ atributo: actor.system.atributos[atributo].valor, nivel: datos.nivel, especialidad }),
     dificultad: Number.isInteger(dificultad) ? dificultad : null,
     comparacion: comparacionAccion(f.contra),
     trastornoId: f.trastorno || null,
@@ -52,13 +85,19 @@ function leerFormulario(form, actor, habilidad, fijado = {}) {
 export async function dialogoAccion(actor, habilidad, fijado = {}) {
   const CT = CONFIG.CT;
   const { datos, virtud, trastornos } = datosDelActor(actor, habilidad);
+  const poder = fijado.poder ?? null;
+  const objetivo = poder ? game.user.targets.first()?.actor ?? null : null;
   const contexto = {
     habilidad: CT.habilidades[habilidad].etiqueta,
+    efectosPoder: poder ? opcionesEfecto(poder, objetivo) : null,
+    notaObjetivo: poder ? (objetivo ? game.i18n.format("CT.Ciencia.Objetivo", { nombre: objetivo.name }) : game.i18n.localize("CT.Ciencia.SinObjetivo")) : null,
     atributos: Object.entries(CT.atributos).map(([clave, a]) => ({ clave, etiqueta: a.etiqueta, valor: actor.system.atributos[clave].valor, elegido: clave === HABILIDADES[habilidad].atributo })), // el habitual; otro solo para esta tirada (p. 69)
-    conEspecialidades: HABILIDADES[habilidad].especialidades,
-    especialidades: datos.especialidades.map((e) => ({ valor: e, etiqueta: habilidad === "cienciaTorcida" ? CT.poderes[e]?.etiqueta ?? e : e })),
+    conEspecialidades: !poder && HABILIDADES[habilidad].especialidades,
+    // Fuera de un conflicto, los poderes se usan desde su ventana propia; aquí, Ciencia Torcida para otros usos.
+    // En un conflicto la acción se registra desde esta ventana, así que siguen ofreciéndose.
+    especialidades: datos.especialidades.filter((e) => fijado.conflicto || !CT.poderes[e])
+      .map((e) => ({ valor: e, etiqueta: CT.poderes[e]?.etiqueta ?? e })),
     dificultades: CT.tablas.dificultad.filas,
-    especialidadElegida: fijado.especialidad ?? null,
     virtuoso: virtud?.clave === "virtuoso" && virtud.habilidadElegida === habilidad,
     trastornos: trastornos.map((t) => ({ id: t.id, nombre: t.name })),
     voluntad: actor.system.voluntad.valor,
@@ -72,17 +111,29 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
     const o = leerFormulario(form, actor, habilidad, fijado);
     form.querySelector("[data-previa-puntuacion]").textContent = o.puntuacion ?? "—";
     form.querySelector("[data-previa-objetivo]").textContent = game.i18n.localize(`CT.Tirada.Objetivo.${o.objetivo}`);
-    form.querySelector("[name=dificultadLibre]").closest("label").hidden = form.elements.dificultad.value !== "libre";
+    if (form.elements.dificultad) form.querySelector("[name=dificultadLibre]").closest("label").hidden = form.elements.dificultad.value !== "libre";
   };
+  // Al elegir el efecto se rellenan la dificultad y contra qué se compara.
+  const aplicarEfecto = (form) => {
+    const efecto = contexto.efectosPoder.find((e) => e.valor === form.elements.efecto.value);
+    form.elements.dificultadLibre.value = efecto?.dificultad ?? "";
+    form.elements.contra.value = efecto?.contra ?? "dificultad";
+  };
+  const titulo = poder ? game.i18n.format("CT.Ciencia.Usar", { poder: game.i18n.localize(CT.poderes[poder].etiqueta) })
+    : game.i18n.format("CT.Tirada.Titulo", { habilidad: game.i18n.localize(contexto.habilidad) });
 
   const opciones = await DialogV2.prompt({
-    window: { title: game.i18n.format("CT.Tirada.Titulo", { habilidad: game.i18n.localize(contexto.habilidad) }), icon: "fa-solid fa-dice-d10" },
+    window: { title: titulo, icon: poder ? "fa-solid fa-atom" : "fa-solid fa-dice-d10" },
     classes: ["ct", "ct-dialogo-tirada"],
     position: { width: 440 },
     content,
     ok: { label: "CT.Tirada.Tirar", icon: "fa-solid fa-dice-d10", callback: (event, button) => leerFormulario(button.form, actor, habilidad, fijado) },
     render: (event, dialog) => {
       const form = dialog.element.querySelector("form");
+      if (poder) {
+        form.elements.efecto.addEventListener("change", () => aplicarEfecto(form));
+        aplicarEfecto(form);
+      }
       form.addEventListener("change", () => actualizarPrevia(form));
       actualizarPrevia(form);
     },
@@ -197,6 +248,7 @@ export async function tirarAccion(actor, opciones) {
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {
     habilidad: opciones.etiqueta ?? CT.habilidades[opciones.habilidad].etiqueta, atributo: opciones.atributo ? CT.atributos[opciones.atributo].etiqueta : null,
     resultado, contexto, apuesta, ciencia, cienciaPendiente: poder && resultado.exito,
+    efectoPoder: poder && opciones.efecto ? nombreEfecto(poder, opciones.efecto) : null,
     notaAtencion: opciones.atencion ? game.i18n.format(`CT.Atencion.${opciones.atencion}.Mensaje`, { nombre: fromUuidSync(opciones.paciente)?.name }) : null,
     especialidad: contexto.especialidad && opciones.habilidad === "cienciaTorcida" ? game.i18n.localize(CT.poderes[contexto.especialidad]?.etiqueta ?? contexto.especialidad) : contexto.especialidad,
     veredicto: resultado.pifia ? "pifia" : resultado.critico ? "critico" : resultado.exito ? "exito" : "fallo",
@@ -206,12 +258,20 @@ export async function tirarAccion(actor, opciones) {
   });
   const datos = {
     speaker: ChatMessage.getSpeaker({ actor }), content, rolls, sound: CONFIG.sounds.dice,
-    flags: { "ciudad-telarana": { tirada: { tipo: "accion", actorUuid: actor.uuid, resultado, contexto, apuesta, poder, ciencia } } }
+    flags: { "ciudad-telarana": { tirada: { tipo: "accion", actorUuid: actor.uuid, resultado, contexto, apuesta, poder, ciencia, efecto: opciones.efecto ?? null } } }
   };
   ChatMessage.applyRollMode(datos, game.settings.get("core", "rollMode"));
   const mensaje = await ChatMessage.create(datos);
   if (mensaje) trasTiradaAtencion(mensaje);
   return mensaje;
+}
+
+/** Nombre del efecto elegido en la ventana de un poder («2», «2:ajeno» o «libre»). */
+function nombreEfecto(poder, efecto) {
+  if (efecto === "libre") return game.i18n.localize("CT.Ciencia.EfectoPropioCorto");
+  const [n, ajeno] = efecto.split(":");
+  const nombre = EFECTOS_PODERES[poder]?.[Number(n)]?.nombre ?? efecto;
+  return ajeno ? `${nombre} (${game.i18n.localize("CT.Ciencia.ReflejoAjeno")})` : nombre;
 }
 
 /** H01: descuenta Voluntad por un poder de Ciencia Torcida y la anota para recuperarla según el poder (CONTRATOS 9.5). */
@@ -232,8 +292,12 @@ export async function dialogoGastoCiencia(mensaje) {
   const CT = CONFIG.CT;
   const p = CT.poderes[t.poder];
   const recuperaciones = typeof p.recupera === "string" ? [p.recupera] : Object.values(p.recupera);
+  const elegido = t.efecto && t.efecto !== "libre" ? Number(t.efecto.split(":")[0]) : null;
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/dialogo-ciencia.hbs`, {
-    efectos: p.efectos.map((e, n) => ({ n, gasto: e.gasto, dificultad: e.dificultad.tipo === "numero" ? e.dificultad.valor : "—" })),
+    efectos: p.efectos.map((e, n) => ({ n, gasto: e.gasto, dificultad: e.dificultad.tipo === "numero" ? e.dificultad.valor : "—",
+      nombre: EFECTOS_PODERES[t.poder]?.[n]?.nombre ?? `${n + 1}`, elegido: n === elegido })),
+    libreElegido: t.efecto === "libre",
+    gastoInicial: elegido != null ? p.efectos[elegido]?.gasto ?? 1 : 1,
     recuperaciones: recuperaciones.map((r) => ({ clave: r, etiqueta: `CT.HojaItem.Recuperacion.${r}` }))
   });
   const datos = await DialogV2.prompt({
