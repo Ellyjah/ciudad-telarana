@@ -8,7 +8,7 @@
   {{#if system.mapa}}<img class="ct-crisalida-mapa" src="{{system.mapa}}" alt="{{localize "CT.HojaCrisalida.Mapa"}}">{{/if}}
   <div>
     <h3 class="ct-titulo">{{localize "CT.HojaCrisalida.Notas"}}</h3>
-    <prose-mirror class="ct-editor" name="system.notas" value="{{system.notas}}" toggled
+    <prose-mirror class="ct-editor" name="system.notas" value="{{system.notas}}"
       {{#unless editable}}disabled{{/unless}}>{{{notas}}}</prose-mirror>
   </div>
 </section>

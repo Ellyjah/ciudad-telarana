@@ -409,6 +409,10 @@
 .ct-hoja-item .ct-item-editor .ct-editor {
   min-height: 115px;
 }
+/* El editor ocupa el alto libre; los campos sueltos no se estiran (ct-campo lleva flex: 1 para las filas). */
+.ct-hoja-item .ct-item-cuerpo > .ct-campo { flex: 0 0 auto; }
+.ct-hoja-item .ct-item-editor { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.ct-hoja-item .ct-item-editor .ct-editor { flex: 1 1 auto; }
 
 .ct-hoja-item .ct-item-especialidades {
   display: flex;

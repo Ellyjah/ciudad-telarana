@@ -66,6 +66,17 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", activarSocketGenerador);
+
+// Descripciones y notas siempre editables (sin botón de edición): el editor de Foundry solo guarda con Ctrl+S,
+// su botón o al destruirse, así que se guarda también al salir de él.
+document.addEventListener("focusout", (evento) => {
+  const editor = evento.target.closest?.("prose-mirror:not([toggled])");
+  if (!editor || editor.disabled || editor.contains(evento.relatedTarget)) return;
+  const documento = foundry.applications.instances.get(editor.closest(".application")?.id)?.document;
+  if (!documento?.isOwner || !editor.name?.startsWith("system.")) return;
+  const valor = editor.value;
+  if (valor !== (foundry.utils.getProperty(documento, editor.name) ?? "")) documento.update({ [editor.name]: valor });
+}, true);
 Hooks.on("renderChatMessageHTML", alPintarMensaje);
 
 /* CT-60: opciones de los desplegables, sacadas de las tablas de config.mjs (nada escrito a mano en las plantillas). */

@@ -10,7 +10,7 @@
     </div>
     {{#each habilidades as |h|}}
     <div class="ct-habilidad" data-habilidad="{{h.clave}}">
-      <span class="ct-habilidad-nombre">{{#if @root.editable}}<a data-action="tirarHabilidad" data-clave="{{h.clave}}" data-tooltip="{{localize "CT.Tirada.Tirar"}}"><i class="fa-solid fa-dice-d10"></i> {{localize h.etiqueta}}</a>{{else}}{{localize h.etiqueta}}{{/if}}{{#if h.conEspecialidades}}*{{/if}}</span>
+      <span class="ct-habilidad-nombre">{{#if @root.editable}}<a data-action="tirarHabilidad" data-clave="{{h.clave}}" data-tooltip="{{localize "CT.Tirada.Tirar"}}"><i class="fa-solid fa-dice-d10"></i> {{localize h.etiqueta}}</a>{{else}}{{localize h.etiqueta}}{{/if}}</span>
       {{#if h.conEspecialidades}}
       <span class="ct-permitidas{{#if h.abierta}} abierta{{/if}}" data-tooltip="{{localize "CT.Hoja.EspecialidadesAyuda"}}">{{h.especialidades.length}}/{{h.permitidas}}</span>
       {{else}}
