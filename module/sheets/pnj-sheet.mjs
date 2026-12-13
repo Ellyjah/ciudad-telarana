@@ -23,6 +23,7 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { submitOnChange: true, closeOnSubmit: false },
     actions: {
       anadirHabilidad: PnjSheet.#anadirHabilidad,
+      editarHabilidad: PnjSheet.#editarHabilidad,
       quitarHabilidad: PnjSheet.#quitarHabilidad,
       abrirItem: PnjSheet.#abrirItem,
       borrarItem: PnjSheet.#borrarItem,
@@ -65,9 +66,10 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       esDJ: game.user.isGM,
       inhabilitado: estadoVida(system.vida.valor, null) === "inhabilitado",
       usaProgresion: (system.tipoRival ?? tipoDeducido) === "humanos",
-      filasHabilidad: system.habilidades.map(({ clave, nombre, puntuacion }, indice) => ({
-        clave, nombre, puntuacion, indice, personalizada: clave == null,
-      })),
+      filasHabilidad: await Promise.all(system.habilidades.map(async ({ clave, nombre, puntuacion, descripcion }, indice) => ({
+        indice, puntuacion, etiqueta: clave ? game.i18n.localize(habilidades[clave]) : nombre,
+        abierta: this.#habilidadesAbiertas.has(indice), descripcion: await enriquecer(descripcion),
+      }))),
       formas: FORMAS.map(clave => ({
         clave, etiqueta: CT.formasCienciaOscura[clave].etiqueta, activa: formasActivas.has(clave),
       })),
@@ -112,16 +114,17 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       evento.preventDefault();
       if (this.isEditable) evento.target.click();
     });
-    // Capacidades: clic derecho despliega u oculta la descripción; Intro o espacio sobre la línea, tira.
+    // Habilidades y capacidades: clic derecho despliega u oculta la descripción; Intro o espacio sobre la línea, tira.
     this.element.addEventListener("contextmenu", evento => {
       const linea = evento.target.closest?.(".ct-pnj-capacidad-tirar");
       if (!linea) return;
       evento.preventDefault();
-      const elemento = linea.closest("[data-item-id]");
-      const id = elemento.dataset.itemId;
-      if (this.#capacidadesAbiertas.has(id)) this.#capacidadesAbiertas.delete(id); else this.#capacidadesAbiertas.add(id);
-      elemento.classList.toggle("abierta", this.#capacidadesAbiertas.has(id));
-      elemento.querySelector(".ct-pnj-capacidad-descripcion").hidden = !this.#capacidadesAbiertas.has(id);
+      const elemento = linea.closest(".ct-pnj-capacidad");
+      const [abiertas, id] = elemento.dataset.itemId
+        ? [this.#capacidadesAbiertas, elemento.dataset.itemId] : [this.#habilidadesAbiertas, Number(elemento.dataset.indice)];
+      if (abiertas.has(id)) abiertas.delete(id); else abiertas.add(id);
+      elemento.classList.toggle("abierta", abiertas.has(id));
+      elemento.querySelector(".ct-pnj-capacidad-descripcion").hidden = !abiertas.has(id);
     });
     this.element.addEventListener("keydown", evento => {
       if ((evento.key === "Enter" || evento.key === " ") && evento.target.matches?.(".ct-pnj-capacidad-tirar")) {
@@ -132,6 +135,7 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   #capacidadesAbiertas = new Set();
+  #habilidadesAbiertas = new Set();
 
   _onChangeForm(configuracion, evento) {
     if (restaurarFormulaInvalida(evento, this.actor, {
@@ -166,6 +170,7 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           clave: Object.hasOwn(fila, "clave") ? fila.clave || null : original.clave,
           nombre: fila.nombre ?? original.nombre,
           puntuacion: Object.hasOwn(fila, "puntuacion") ? fila.puntuacion : original.puntuacion,
+          descripcion: fila.descripcion ?? original.descripcion,
         };
       });
     }
@@ -199,18 +204,72 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
   }
 
-  static #anadirHabilidad() {
-    return this.#editarHabilidades(filas => [...filas, { clave: null, nombre: "", puntuacion: 0 }]);
+  /** Ventana para elegir una habilidad del manual o escribir una propia, con su puntuación y descripción. */
+  async #dialogoHabilidad(fila) {
+    const escapar = Handlebars.escapeExpression;
+    const opciones = Object.entries(habilidades).map(([clave, etiqueta]) =>
+      `<option value="${clave}"${clave === fila?.clave ? " selected" : ""}>${escapar(game.i18n.localize(etiqueta))}</option>`).join("");
+    const descripcion = fila?.descripcion ?? "";
+    return foundry.applications.api.DialogV2.wait({
+      window: { title: fila ? "CT.HojaPnj.EditarHabilidad" : "CT.HojaPnj.AnadirHabilidad" },
+      classes: ["ct", "ct-dialogo-tirada", "ct-dialogo-habilidad"], position: { width: 440 },
+      content: `<div class="ct-tirada-dialogo">
+        <label class="ct-campo"><span>${game.i18n.localize("CT.Hoja.Habilidad")}</span>
+          <select name="clave"><option value="">${game.i18n.localize("CT.HojaPnj.OtraHabilidad")}</option>${opciones}</select></label>
+        <label class="ct-campo ct-dialogo-nombre"><span>${game.i18n.localize("CT.HojaPnj.NombreHabilidad")}</span>
+          <input type="text" name="nombre" value="${escapar(fila?.clave ? "" : fila?.nombre ?? "")}"></label>
+        <label class="ct-campo"><span>${game.i18n.localize("CT.HojaPnj.Puntuacion")}</span>
+          <input type="number" name="puntuacion" step="1" min="0" value="${fila?.puntuacion ?? 0}"></label>
+        <div class="ct-campo"><span>${game.i18n.localize("CT.Hoja.Pestana.descripcion")}</span>
+          <prose-mirror class="ct-editor" name="descripcion" value="${escapar(descripcion)}">${descripcion}</prose-mirror></div>
+      </div>`,
+      render: (_evento, dialogo) => {
+        const select = dialogo.element.querySelector("select[name=clave]");
+        const nombre = dialogo.element.querySelector(".ct-dialogo-nombre");
+        const actualizar = () => { nombre.hidden = !!select.value; };
+        select.addEventListener("change", actualizar);
+        actualizar();
+      },
+      buttons: [
+        { action: "aceptar", label: "CT.Aceptar", icon: "fa-solid fa-check", default: true, callback: (_e, boton) => {
+          const { clave, nombre, puntuacion } = boton.form.elements;
+          return { clave: clave.value || null, nombre: clave.value ? game.i18n.localize(habilidades[clave.value]) : nombre.value.trim(),
+            puntuacion: Math.max(0, Math.trunc(Number(puntuacion.value) || 0)),
+            descripcion: boton.form.querySelector("prose-mirror").value ?? "" };
+        } },
+        { action: "cancelar", label: "CT.Cancelar", icon: "fa-solid fa-xmark" },
+      ],
+      rejectClose: false,
+    }).then(datos => {
+      if (datos?.puntuacion === undefined) return null;
+      if (!datos.nombre) { ui.notifications.warn("CT.HojaPnj.FaltaNombre", { localize: true }); return null; }
+      return datos;
+    });
+  }
+
+  static async #anadirHabilidad() {
+    if (!this.isEditable) return;
+    const datos = await this.#dialogoHabilidad(null);
+    if (datos) return this.#editarHabilidades(filas => [...filas, datos]);
+  }
+
+  static async #editarHabilidad(_evento, objetivo) {
+    if (!this.isEditable) return;
+    const indice = Number(objetivo.dataset.indice);
+    const datos = await this.#dialogoHabilidad(this.actor.system.habilidades[indice]);
+    if (datos) return this.#editarHabilidades(filas => filas.map((fila, actual) => actual === indice ? datos : fila));
   }
 
   static #quitarHabilidad(_evento, objetivo) {
     const indice = Number(objetivo.dataset.indice);
+    this.#habilidadesAbiertas.clear();
     return this.#editarHabilidades(filas => Number.isInteger(indice) && indice >= 0 && indice < filas.length
       ? filas.filter((_, actual) => actual !== indice)
       : filas);
   }
 
   static #tirarHabilidad(_evento, objetivo) {
+    if (!this.isEditable) return;
     return dialogoAccionPnj(this.actor, Number(objetivo.dataset.indice));
   }
 

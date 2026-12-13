@@ -106,7 +106,8 @@ export class PnjData extends foundry.abstract.TypeDataModel {
       habilidades: new ArrayField(new SchemaField({
         clave: claveNula(Object.keys(HABILIDADES)),
         nombre: texto(),
-        puntuacion: entero(0)
+        puntuacion: entero(0),
+        descripcion: new HTMLField()
       })),
       horror: new SchemaField({ valor: enteroNulo(), impacto: formulaNula() }),
       impactoAtaque: formulaNula(),

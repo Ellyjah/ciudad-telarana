@@ -19,7 +19,7 @@ const RUTA = "systems/ciudad-telarana/templates/actor/pj";
 export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["ct", "ct-hoja", "ct-hoja-pj"],
-    position: { width: 720, height: 720 },
+    position: { width: 660, height: 720 },
     window: { resizable: true },
     form: { submitOnChange: true },
     actions: {
@@ -142,18 +142,6 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     for (const boton of this.form?.querySelectorAll("[data-ct-libre]") ?? []) boton.disabled = false;
   }
 
-  async _onRender(context, options) {
-    await super._onRender(context, options);
-    // El campo para añadir especialidades no tiene name: no entra en el formulario, se trata aquí.
-    for (const campo of this.element.querySelectorAll("[data-nueva-especialidad]")) {
-      campo.addEventListener("change", (event) => {
-        event.stopPropagation();
-        const valor = campo.value.trim();
-        if (valor) this.#anadirEspecialidad(campo.dataset.nuevaEspecialidad, valor);
-      });
-    }
-  }
-
   #especialidadesAbiertas = new Set();
 
   async _onFirstRender(context, options) {
@@ -170,11 +158,25 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     });
   }
 
-  static #anadirEspecialidadAccion(event, target) {
-    const campo = target.closest(".ct-especialidades")?.querySelector("[data-nueva-especialidad]");
-    const valor = campo?.value.trim();
-    if (valor) return this.#anadirEspecialidad(target.dataset.clave, valor);
-    campo?.focus();
+  /** El «+» abre una ventana pequeña con un único campo: el nombre (o el poder, en Ciencia Torcida). */
+  static async #anadirEspecialidadAccion(event, target) {
+    const clave = target.dataset.clave;
+    const lista = this.actor.system.habilidades[clave].especialidades;
+    const campo = clave === "cienciaTorcida"
+      ? `<select name="valor" autofocus>${PODERES.filter((p) => !lista.includes(p))
+        .map((p) => `<option value="${p}">${game.i18n.localize(CONFIG.CT.poderes[p].etiqueta)}</option>`).join("")}</select>`
+      : `<input type="text" name="valor" autofocus>`;
+    const valor = await foundry.applications.api.DialogV2.wait({
+      window: { title: game.i18n.format("CT.Hoja.AnadirEspecialidadTitulo", { habilidad: game.i18n.localize(CONFIG.CT.habilidades[clave].etiqueta) }) },
+      classes: ["ct", "ct-dialogo-tirada"], position: { width: 360 },
+      content: `<div class="ct-tirada-dialogo"><label class="ct-campo"><span>${game.i18n.localize(clave === "cienciaTorcida" ? "CT.Hoja.NuevoPoder" : "CT.Hoja.NombreEspecialidad")}</span>${campo}</label></div>`,
+      buttons: [
+        { action: "aceptar", label: "CT.Aceptar", icon: "fa-solid fa-check", default: true, callback: (e, b) => b.form.elements.valor.value.trim() },
+        { action: "cancelar", label: "CT.Cancelar", icon: "fa-solid fa-xmark" }
+      ],
+      rejectClose: false
+    });
+    if (typeof valor === "string" && valor) return this.#anadirEspecialidad(clave, valor);
   }
 
   #anadirEspecialidad(clave, valor) {

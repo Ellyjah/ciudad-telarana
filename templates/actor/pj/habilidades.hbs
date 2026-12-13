@@ -28,18 +28,11 @@
         data-tooltip="{{localize h.motivoSubir coste=h.coste}}" aria-label="{{localize "CT.Hoja.SubirHabilidad"}}"><i class="fa-solid fa-arrow-up"></i></button>{{/if}}</span>
       {{#if h.conEspecialidades}}
       <div class="ct-especialidades"{{#unless h.abierta}} hidden{{/unless}}>
+        <span class="ct-especialidades-etiqueta">{{localize "CT.Hoja.Especialidades"}}</span>
         {{#each h.especialidades as |e|}}
         <span class="ct-especialidad">{{e.etiqueta}}{{#if @root.editable}}<a data-action="quitarEspecialidad" data-clave="{{h.clave}}" data-indice="{{e.indice}}" data-tooltip="{{localize "CT.Hoja.Quitar"}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</span>
         {{/each}}
         {{#if @root.editable}}
-        {{#if h.esCiencia}}
-        <select data-nueva-especialidad="{{h.clave}}" aria-label="{{localize "CT.Hoja.NuevoPoder"}}" {{#unless h.puedeAnadir}}disabled{{/unless}}>
-          <option value="">{{localize "CT.Hoja.NuevoPoder"}}</option>
-          {{#each h.poderesLibres as |p|}}<option value="{{p.clave}}">{{localize p.etiqueta}}</option>{{/each}}
-        </select>
-        {{else}}
-        <input type="text" data-nueva-especialidad="{{h.clave}}" placeholder="{{localize "CT.Hoja.NuevaEspecialidad"}}" {{#unless h.puedeAnadir}}disabled{{/unless}}>
-        {{/if}}
         <button type="button" class="ct-anadir-especialidad" data-action="anadirEspecialidad" data-clave="{{h.clave}}" {{#unless h.puedeAnadir}}disabled{{/unless}}
           data-tooltip="{{localize (ifThen h.puedeAnadir "CT.Hoja.AnadirEspecialidad" "CT.Hoja.EspecialidadesCompletas")}}" aria-label="{{localize "CT.Hoja.AnadirEspecialidad"}}"><i class="fa-solid fa-plus"></i></button>
         {{/if}}

@@ -1085,3 +1085,11 @@
 
 /* Editores siempre abiertos de las hojas: sin barra de herramientas (casi siempre es texto simple; siguen Ctrl+B, Ctrl+I, «- »…). */
 .ct-hoja prose-mirror:not([toggled]) .editor-menu { display: none; }
+
+/* Ventana de habilidad del PNJ: el nombre solo con «Otra»; editor sin barra y con altura cómoda. */
+.ct-dialogo-habilidad .ct-campo[hidden] { display: none; }
+.ct-dialogo-habilidad prose-mirror .editor-menu { display: none; }
+.ct-dialogo-habilidad prose-mirror { display: flex; flex-direction: column; height: 10em; border: 1px solid var(--ct-borde, #8a7a5a); padding: 4px 6px; }
+.ct-dialogo-habilidad prose-mirror .editor-container { flex: 1; min-height: 0; height: 100%; overflow-y: auto; }
+.ct-dialogo-habilidad prose-mirror .editor-content { min-height: 100%; }
+.ct-hoja .ct-especialidades-etiqueta { font-weight: 600; margin-right: 4px; user-select: none; }
