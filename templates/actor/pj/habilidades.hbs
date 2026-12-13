@@ -1,4 +1,6 @@
 <section class="tab ct-pestana {{tab.cssClass}}" data-group="primary" data-tab="habilidades">
+  <div class="ct-habilidades-columnas">
+  {{#each columnasHabilidades as |columna|}}
   <div class="ct-habilidades">
     <div class="ct-habilidad ct-cabecera-tabla">
       <span>{{localize "CT.Hoja.Habilidad"}}</span>
@@ -6,7 +8,7 @@
       <span>{{localize "CT.Hoja.Nivel"}}</span>
       <span></span>
     </div>
-    {{#each habilidades as |h|}}
+    {{#each columna as |h|}}
     <div class="ct-habilidad" data-habilidad="{{h.clave}}">
       <span class="ct-habilidad-nombre">{{#if @root.editable}}<a data-action="tirarHabilidad" data-clave="{{h.clave}}" data-tooltip="{{localize "CT.Tirada.Tirar"}}"><i class="fa-solid fa-dice-d10"></i> {{localize h.etiqueta}}</a>{{else}}{{localize h.etiqueta}}{{/if}}</span>
       {{#if h.conEspecialidades}}
@@ -32,5 +34,7 @@
       {{/if}}
     </div>
     {{/each}}
+  </div>
+  {{/each}}
   </div>
 </section>

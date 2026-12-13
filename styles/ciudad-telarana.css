@@ -1097,3 +1097,5 @@
 .ct-hoja .ct-habilidad input.ct-nivel { border-color: transparent; background: transparent; font-weight: 700; color: var(--ct-acento); padding: 0; }
 .ct-hoja .ct-habilidad input.ct-nivel:hover, .ct-hoja .ct-habilidad input.ct-nivel:focus { border-color: var(--ct-borde); }
 .ct-hoja .ct-habilidad input.ct-nivel::-webkit-inner-spin-button, .ct-hoja .ct-habilidad input.ct-nivel::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+/* Habilidades del PJ en dos columnas (director, 2026-12-13). */
+.ct-hoja .ct-habilidades-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-items: start; }

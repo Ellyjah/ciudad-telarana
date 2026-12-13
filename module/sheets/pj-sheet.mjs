@@ -66,7 +66,7 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       secrets: actor.isOwner, relativeTo: actor, rollData: actor.getRollData()
     });
     const virtud = actor.items.find((i) => i.type === "virtud" && !i.system.negativa) ?? null;
-    return Object.assign(context, {
+    Object.assign(context, {
       actor,
       system,
       fields: system.schema.fields,
@@ -125,6 +125,9 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         equipoPersonal: await enriquecer(system.equipoPersonal)
       }
     });
+    // Dos columnas: la primera mitad de la lista a la izquierda y el resto a la derecha.
+    context.columnasHabilidades = [context.habilidades.slice(0, 10), context.habilidades.slice(10)];
+    return context;
   }
 
   async _preparePartContext(partId, context, options) {
