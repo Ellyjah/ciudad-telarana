@@ -61,6 +61,7 @@ export class CapacidadData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
       valor: entero(0),
+      impacto: new BooleanField({ initial: true }), // v1.3: si su tirada ofrece «Tirar impacto»
       descripcion: new HTMLField()
     };
   }

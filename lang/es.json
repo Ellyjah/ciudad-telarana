@@ -448,7 +448,7 @@
       "SinPoderes": "Sin poderes",
       "AyudaPoder": "Clic: tirar con este poder · Clic derecho: sus efectos",
       "QuitarPoder": "Quitar poder",
-      "PoderSinCompendio": "Los efectos de este poder están en el compendio de Ciencia Torcida, que no está disponible.",
+      "PoderSinCompendio": "No hay efectos registrados para este poder.",
       "DificultadAjena": "{valor} (Reflejo ajeno: {ajeno})",
       "PoderesSinVidente": "Sin poderes: hace falta la virtud Vidente",
       "NombreEspecialidad": "Nombre de la especialidad",
@@ -460,6 +460,7 @@
     "HojaItem": {
       "Ninguno": "— Ninguno —",
       "EtiquetaHoja": "Ciudad Telaraña · Hoja de ítem",
+      "ConImpacto": "Tiene tirada de impacto",
       "ValorTirada": "Valor de la tirada",
       "CambiarImagen": "Cambiar imagen",
       "ErrorGuardarEspecialidades": "No se pudieron guardar las especialidades. Vuelve a intentarlo.",

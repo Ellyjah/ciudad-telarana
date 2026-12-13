@@ -1109,3 +1109,4 @@
 .ct-hoja .ct-poder-efecto { margin: 0 0 8px; }
 .ct-hoja .ct-poder-efecto h4 { margin: 4px 0 2px; font-size: 1em; display: flex; justify-content: space-between; gap: 8px; border: none; }
 .ct-hoja .ct-poder-efecto h4 span { font-weight: 400; font-size: 0.9em; color: var(--ct-texto-suave); }
+.ct-hoja-item .ct-campo.ct-casilla { flex: 0 0 auto; flex-direction: row; align-items: center; gap: 6px; }

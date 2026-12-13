@@ -110,6 +110,7 @@ export async function dialogoAccionPnj(actor, indice, fijado = {}) {
     const condiciones = [...condicionesAccion({ habilidad: fila.clave, criterioDJ: f.criterioDJ || null, accionEquipo: !!f.accionEquipo, ciencia: f.ciencia || null }), ...(fijado.condiciones ?? [])];
     return {
       habilidad: fila.clave, etiqueta, atributo: null, especialidad: "noHaceFalta", puntuacion: fila.puntuacion,
+      sinImpacto: capacidad?.type === "capacidad" && !capacidad.system.impacto,
       dificultad: Number.isInteger(dificultad) ? dificultad : null, comparacion: comparacionAccion(f.contra),
       condiciones, objetivo: dadoObjetivo(condiciones), conflicto: fijado.conflicto ?? null
     };
@@ -188,7 +189,9 @@ export async function tirarAccion(actor, opciones) {
     especialidad: ["noHaceFalta", "faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? null : opciones.especialidad,
     sinEspecialidad: ["faltaAtributo", "faltaCero"].includes(opciones.especialidad) ? opciones.especialidad : null,
     atencion: opciones.atencion ?? null, paciente: opciones.paciente ?? null,
-    conflicto: opciones.conflicto ?? null
+    conflicto: opciones.conflicto ?? null,
+    // Activar un poder no genera impacto (revisión de sus efectos, 2026-12-13); una capacidad, según su casilla.
+    sinImpacto: !!poder || !!opciones.sinImpacto
   };
   const desglose = desgloseAccion(resultado);
   const content = await foundry.applications.handlebars.renderTemplate(`${RUTA}/mensaje-accion.hbs`, {

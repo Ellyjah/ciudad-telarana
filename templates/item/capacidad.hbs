@@ -3,6 +3,10 @@
     <span>{{localize "CT.HojaItem.ValorTirada"}}</span>
     <input class="ct-item-numero" type="number" name="system.valor" value="{{system.valor}}" step="1">
   </label>
+  <label class="ct-campo ct-casilla">
+    <input type="checkbox" name="system.impacto" {{checked system.impacto}}>
+    <span>{{localize "CT.HojaItem.ConImpacto"}}</span>
+  </label>
   <div class="ct-item-editor">
     <h3 class="ct-titulo">{{localize "CT.Hoja.Pestana.descripcion"}}</h3>
     <prose-mirror class="ct-editor" name="system.descripcion" value="{{system.descripcion}}"
