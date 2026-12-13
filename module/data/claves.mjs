@@ -64,7 +64,7 @@ export const TIPOS_NUDO = ["personal", "comun", "reflejo"];
 /** Ítems que puede tener cada tipo de actor (CONTRATOS 4.1-4.3). */
 export const ITEMS_PERMITIDOS = {
   pj: ["habilidad", "virtud", "arma", "equipo", "poder"],
-  pnj: ["arma", "equipo", "poder", "ritual"],
+  pnj: ["arma", "equipo", "poder", "ritual", "capacidad"],
   crisalida: ["nudo"]
 };
 

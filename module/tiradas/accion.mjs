@@ -96,7 +96,11 @@ export async function dialogoAccion(actor, habilidad, fijado = {}) {
 /** Tirada de una habilidad de la ficha de un PNJ (CT-41): puntuación final de la ficha, sin atributo ni apuesta. */
 export async function dialogoAccionPnj(actor, indice, fijado = {}) {
   const CT = CONFIG.CT;
-  const fila = actor.system.habilidades[indice];
+  // indice: posición de la habilidad, o id de una capacidad especial (D35), que tira con su valor.
+  const capacidad = typeof indice === "string" ? actor.items.get(indice) : null;
+  const fila = capacidad?.type === "capacidad"
+    ? { clave: null, nombre: capacidad.name, puntuacion: capacidad.system.valor }
+    : actor.system.habilidades[indice];
   if (!fila) return null;
   const etiqueta = fila.clave ? game.i18n.localize(CT.habilidades[fila.clave].etiqueta) : fila.nombre || "—";
   const leer = (form) => {

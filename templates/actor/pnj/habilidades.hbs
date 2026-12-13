@@ -37,4 +37,39 @@
   {{else}}
   <p class="ct-pnj-ayuda">{{localize "CT.HojaPnj.SinHabilidades"}}</p>
   {{/each}}
+
+  <h3 class="ct-pnj-capacidades-titulo">{{localize "CT.HojaPnj.Capacidades"}}</h3>
+  {{#if editable}}
+  <button type="button" class="ct-pnj-anadir" data-action="nuevaCapacidad">
+    <i class="fa-solid fa-plus" aria-hidden="true"></i> {{localize "CT.HojaPnj.NuevaCapacidad"}}
+  </button>
+  {{/if}}
+  {{#if capacidades.length}}
+  <ul class="ct-pnj-capacidades">
+    {{#each capacidades as |cap|}}
+    <li class="ct-pnj-capacidad{{#if cap.abierta}} abierta{{/if}}" data-item-id="{{cap.id}}">
+      <div class="ct-pnj-capacidad-linea">
+        <span class="ct-pnj-capacidad-tirar" data-action="tirarCapacidad" role="button" tabindex="0"
+          data-tooltip="{{localize "CT.HojaPnj.AyudaCapacidad"}}">
+          <span class="ct-pnj-capacidad-nombre">{{cap.nombre}}</span>
+          <span class="ct-pnj-capacidad-valor">{{cap.valor}}</span>
+        </span>
+        {{#if @root.editable}}
+        <button type="button" class="ct-pnj-icono" data-action="abrirItem"
+          aria-label="{{localize "CT.HojaPnj.EditarCapacidad"}}" data-tooltip="{{localize "CT.HojaPnj.EditarCapacidad"}}">
+          <i class="fa-solid fa-pen" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="ct-pnj-icono" data-action="borrarItem"
+          aria-label="{{localize "CT.HojaPnj.BorrarItem" nombre=cap.nombre}}" data-tooltip="{{localize "CT.HojaPnj.BorrarItem" nombre=cap.nombre}}">
+          <i class="fa-solid fa-trash" aria-hidden="true"></i>
+        </button>
+        {{/if}}
+      </div>
+      <div class="ct-pnj-capacidad-descripcion"{{#unless cap.abierta}} hidden{{/unless}}>{{{cap.descripcion}}}</div>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="ct-pnj-ayuda">{{localize "CT.HojaPnj.SinCapacidades"}}</p>
+  {{/if}}
 </section>

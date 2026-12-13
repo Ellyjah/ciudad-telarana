@@ -56,6 +56,16 @@ export class EquipoData extends foundry.abstract.TypeDataModel {
   }
 }
 
+/** Capacidad especial de un PNJ que no es una habilidad (p. ej. Transfiguración, p. 129): valor de tirada propio y descripción (D35). */
+export class CapacidadData extends foundry.abstract.TypeDataModel {
+  static defineSchema() {
+    return {
+      valor: entero(0),
+      descripcion: new HTMLField()
+    };
+  }
+}
+
 /** Un efecto de Ciencia Torcida. */
 export class PoderData extends foundry.abstract.TypeDataModel {
   static defineSchema() {

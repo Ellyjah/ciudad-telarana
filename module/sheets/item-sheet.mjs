@@ -11,7 +11,7 @@ const { ItemSheetV2 } = foundry.applications.sheets;
 const RUTA = "systems/ciudad-telarana/templates/item";
 import { puedeQuemar, quemarNudo } from "../tiradas/nudos.mjs";
 
-export const TIPOS_ITEM_CT = ["habilidad", "virtud", "arma", "equipo", "poder", "ritual", "nudo"];
+export const TIPOS_ITEM_CT = ["habilidad", "virtud", "arma", "equipo", "poder", "ritual", "nudo", "capacidad"];
 
 function opciones(claves, etiquetas) {
   return Object.fromEntries(claves.map(clave => [clave, etiquetas[clave].etiqueta]));

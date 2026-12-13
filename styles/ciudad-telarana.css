@@ -155,11 +155,28 @@
 /* CT-22: habilidades */
 .ct-hoja .ct-habilidad {
   display: grid;
-  grid-template-columns: 1fr 9em 4em 3em 2em;
+  grid-template-columns: 10.4em minmax(0, 1fr) 7.8em 4.2em 2.2em 2em; /* una sola línea por habilidad */
   align-items: center;
-  gap: 4px 8px;
-  padding: 4px 0;
+  gap: 2px 6px;
+  padding: 1px 0;
   border-bottom: 1px solid var(--ct-filete);
+  font-size: 0.9em;
+}
+.ct-hoja .ct-habilidad select,
+.ct-hoja .ct-habilidad input,
+.ct-hoja .ct-habilidad button {
+  height: 1.9em;
+  min-height: 0;
+  font-size: inherit;
+  padding-block: 0;
+}
+.ct-hoja .ct-habilidad select {
+  padding-inline: 4px 0;
+}
+.ct-hoja .ct-habilidad-nombre {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ct-hoja .ct-cabecera-tabla {
   font-size: 0.85em;
@@ -181,12 +198,17 @@
   color: var(--ct-acento);
 }
 .ct-hoja .ct-especialidades {
-  grid-column: 1 / -1;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 4px;
-  padding-left: 1em;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.ct-hoja .ct-especialidad {
+  white-space: nowrap;
+  flex: 0 0 auto;
 }
 .ct-hoja .ct-especialidad {
   display: inline-flex;
@@ -202,8 +224,9 @@
 }
 .ct-hoja .ct-especialidades input,
 .ct-hoja .ct-especialidades select {
-  width: 12em;
-  flex: 0 0 auto;
+  width: 8em;
+  min-width: 5em;
+  flex: 1 1 8em;
 }
 
 /* CT-41: hoja de PNJ. */
@@ -1041,3 +1064,14 @@
 .ct .ct-ciencia-gastada { margin: 0.4em 0; }
 .ct .ct-ciencia-gastada ul { margin: 0.2em 0 0; padding-left: 1.2em; }
 .ct .ct-ciencia-gastada button { width: auto; line-height: 1.4; padding: 0 0.5em; }
+
+/* Capacidades especiales del PNJ (D35): una línea con nombre y valor; clic tira, clic derecho despliega la descripción. */
+.ct-hoja-pnj .ct-pnj-capacidades-titulo { font-size: 1em; font-weight: 700; margin: 12px 0 4px; padding-bottom: 2px; border-bottom: 1px solid var(--ct-filete); }
+.ct-hoja-pnj .ct-pnj-capacidades { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ct-hoja-pnj .ct-pnj-capacidad { border-bottom: 1px solid var(--ct-filete); padding-bottom: 4px; }
+.ct-hoja-pnj .ct-pnj-capacidad-linea { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+.ct-hoja-pnj .ct-pnj-capacidad-tirar { display: flex; justify-content: space-between; gap: 8px; cursor: pointer; padding: 2px 4px; border-radius: 3px; }
+.ct-hoja-pnj .ct-pnj-capacidad-tirar:hover, .ct-hoja-pnj .ct-pnj-capacidad-tirar:focus-visible { background: var(--ct-papel-panel); }
+.ct-hoja-pnj .ct-pnj-capacidad-valor { font-weight: 600; min-width: 2.5ch; text-align: right; }
+.ct-hoja-pnj .ct-pnj-capacidad.abierta .ct-pnj-capacidad-nombre::after { content: " ▾"; }
+.ct-hoja-pnj .ct-pnj-capacidad-descripcion { padding: 4px 4px 0; font-size: 0.95em; }

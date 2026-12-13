@@ -4,7 +4,7 @@
  */
 import { CT } from "./config.mjs";
 import { PjData, PnjData, CrisalidaData } from "./data/actores.mjs";
-import { HabilidadData, VirtudData, ArmaData, EquipoData, PoderData, RitualData, NudoData } from "./data/items.mjs";
+import { HabilidadData, VirtudData, ArmaData, EquipoData, PoderData, RitualData, NudoData, CapacidadData } from "./data/items.mjs";
 import { CTItem } from "./documents/item.mjs";
 import { PjSheet } from "./sheets/pj-sheet.mjs";
 import { PnjSheet } from "./sheets/pnj-sheet.mjs";
@@ -21,7 +21,7 @@ Hooks.once("init", () => {
   Object.assign(CONFIG.Actor.dataModels, { pj: PjData, pnj: PnjData, crisalida: CrisalidaData });
   Object.assign(CONFIG.Item.dataModels, {
     habilidad: HabilidadData, virtud: VirtudData, arma: ArmaData, equipo: EquipoData,
-    poder: PoderData, ritual: RitualData, nudo: NudoData
+    poder: PoderData, ritual: RitualData, nudo: NudoData, capacidad: CapacidadData
   });
   CONFIG.Item.documentClass = CTItem;
   // Ajustes de mundo de las decisiones abiertas 2 y 3 (CONTRATOS 3); los demás llegan con sus etapas.

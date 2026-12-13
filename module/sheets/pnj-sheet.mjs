@@ -28,6 +28,8 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       borrarItem: PnjSheet.#borrarItem,
       tirarHabilidad: PnjSheet.#tirarHabilidad,
       provocarHorror: PnjSheet.#provocarHorror,
+      nuevaCapacidad: PnjSheet.#nuevaCapacidad,
+      tirarCapacidad: PnjSheet.#tirarCapacidad,
     },
   };
 
@@ -69,7 +71,11 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       formas: FORMAS.map(clave => ({
         clave, etiqueta: CT.formasCienciaOscura[clave].etiqueta, activa: formasActivas.has(clave),
       })),
-      items: actor.items.filter(item => ITEMS_PERMITIDOS.pnj.includes(item.type))
+      capacidades: await Promise.all(actor.items.filter(item => item.type === "capacidad")
+        .sort((a, b) => a.sort - b.sort)
+        .map(async item => ({ id: item.id, nombre: item.name, valor: item.system.valor,
+          abierta: this.#capacidadesAbiertas.has(item.id), descripcion: await enriquecer(item.system.descripcion) }))),
+      items: actor.items.filter(item => item.type !== "capacidad" && ITEMS_PERMITIDOS.pnj.includes(item.type))
         .sort((a, b) => a.sort - b.sort)
         .map(({ id, name, img, type }) => ({ id, nombre: name, imagen: img, tipo: `TYPES.Item.${type}` })),
       enriquecido: {
@@ -106,7 +112,26 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       evento.preventDefault();
       if (this.isEditable) evento.target.click();
     });
+    // Capacidades: clic derecho despliega u oculta la descripción; Intro o espacio sobre la línea, tira.
+    this.element.addEventListener("contextmenu", evento => {
+      const linea = evento.target.closest?.(".ct-pnj-capacidad-tirar");
+      if (!linea) return;
+      evento.preventDefault();
+      const elemento = linea.closest("[data-item-id]");
+      const id = elemento.dataset.itemId;
+      if (this.#capacidadesAbiertas.has(id)) this.#capacidadesAbiertas.delete(id); else this.#capacidadesAbiertas.add(id);
+      elemento.classList.toggle("abierta", this.#capacidadesAbiertas.has(id));
+      elemento.querySelector(".ct-pnj-capacidad-descripcion").hidden = !this.#capacidadesAbiertas.has(id);
+    });
+    this.element.addEventListener("keydown", evento => {
+      if ((evento.key === "Enter" || evento.key === " ") && evento.target.matches?.(".ct-pnj-capacidad-tirar")) {
+        evento.preventDefault();
+        evento.target.click();
+      }
+    });
   }
+
+  #capacidadesAbiertas = new Set();
 
   _onChangeForm(configuracion, evento) {
     if (restaurarFormulaInvalida(evento, this.actor, {
@@ -187,6 +212,19 @@ export class PnjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #tirarHabilidad(_evento, objetivo) {
     return dialogoAccionPnj(this.actor, Number(objetivo.dataset.indice));
+  }
+
+  static async #nuevaCapacidad() {
+    if (!this.isEditable) return;
+    const [item] = await this.actor.createEmbeddedDocuments("Item", [{
+      name: game.i18n.localize("CT.HojaPnj.NuevaCapacidad"), type: "capacidad", img: "icons/svg/aura.svg",
+    }]);
+    return item?.sheet?.render({ force: true });
+  }
+
+  static #tirarCapacidad(_evento, objetivo) {
+    if (!this.isEditable) return;
+    return dialogoAccionPnj(this.actor, objetivo.closest("[data-item-id]")?.dataset.itemId);
   }
 
   static #provocarHorror() {

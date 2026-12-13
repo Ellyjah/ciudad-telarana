@@ -34,7 +34,8 @@
       "equipo": { "htmlFields": ["descripcion"] },
       "poder": { "htmlFields": ["efecto"] },
       "ritual": { "htmlFields": ["ritual", "efecto"] },
-      "nudo": { "htmlFields": ["descripcion"] }
+      "nudo": { "htmlFields": ["descripcion"] },
+      "capacidad": { "htmlFields": ["descripcion"] }
     }
   },
   "socket": true,
