@@ -129,6 +129,7 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const generales = context.habilidades.filter((h) => !h.esCiencia);
     context.columnasHabilidades = [generales.slice(0, 9), generales.slice(9)];
     context.ciencia = context.habilidades.find((h) => h.esCiencia);
+    context.ciencia.sinVidente = context.virtud?.system.clave !== "vidente"; // sin Vidente no hay poderes (p. 72)
     return context;
   }
 

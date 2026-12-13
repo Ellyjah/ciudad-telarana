@@ -57,11 +57,11 @@
         {{#each h.especialidades as |e|}}
         <span class="ct-especialidad">{{e.etiqueta}}{{#if @root.editable}}<a data-action="quitarEspecialidad" data-clave="{{h.clave}}" data-indice="{{e.indice}}" data-tooltip="{{localize "CT.Hoja.Quitar"}}"><i class="fa-solid fa-xmark"></i></a>{{/if}}</span>
         {{else}}
-        <span class="ct-pnj-ayuda">{{localize "CT.Hoja.SinPoderes"}}</span>
+        <span class="ct-pnj-ayuda">{{localize (ifThen h.sinVidente "CT.Hoja.PoderesSinVidente" "CT.Hoja.SinPoderes")}}</span>
         {{/each}}
         {{#if @root.editable}}
         <button type="button" class="ct-anadir-especialidad" data-action="anadirEspecialidad" data-clave="{{h.clave}}" {{#unless h.puedeAnadir}}disabled{{/unless}}
-          data-tooltip="{{localize (ifThen h.puedeAnadir "CT.Hoja.NuevoPoder" "CT.Hoja.PoderesCompletos")}}" aria-label="{{localize "CT.Hoja.NuevoPoder"}}"><i class="fa-solid fa-plus"></i></button>
+          data-tooltip="{{localize (ifThen h.sinVidente "CT.Hoja.PoderesSinVidente" (ifThen h.puedeAnadir "CT.Hoja.NuevoPoder" "CT.Hoja.PoderesCompletos"))}}" aria-label="{{localize "CT.Hoja.NuevoPoder"}}"><i class="fa-solid fa-plus"></i></button>
         {{/if}}
       </div>
     </div>
