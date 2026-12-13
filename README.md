@@ -21,7 +21,7 @@ El manual no se incluye: hace falta tenerlo para jugar.
   - Atributos, las 19 habilidades con su puntuación, especialidades y poderes de Ciencia Torcida.
   - Vida, Voluntad, defensas e Iniciativa calculadas solas.
   - Virtud, trastornos, equipo y experiencia. Subir habilidades y cambiar o recuperar la virtud (10 PX) cobran la experiencia solos.
-  - Ciencia Torcida: un poder fallado cuesta 1 de Voluntad; con éxito, la DJ fija el gasto desde el mensaje. Lo gastado queda anotado para recuperarlo según el poder.
+  - Ciencia Torcida: un poder fallado cuesta 1 de Voluntad; con éxito, la DJ fija el gasto desde el mensaje. Lo gastado queda anotado en la hoja: «Nueva sesión» devuelve lo que se recupera al empezar la sesión, y lo demás lo devuelve la DJ con el botón «Recuperar» cuando se cumple la condición del poder.
 - **Tiradas.**
   - Desde la hoja: 3d10 con el dado medio, alto o bajo según las condiciones, más la puntuación, y apuesta de Voluntad.
   - El mensaje del chat muestra los dados, el dado elegido, las explosiones, el crítico y la pifia.
@@ -50,7 +50,7 @@ El manual no se incluye: hace falta tenerlo para jugar.
   - ataque físico contra la Defensa física del rival o contra una distancia; el Horror de una criatura como ataque mental;
   - apoyar (con Valioso) y entorpecer;
   - impacto por bando, tipos de rival, tres o más bandos y sacrificio final (el personaje muere y su bando gana la ronda);
-  - las tiradas privadas y los tokens ocultos no se muestran a los jugadores.
+  - las tiradas privadas (también la Iniciativa) y los tokens ocultos no se muestran a los jugadores; con Iniciativa privada solo se ve el orden.
 - **Curioseos** (p. 101): conflicto contra un Nudo, que cambia de estado al terminar.
 
 ## Ajustes del mundo

@@ -162,11 +162,17 @@ async function tirarIniciativaAhora(combat) {
   } catch (error) {
     return avisoDeError(error), null;
   }
-  await guardar(combat, siguiente);
   const nombres = nombresDe(combat);
   const orden = siguiente.rondas.at(-1).iniciativa.map((e) => ({ nombre: nombres[e.actorUuid], total: e.total }));
+  // D26: con tirada privada, el estado compartido y el registro de combate solo guardan el orden (n…1), no los totales
+  if (game.settings.get("core", "rollMode") !== CONST.DICE_ROLL_MODES.PUBLIC) {
+    const ronda = siguiente.rondas.at(-1);
+    ronda.iniciativa = ronda.iniciativa.map((e, i, l) => ({ actorUuid: e.actorUuid, total: l.length - i }));
+    ronda.iniciativaPrivada = true;
+  }
+  await guardar(combat, siguiente);
   for (const c of combat.combatants) {
-    const e = lista.find((x) => x.actorUuid === c.actor?.uuid);
+    const e = siguiente.rondas.at(-1).iniciativa.find((x) => x.actorUuid === c.actor?.uuid);
     if (e) await c.update({ initiative: e.total });
   }
   const mensaje = { content: await render("mensaje-iniciativa.hbs", { ronda: siguiente.ronda, orden }), rolls, sound: CONFIG.sounds.dice };
@@ -250,19 +256,19 @@ export const sinSecundario = (estado) => !!estado.curioseo && !estado.objetivoSe
 
 async function anunciar(combat, estado, ronda, rolls = []) {
   const bandos = Object.fromEntries(estado.bandos.map((b) => [b.id, b.nombre]));
-  // D26: si un bando tiene tiradas privadas, su total sale como «?»; la DJ lo ve con la flag totales (alPintarMensaje)
+  // D26: si un bando tiene tiradas privadas, su total sale como «?» en el mensaje público, que no lleva las cifras;
+  // la DJ recibe además una copia susurrada con los totales
   const privado = (id) => !!ronda?.acciones?.some((a) => a.bando === id && a.resultadoTirada?.privada);
   const impactos = ronda ? Object.entries(ronda.impactoPorBando) : [];
-  return ChatMessage.create({
-    content: await render("mensaje-ronda.hbs", {
-      ronda: ronda && { numero: ronda.numero, impactos: impactos.map(([id, total]) => ({ nombre: bandos[id], total: privado(id) ? "?" : total })), ganador: bandos[ronda.ganador] ?? null },
-      terminado: estado.terminado, ganador: bandos[estado.ganador], secundario: sinSecundario(estado) ? null : bandos[estado.ganadorSecundario] ?? null,
-      objetivos: { principal: estado.objetivoPrincipal, secundario: estado.objetivoSecundario },
-      victorias: Object.entries(estado.victorias).map(([id, n]) => ({ nombre: bandos[id], n }))
-    }),
-    rolls, ...(rolls.length ? { sound: CONFIG.sounds.dice } : {}),
-    ...(impactos.some(([id]) => privado(id)) ? { flags: { [SISTEMA]: { totales: impactos.map(([, total]) => total) } } } : {})
+  const contenido = (ocultar) => render("mensaje-ronda.hbs", {
+    ronda: ronda && { numero: ronda.numero, impactos: impactos.map(([id, total]) => ({ nombre: bandos[id], total: ocultar && privado(id) ? "?" : total })), ganador: bandos[ronda.ganador] ?? null },
+    terminado: estado.terminado, ganador: bandos[estado.ganador], secundario: sinSecundario(estado) ? null : bandos[estado.ganadorSecundario] ?? null,
+    objetivos: { principal: estado.objetivoPrincipal, secundario: estado.objetivoSecundario },
+    victorias: Object.entries(estado.victorias).map(([id, n]) => ({ nombre: bandos[id], n }))
   });
+  const mensaje = await ChatMessage.create({ content: await contenido(true), rolls, ...(rolls.length ? { sound: CONFIG.sounds.dice } : {}) });
+  if (impactos.some(([id]) => privado(id))) await ChatMessage.create({ content: await contenido(false), whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id) });
+  return mensaje;
 }
 
 /** Tras aplicar daño (o cualquier cambio de salud), la DJ comprueba si algún bando ha quedado fuera. */
@@ -378,7 +384,16 @@ export async function actuar(combat) {
     : humano || !actor.system.impactoAtaque ? formulaProgresion(resultado.puntuacion) : actor.system.impactoAtaque;
   // H06: la protección baja la fórmula en su propia tabla (el hacha 1d6+2 es de Armas, no de Riesgo)
   const tabla = arma ? "armas" : humano || !actor.system.impactoAtaque ? "progresion" : null;
-  const calculada = formula ? formulaImpacto({ formula, tabla, proteccion: !!datos.proteccion }) : { error: "FormulaInvalida" };
+  let calculada = formula ? formulaImpacto({ formula, tabla, proteccion: !!datos.proteccion }) : { error: "FormulaInvalida" };
+  // D5 y H06: si la fórmula no está en ninguna tabla, quien marcó la protección la escribe ya reducida antes de consumir el turno
+  if (calculada.error === "ProteccionSinTabla") {
+    const reducida = await DialogV2.prompt({
+      window: { title: "CT.Impacto.Titulo", icon: "fa-solid fa-shield-halved" }, classes: ["ct"], rejectClose: false,
+      content: `<p>${game.i18n.format("CT.Impacto.FormulaReducida", { formula })}</p><input type="text" name="formula" value="${formula}">`,
+      ok: { label: "CT.Impacto.Tirar", callback: (event, button) => button.form.elements.formula.value.replace(/\s+/g, "") }
+    });
+    if (reducida) calculada = formulaImpacto({ formula: reducida, tabla: null, proteccion: false });
+  }
   if (calculada.error) return aviso(`CT.Impacto.Error.${calculada.error}`), pedir({ mensajeId: mensaje.id });
   const impacto = await tirarImpacto({ actor, mensajeAccion: mensaje, ...calculada, extra: dadosCritico(resultado.margen) });
   return pedir({ mensajeId: mensaje.id, impactoId: impacto?.id ?? null });

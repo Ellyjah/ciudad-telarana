@@ -34,7 +34,8 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       curar: PjSheet.#curar,
       terapia: PjSheet.#terapia,
       descansar: PjSheet.#descansar,
-      tirarHorror: PjSheet.#tirarHorror
+      tirarHorror: PjSheet.#tirarHorror,
+      recuperarCiencia: PjSheet.#recuperarCiencia
     }
   };
 
@@ -113,6 +114,9 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       nombreVirtud: virtud?.system.clave ? game.i18n.localize(CONFIG.CT.virtudes[virtud.system.clave].etiqueta) : virtud?.name,
       trastornos: actor.items.filter((i) => i.type === "virtud" && i.system.negativa),
       esDJ: game.user.isGM,
+      // R-CI-03: Voluntad gastada en Ciencia Torcida pendiente de su condición de recuperación
+      cienciaGastada: system.cienciaGastada.map((g, indice) => ({ indice, cantidad: g.cantidad, nota: g.nota,
+        poder: game.i18n.localize(CONFIG.CT.poderes[g.poder]?.etiqueta ?? g.poder), recupera: `CT.HojaItem.Recuperacion.${g.recupera}` })),
       dificultadHemorragia: dificultadHemorragia(system.salud.heridaMayor),
       enriquecido: {
         descripcion: await enriquecer(system.descripcion),
@@ -185,6 +189,17 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ui.notifications.info("CT.Atencion.TerapiaRepetida", { localize: true });
     }
     return this.#atender("terapia", this.actor.system.voluntad.valor, "defensa"); // M-32: superar la Voluntad (pp. 91 y 157)
+  }
+
+  /** R-CI-03: la DJ confirma que se cumplió la condición de un gasto de Ciencia Torcida: devuelve la Voluntad y lo retira. */
+  static async #recuperarCiencia(event, target) {
+    if (!game.user.isGM) return;
+    const { voluntad, cienciaGastada } = this.actor.system;
+    const indice = Number(target.dataset.indice);
+    const gasto = cienciaGastada[indice];
+    if (!gasto || voluntad.valor == null) return;
+    const valor = voluntad.max == null ? voluntad.valor + gasto.cantidad : Math.max(voluntad.valor, Math.min(voluntad.max, voluntad.valor + gasto.cantidad));
+    await this.actor.update({ "system.voluntad.valor": valor, "system.cienciaGastada": cienciaGastada.filter((_, i) => i !== indice) });
   }
 
   /** Tira Salud quien atiende: el PJ del usuario si lo tiene (y no es el paciente); si no, el propio paciente. */

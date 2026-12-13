@@ -1036,3 +1036,8 @@
 .application.ct-diario.theme-light .journal-sidebar :is(.page-title, .heading-link, button) {
   color: var(--ct-negro);
 }
+
+/* R-CI-03: Voluntad gastada en Ciencia Torcida */
+.ct .ct-ciencia-gastada { margin: 0.4em 0; }
+.ct .ct-ciencia-gastada ul { margin: 0.2em 0 0; padding-left: 1.2em; }
+.ct .ct-ciencia-gastada button { width: auto; line-height: 1.4; padding: 0 0.5em; }

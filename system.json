@@ -2,7 +2,7 @@
   "id": "ciudad-telarana",
   "title": "Ciudad Telaraña",
   "description": "Sistema no oficial para jugar a Ciudad Telaraña (Jacobo Peña Conversa), juego de terror urbano derivado de Rápido y Fácil 3.0.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "compatibility": {
     "minimum": "13",
     "verified": "13.351"
@@ -11,6 +11,8 @@
     { "name": "Ellyjah", "flags": {} }
   ],
   "url": "https://github.com/Ellyjah/ciudad-telarana",
+  "manifest": "https://github.com/Ellyjah/ciudad-telarana/releases/latest/download/system.json",
+  "download": "https://github.com/Ellyjah/ciudad-telarana/releases/download/v0.2.0/ciudad-telarana-0.2.0.zip",
   "license": "LICENSE",
   "readme": "README.md",
   "esmodules": ["module/ciudad-telarana.mjs"],

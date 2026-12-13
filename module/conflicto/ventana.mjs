@@ -58,7 +58,7 @@ export class VentanaConflicto extends HandlebarsApplicationMixin(ApplicationV2) 
       tipoRival: estado.curioseo ? game.i18n.format("CT.Conflicto.CurioseoCabecera", { nudo: bandos.nudo ?? "", estado: game.i18n.localize(`CT.EstadoNudo.${estado.curioseo.estadoInicial}`),
         dificultad: CONFIG.CT.tablas.curioseo.filas.find((f) => f.clave === estado.curioseo.estadoInicial)?.dificultad }) : tipo?.etiqueta,
       bandos: estado.bandos.map((b) => ({ ...b, victorias: estado.victorias[b.id], participantes: b.participantes.map((u) => ({ nombre: nombres[u], caido: caido(u) })) })),
-      iniciativa: ronda.iniciativa.map((e) => ({ nombre: nombres[e.actorUuid], total: e.total, turno: e.actorUuid === turno, actuado: ronda.acciones.some((a) => a.actorUuid === e.actorUuid), caido: caido(e.actorUuid) })),
+      iniciativa: ronda.iniciativa.map((e) => ({ nombre: nombres[e.actorUuid], total: ronda.iniciativaPrivada ? "?" : e.total, turno: e.actorUuid === turno, actuado: ronda.acciones.some((a) => a.actorUuid === e.actorUuid), caido: caido(e.actorUuid) })),
       acciones: ronda.acciones.map((a) => ({ nombre: nombres[a.actorUuid] ?? bandos[a.bando], tipo: `CT.Conflicto.Accion.${a.tipoAccion}`, objetivo: nombres[a.objetivo] ?? null, impacto: oculto(a) ? "?" : a.impacto, exito: a.resultadoTirada?.exito })),
       impactoRonda: estado.bandos.map((b) => { const suyas = ronda.acciones.filter((a) => a.bando === b.id);
         return { nombre: b.nombre, total: suyas.some(oculto) ? "?" : suyas.reduce((s, a) => s + a.impacto, 0) }; }),

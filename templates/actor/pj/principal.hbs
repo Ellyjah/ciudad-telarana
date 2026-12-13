@@ -51,6 +51,12 @@
     <button type="button" data-action="terapia" {{#if (eq system.voluntad.valor null)}}disabled{{else}}data-ct-libre{{/if}}><i class="fa-solid fa-couch"></i> {{localize "CT.Atencion.terapia.Boton" dificultad=(ifThen (eq system.voluntad.valor null) "—" system.voluntad.valor)}}</button>
   </div>
 
+  {{#if cienciaGastada.length}}
+  <div class="ct-ciencia-gastada">
+    <span class="ct-recurso-nombre">{{localize "CT.Hoja.CienciaGastada"}}</span>
+    <ul>{{#each cienciaGastada as |g|}}<li>{{g.poder}}: {{g.cantidad}} · {{localize g.recupera}}{{#if g.nota}} ({{g.nota}}){{/if}}{{#if @root.esDJ}} <button type="button" data-action="recuperarCiencia" data-indice="{{g.indice}}" data-tooltip="{{localize "CT.Hoja.RecuperarCienciaPista"}}"><i class="fa-solid fa-rotate-left"></i> {{localize "CT.Hoja.RecuperarCiencia"}}</button>{{/if}}</li>{{/each}}</ul>
+  </div>
+  {{/if}}
   <div class="ct-derivados">
     {{#each derivados as |d|}}
     <div class="ct-derivado">
