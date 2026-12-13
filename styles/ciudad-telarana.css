@@ -1099,3 +1099,7 @@
 .ct-hoja .ct-habilidad input.ct-nivel::-webkit-inner-spin-button, .ct-hoja .ct-habilidad input.ct-nivel::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 /* Habilidades del PJ en dos columnas (director, 2026-12-13). */
 .ct-hoja .ct-habilidades-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-items: start; }
+.ct-hoja .ct-ciencia { margin-top: 10px; }
+.ct-hoja .ct-ciencia .ct-habilidad { grid-template-columns: minmax(0, 1fr) 5em 3.4em 2em; }
+.ct-hoja .ct-ciencia .ct-permitidas { text-align: center; }
+.ct-hoja .ct-poderes .ct-pnj-ayuda { margin: 0; font-style: italic; }

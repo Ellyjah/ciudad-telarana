@@ -125,8 +125,10 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         equipoPersonal: await enriquecer(system.equipoPersonal)
       }
     });
-    // Dos columnas: la primera mitad de la lista a la izquierda y el resto a la derecha.
-    context.columnasHabilidades = [context.habilidades.slice(0, 10), context.habilidades.slice(10)];
+    // Dos columnas de 9 y, aparte y debajo, Ciencia Torcida con sus poderes siempre a la vista.
+    const generales = context.habilidades.filter((h) => !h.esCiencia);
+    context.columnasHabilidades = [generales.slice(0, 9), generales.slice(9)];
+    context.ciencia = context.habilidades.find((h) => h.esCiencia);
     return context;
   }
 
@@ -180,7 +182,8 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         .map((p) => `<option value="${p}">${game.i18n.localize(CONFIG.CT.poderes[p].etiqueta)}</option>`).join("")}</select>`
       : `<input type="text" name="valor" autofocus>`;
     const valor = await foundry.applications.api.DialogV2.wait({
-      window: { title: game.i18n.format("CT.Hoja.AnadirEspecialidadTitulo", { habilidad: game.i18n.localize(CONFIG.CT.habilidades[clave].etiqueta) }) },
+      window: { title: clave === "cienciaTorcida" ? "CT.Hoja.AnadirPoderTitulo"
+        : game.i18n.format("CT.Hoja.AnadirEspecialidadTitulo", { habilidad: game.i18n.localize(CONFIG.CT.habilidades[clave].etiqueta) }) },
       classes: ["ct", "ct-dialogo-tirada"], position: { width: 360 },
       content: `<div class="ct-tirada-dialogo"><label class="ct-campo"><span>${game.i18n.localize(clave === "cienciaTorcida" ? "CT.Hoja.NuevoPoder" : "CT.Hoja.NombreEspecialidad")}</span>${campo}</label></div>`,
       buttons: [
