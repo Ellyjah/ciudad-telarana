@@ -50,6 +50,10 @@ Hooks.once("init", () => {
     choices: { horrorTira: "CT.Ajustes.ModoHorror.horrorTira", pjTira: "CT.Ajustes.ModoHorror.pjTira" }
   });
   game.settings.register("ciudad-telarana", "escenaInicial", { scope: "world", config: false, type: Boolean, default: false });
+  game.settings.registerMenu("ciudad-telarana", "menuEscenaInicio", {
+    name: "CT.Ajustes.EscenaInicio.Nombre", label: "CT.Ajustes.EscenaInicio.Boton", hint: "CT.Ajustes.EscenaInicio.Pista",
+    icon: "fa-solid fa-map", type: MenuEscenaInicio, restricted: true
+  });
   registrarAjustesGenerador();
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PnjSheet, {
     types: ["pnj"], makeDefault: true, label: "CT.HojaPnj.EtiquetaHoja"
@@ -81,6 +85,16 @@ async function crearEscenaInicio(extra = {}) {
   const escena = await Scene.implementation.create({ ...datosEscenaInicio(), ...extra }, { keepId: true });
   if (!escena.active) await escena.activate();
   return escena;
+}
+/** Botón de la configuración del sistema: vuelve a crear la escena de inicio, tras confirmarlo, sin borrar ninguna. */
+class MenuEscenaInicio extends foundry.applications.api.ApplicationV2 {
+  async render() {
+    const si = await foundry.applications.api.DialogV2.confirm({
+      window: { title: "CT.Ajustes.EscenaInicio.Nombre" }, content: `<p>${game.i18n.localize("CT.Ajustes.EscenaInicio.Confirmar")}</p>`
+    });
+    if (si) { await crearEscenaInicio(); ui.notifications.info("CT.Ajustes.EscenaInicio.Hecho", { localize: true }); }
+    return this;
+  }
 }
 Hooks.once("ready", () => {
   if (!game.user.isActiveGM || game.settings.get("ciudad-telarana", "escenaInicial")) return;

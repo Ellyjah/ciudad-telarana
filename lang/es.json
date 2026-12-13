@@ -522,6 +522,13 @@
     },
     "EscenaInicio": "Ciudad Telaraña",
     "Ajustes": {
+      "EscenaInicio": {
+        "Nombre": "Escena de inicio",
+        "Boton": "Volver a crear",
+        "Pista": "Crea de nuevo la escena de inicio del sistema (la ciudad bajo la telaraña) y la activa. No borra ninguna escena.",
+        "Confirmar": "Se creará una escena de inicio nueva y pasará a ser la activa. Las escenas que ya tienes no se tocan. ¿Continuar?",
+        "Hecho": "Escena de inicio creada y activada."
+      },
       "EspecialidadesCienciaTorcida": {
         "Nombre": "Especialidades de Ciencia Torcida",
         "Pista": "La p. 68 da especialidades a los niveles 1, 4 y 8; la p. 113, una con el primer punto y otra por cada 3 puntos (DUDAS-MANUAL M-10).",
