@@ -1082,3 +1082,6 @@
 .ct-hoja-pnj .ct-pnj-capacidad-valor { font-weight: 600; min-width: 2.5ch; text-align: right; }
 .ct-hoja-pnj .ct-pnj-capacidad.abierta .ct-pnj-capacidad-nombre::after { content: " ▾"; }
 .ct-hoja-pnj .ct-pnj-capacidad-descripcion { padding: 4px 4px 0; font-size: 0.95em; }
+
+/* Editores siempre abiertos de las hojas: sin barra de herramientas (casi siempre es texto simple; siguen Ctrl+B, Ctrl+I, «- »…). */
+.ct-hoja prose-mirror:not([toggled]) .editor-menu { display: none; }
