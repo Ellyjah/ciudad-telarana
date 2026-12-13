@@ -122,6 +122,13 @@ export function costeSubida(nivelActual) {
   return nivelActual + 1;
 }
 
+/** Experiencia de pasar de un nivel a otro, como si se subiera de uno en uno; es la misma al subir que al bajar. */
+export function costeNiveles(desde, hasta) {
+  let total = 0;
+  for (let nivel = Math.min(desde, hasta); nivel < Math.max(desde, hasta); nivel++) total += costeSubida(nivel);
+  return total;
+}
+
 export function costeVirtud() {
   return CT.experiencia.gastos.virtud;
 }

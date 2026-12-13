@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { ATRIBUTOS, HABILIDADES } from "../module/data/claves.mjs";
 import {
-  costeSubida, costeVirtud, derivados, especialidadesPermitidas, puntuacion, validarAtributos, validarReparto,
+  costeNiveles, costeSubida, costeVirtud, derivados, especialidadesPermitidas, puntuacion, validarAtributos, validarReparto,
 } from "../module/rules/personaje.mjs";
 
 const reparto = {
@@ -126,6 +126,9 @@ test("T-PJ-06: D22 conserva nulos sin afectar a los otros derivados (pp. 71-72)"
 test("T-EX-01 y T-EX-02: coste de subir, coste de virtud y los dos máximos (pp. 102-103)", () => {
   assert.equal(costeSubida(4), 5);
   assert.equal(costeSubida(4) + costeSubida(5), 11);
+  assert.equal(costeNiveles(4, 6), 11);
+  assert.equal(costeNiveles(7, 5), 13);
+  assert.equal(costeNiveles(3, 3), 0);
   assert.equal(costeVirtud(), 10);
   const system = ficha(atributos, { ...reparto, cuerpoACuerpo: 5 });
   const porNivel = derivados(system, [], { maximoHabilidad: "nivel" });

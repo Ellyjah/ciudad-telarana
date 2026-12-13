@@ -9,6 +9,7 @@ import { costeSubida, costeVirtud } from "../rules/personaje.mjs";
 import { dificultadHemorragia } from "../rules/salud.mjs";
 import { dialogoAccion } from "../tiradas/accion.mjs";
 import { dialogoHorror } from "../tiradas/horror.mjs";
+import { solicitarCambioNivel } from "./nivel.mjs";
 import { sesionDe } from "../tiradas/impacto.mjs";
 import { recuperar } from "../tiradas/opciones.mjs";
 
@@ -133,6 +134,19 @@ export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /** Quien solo observa la hoja también puede atender al PJ: hemorragia, curación y terapia (CT-36). */
+  /** El nivel escrito a mano no se guarda directamente: lo autoriza la DJ (nivel.mjs). El campo vuelve a su valor. */
+  _onChangeForm(formConfig, event) {
+    const campo = event.target;
+    if (campo?.dataset?.nivel) {
+      const clave = campo.dataset.nivel;
+      const hasta = Number(campo.value);
+      campo.value = this.actor.system.habilidades[clave].nivel;
+      if (Number.isInteger(hasta) && hasta >= 0 && hasta <= 10) solicitarCambioNivel(this.actor, clave, hasta);
+      return;
+    }
+    return super._onChangeForm(formConfig, event);
+  }
+
   _toggleDisabled(disabled) {
     super._toggleDisabled(disabled);
     for (const boton of this.form?.querySelectorAll("[data-ct-libre]") ?? []) boton.disabled = false;

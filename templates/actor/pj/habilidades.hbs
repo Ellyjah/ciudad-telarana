@@ -14,7 +14,7 @@
       {{else}}
       <span></span>
       {{/if}}
-      <input type="number" class="ct-nivel" name="system.habilidades.{{h.clave}}.nivel" value="{{h.nivel}}" min="0" max="10" step="1"
+      <input type="number" class="ct-nivel" data-nivel="{{h.clave}}" value="{{h.nivel}}" min="0" max="10" step="1"
         data-tooltip="{{localize "CT.Hoja.NivelAyuda"}}" aria-label="{{localize "CT.Hoja.Nivel"}}">
       <span class="ct-subir">{{#if @root.editable}}<button type="button" data-action="subirHabilidad" data-clave="{{h.clave}}" {{#unless h.puedeSubir}}disabled{{/unless}}
         data-tooltip="{{localize h.motivoSubir coste=h.coste}}" aria-label="{{localize "CT.Hoja.SubirHabilidad"}}"><i class="fa-solid fa-arrow-up"></i></button>{{/if}}</span>

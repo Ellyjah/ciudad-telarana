@@ -31,6 +31,27 @@
     },
     "Si": "Sí",
     "No": "No",
+    "Nivel": {
+      "Titulo": "Cambio de nivel",
+      "PideSubir": "{jugador} quiere subir {habilidad} de {actor} de {desde} a {hasta}.",
+      "PideBajar": "{jugador} quiere bajar {habilidad} de {actor} de {desde} a {hasta}.",
+      "Subir": "Subir {habilidad} de {actor} de {desde} a {hasta}.",
+      "Bajar": "Bajar {habilidad} de {actor} de {desde} a {hasta}.",
+      "PxCobrar": "PX que se cobran",
+      "PxDevolver": "PX que se devuelven",
+      "Disponible": "Experiencia disponible: {experiencia} PX. Según el manual: {calculado} PX.",
+      "Autorizar": "Autorizar",
+      "SoloNivel": "Solo el nivel",
+      "Rechazar": "Rechazar",
+      "SinPx": "No tiene experiencia suficiente para cobrar {px} PX.",
+      "SinDJ": "Hace falta una DJ conectada para cambiar el nivel a mano.",
+      "Enviada": "Petición de cambio de nivel enviada a la DJ.",
+      "Resultado": {
+        "autorizado": "La DJ ha autorizado el cambio: {habilidad} a {hasta} ({px} PX).",
+        "soloNivel": "La DJ ha cambiado {habilidad} a {hasta} sin tocar la experiencia.",
+        "rechazado": "La DJ ha rechazado el cambio de nivel de {habilidad}."
+      }
+    },
     "Aceptar": "Aceptar",
     "Cancelar": "Cancelar",
     "HojaPnj": {
@@ -376,7 +397,7 @@
       "Habilidad": "Habilidad",
       "Atributo": "Atributo",
       "Nivel": "Nivel",
-      "NivelAyuda": "Clic para corregir el nivel a mano (no gasta experiencia). La flecha lo sube pagando experiencia.",
+      "NivelAyuda": "Clic para cambiar el nivel a mano: la DJ lo autoriza y decide la experiencia. La flecha lo sube pagando experiencia.",
       "Total": "Total",
       "TotalCalculado": "Atributo + nivel",
       "AtributoHabitual": "Atributo habitual: {atributo}",
