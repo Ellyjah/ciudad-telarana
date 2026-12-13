@@ -15,6 +15,7 @@
   "download": "https://github.com/Ellyjah/ciudad-telarana/releases/download/v0.2.0/ciudad-telarana-0.2.0.zip",
   "license": "LICENSE",
   "readme": "README.md",
+  "background": "systems/ciudad-telarana/assets/fondo-ventana.webp",
   "esmodules": ["module/ciudad-telarana.mjs"],
   "styles": ["styles/paleta.css", "styles/ciudad-telarana.css"],
   "languages": [

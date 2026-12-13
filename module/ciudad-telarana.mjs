@@ -49,6 +49,7 @@ Hooks.once("init", () => {
     scope: "world", config: true, type: String, default: CT.salud.horror.modoPorDefecto,
     choices: { horrorTira: "CT.Ajustes.ModoHorror.horrorTira", pjTira: "CT.Ajustes.ModoHorror.pjTira" }
   });
+  game.settings.register("ciudad-telarana", "escenaInicial", { scope: "world", config: false, type: Boolean, default: false });
   registrarAjustesGenerador();
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "ciudad-telarana", PnjSheet, {
     types: ["pnj"], makeDefault: true, label: "CT.HojaPnj.EtiquetaHoja"
@@ -66,6 +67,28 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", activarSocketGenerador);
+
+// Escena de inicio por defecto (director, 2026-12-13): fondo negro, sin visión de tokens, sin cuadrícula y en la barra de navegación.
+// En un mundo nuevo sustituye a la escena de bienvenida de Foundry (que crea el recorrido de bienvenida tras el «ready»);
+// en uno sin escenas se crea al entrar la DJ. Una sola vez por mundo, para no volver a crearla si la DJ la borra.
+const datosEscenaInicio = () => ({
+  name: game.i18n.localize("CT.EscenaInicio"), navigation: true, width: 1672, height: 941, padding: 0,
+  background: { src: "systems/ciudad-telarana/assets/escena-inicio.webp" }, thumb: "systems/ciudad-telarana/assets/escena-inicio.webp", backgroundColor: "#000000",
+  tokenVision: false, grid: { type: CONST.GRID_TYPES.GRIDLESS }, fog: { exploration: false }
+});
+async function crearEscenaInicio(extra = {}) {
+  await game.settings.set("ciudad-telarana", "escenaInicial", true);
+  const escena = await Scene.implementation.create({ ...datosEscenaInicio(), ...extra }, { keepId: true });
+  if (!escena.active) await escena.activate();
+  return escena;
+}
+Hooks.once("ready", () => {
+  if (!game.user.isActiveGM || game.settings.get("ciudad-telarana", "escenaInicial")) return;
+  const nuevo = !(game.actors.size + game.scenes.size + game.items.size + game.journal.size);
+  if (nuevo && game.tours.get("core.welcome")?.status === foundry.nue.Tour.STATUS.UNSTARTED) {
+    game.nue.createDefaultScene = (datos = {}) => crearEscenaInicio({ ...datos, _id: "NUEDEFAULTSCENE0" });
+  } else if (!game.scenes.size) crearEscenaInicio();
+});
 
 // Descripciones y notas siempre editables (sin botón de edición): el editor de Foundry solo guarda con Ctrl+S,
 // su botón o al destruirse, así que se guarda también al salir de él.
