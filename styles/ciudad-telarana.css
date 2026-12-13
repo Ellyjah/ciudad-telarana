@@ -155,7 +155,7 @@
 /* CT-22: habilidades */
 .ct-hoja .ct-habilidad {
   display: grid;
-  grid-template-columns: 10.4em minmax(0, 1fr) 7.8em 4.2em 2.2em 2em; /* una sola línea por habilidad */
+  grid-template-columns: 11em minmax(0, 1fr) 8.4em 4.2em 2.2em 2em; /* una sola línea por habilidad */
   align-items: center;
   gap: 2px 6px;
   padding: 1px 0;

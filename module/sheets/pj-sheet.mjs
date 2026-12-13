@@ -19,7 +19,7 @@ const RUTA = "systems/ciudad-telarana/templates/actor/pj";
 export class PjSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["ct", "ct-hoja", "ct-hoja-pj"],
-    position: { width: 640, height: 720 },
+    position: { width: 720, height: 720 },
     window: { resizable: true },
     form: { submitOnChange: true },
     actions: {
